@@ -1,0 +1,89 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 840 384" width="840" height="384" style="font-family:'AnthropicSans', 'Source Han Sans CN', 'PingFang SC', 'Noto Sans CJK SC', sans-serif;background:#ffffff;">
+<defs>
+<marker id="m222222" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="6" markerHeight="6" orient="auto-start-reverse"><path d="M 0 1.2 L 9 5 L 0 8.8 z" fill="#222222"/></marker>
+<clipPath id="c1"><rect x="496.0" y="72.0" width="318.0" height="242.0"/></clipPath>
+</defs>
+  <text x="420.0" y="24.0" font-size="14.2" fill="#222222" text-anchor="middle" font-weight="bold">运放宏模型三段架构与断电静态电流包络对比（Boyle 1974 与 B01 实证）</text>
+  <rect x="16.0" y="42.0" width="412.0" height="326.0" rx="6" fill="#f7fafc" stroke="#cbd5e0" stroke-width="1.1"/>
+  <text x="222.0" y="62.0" font-size="12.2" fill="#222222" text-anchor="middle" font-weight="bold">左：宏模型三段结构与静态功耗支路演进</text>
+  <rect x="30.0" y="82.0" width="114.0" height="126.0" rx="5" fill="#ebf8ff" stroke="#2b6cb0" stroke-width="1.5"/>
+  <text x="87.0" y="102.0" font-size="11.2" fill="#2b6cb0" text-anchor="middle" font-weight="bold">输入级（简化法）</text>
+  <text x="87.0" y="121.0" font-size="10.2" fill="#222222" text-anchor="middle">Q₁, Q₂ 理想差分对</text>
+  <text x="87.0" y="139.0" font-size="10" fill="#555555" text-anchor="middle">R<tspan dy="2.6" font-size="7.2">C1</tspan><tspan dy="-2.6">&#8203;</tspan>, R<tspan dy="2.6" font-size="7.2">C2</tspan><tspan dy="-2.6">&#8203;</tspan>, R<tspan dy="2.6" font-size="7.2">e1</tspan><tspan dy="-2.6">&#8203;</tspan>, R<tspan dy="2.6" font-size="7.2">e2</tspan><tspan dy="-2.6">&#8203;</tspan></text>
+  <text x="87.0" y="156.0" font-size="10" fill="#555555" text-anchor="middle">C₁（附加相移）</text>
+  <text x="87.0" y="173.0" font-size="10" fill="#555555" text-anchor="middle">I<tspan dy="2.6" font-size="7.2">EE</tspan><tspan dy="-2.6">&#8203;</tspan>, R<tspan dy="2.6" font-size="7.2">E</tspan><tspan dy="-2.6">&#8203;</tspan>, C<tspan dy="2.6" font-size="7.2">E</tspan><tspan dy="-2.6">&#8203;</tspan></text>
+  <text x="87.0" y="191.0" font-size="9.5" fill="#2b6cb0" text-anchor="middle">（压摆率不对称）</text>
+  <rect x="162.0" y="82.0" width="110.0" height="126.0" rx="5" fill="#e6fffa" stroke="#2c7a7b" stroke-width="1.5"/>
+  <text x="217.0" y="102.0" font-size="11.2" fill="#2c7a7b" text-anchor="middle" font-weight="bold">中间级（主极点）</text>
+  <text x="217.0" y="122.0" font-size="10.2" fill="#222222" text-anchor="middle">G<tspan dy="2.7" font-size="7.3">a</tspan><tspan dy="-2.7">&#8203;</tspan> v<tspan dy="2.7" font-size="7.3">a</tspan><tspan dy="-2.7">&#8203;</tspan>（差模）</text>
+  <text x="217.0" y="140.0" font-size="10.2" fill="#222222" text-anchor="middle">G<tspan dy="2.7" font-size="7.3">cm</tspan><tspan dy="-2.7">&#8203;</tspan> v<tspan dy="2.7" font-size="7.3">e</tspan><tspan dy="-2.7">&#8203;</tspan>（共模）</text>
+  <text x="217.0" y="158.0" font-size="10" fill="#555555" text-anchor="middle">R₂ = 100 kΩ</text>
+  <text x="217.0" y="176.0" font-size="10" fill="#555555" text-anchor="middle">C₂ 密勒补偿电容</text>
+  <text x="217.0" y="194.0" font-size="9.5" fill="#2c7a7b" text-anchor="middle">完全隔离输入输出</text>
+  <rect x="290.0" y="82.0" width="124.0" height="126.0" rx="5" fill="#faf5ff" stroke="#6b46c1" stroke-width="1.5"/>
+  <text x="352.0" y="102.0" font-size="11.2" fill="#6b46c1" text-anchor="middle" font-weight="bold">输出级（构造法）</text>
+  <text x="352.0" y="122.0" font-size="10.2" fill="#222222" text-anchor="middle">G<tspan dy="2.7" font-size="7.3">b</tspan><tspan dy="-2.7">&#8203;</tspan> v<tspan dy="2.7" font-size="7.3">b</tspan><tspan dy="-2.7">&#8203;</tspan>, R<tspan dy="2.7" font-size="7.3">o1</tspan><tspan dy="-2.7">&#8203;</tspan>, R<tspan dy="2.7" font-size="7.3">o2</tspan><tspan dy="-2.7">&#8203;</tspan></text>
+  <text x="352.0" y="140.0" font-size="10" fill="#555555" text-anchor="middle">D₁, D₂, R<tspan dy="2.6" font-size="7.2">C</tspan><tspan dy="-2.6">&#8203;</tspan>, G<tspan dy="2.6" font-size="7.2">c</tspan><tspan dy="-2.6">&#8203;</tspan></text>
+  <text x="352.0" y="157.0" font-size="9.5" fill="#555555" text-anchor="middle">（短路限流 I<tspan dy="2.5" font-size="6.8">SC</tspan><tspan dy="-2.5">&#8203;</tspan>）</text>
+  <text x="352.0" y="175.0" font-size="10" fill="#555555" text-anchor="middle">D₃, V<tspan dy="2.6" font-size="7.2">C</tspan><tspan dy="-2.6">&#8203;</tspan> / D₄, V<tspan dy="2.6" font-size="7.2">E</tspan><tspan dy="-2.6">&#8203;</tspan></text>
+  <text x="352.0" y="192.0" font-size="9.5" fill="#6b46c1" text-anchor="middle">（输出摆幅钳位）</text>
+  <line x1="144.0" y1="145.0" x2="160.0" y2="145.0" stroke="#222222" stroke-width="1.5" marker-end="url(#m222222)"/>
+  <line x1="272.0" y1="145.0" x2="288.0" y2="145.0" stroke="#222222" stroke-width="1.5" marker-end="url(#m222222)"/>
+  <rect x="30.0" y="224.0" width="184.0" height="128.0" rx="5" fill="#f0fff4" stroke="#2f855a" stroke-width="1.4"/>
+  <text x="122.0" y="244.0" font-size="10.8" fill="#2f855a" text-anchor="middle" font-weight="bold">Boyle 1974 电源功耗支路</text>
+  <text x="122.0" y="265.0" font-size="10.2" fill="#222222" text-anchor="middle">跨轨电阻 R<tspan dy="2.7" font-size="7.3">p</tspan><tspan dy="-2.7">&#8203;</tspan> = 15.36 kΩ</text>
+  <text x="122.0" y="284.0" font-size="10.2" fill="#222222" text-anchor="middle">I<tspan dy="2.7" font-size="7.3">p</tspan><tspan dy="-2.7">&#8203;</tspan> = (V<tspan dy="2.7" font-size="7.3">CC</tspan><tspan dy="-2.7">&#8203;</tspan> + V<tspan dy="2.7" font-size="7.3">EE</tspan><tspan dy="-2.7">&#8203;</tspan>) / R<tspan dy="2.7" font-size="7.3">p</tspan><tspan dy="-2.7">&#8203;</tspan></text>
+  <text x="122.0" y="304.0" font-size="9.8" fill="#555555" text-anchor="middle">断电（V<tspan dy="2.5" font-size="7.1">CC</tspan><tspan dy="-2.5">&#8203;</tspan> = 0）时：</text>
+  <text x="122.0" y="322.0" font-size="10.2" fill="#2f855a" text-anchor="middle" font-weight="bold">遵守欧姆定律 → I<tspan dy="2.7" font-size="7.3">p</tspan><tspan dy="-2.7">&#8203;</tspan> = 0</text>
+  <text x="122.0" y="340.0" font-size="9.4" fill="#555555" text-anchor="middle">结数由 60–80 缩至 8 个</text>
+  <rect x="226.0" y="224.0" width="188.0" height="128.0" rx="5" fill="#fff5f5" stroke="#c53030" stroke-width="1.4"/>
+  <text x="320.0" y="244.0" font-size="10.8" fill="#c53030" text-anchor="middle" font-weight="bold">GWL 无门控电流源隐患</text>
+  <text x="320.0" y="265.0" font-size="9.8" fill="#555555" text-anchor="middle">OPAx828.LIB 第 153 行</text>
+  <text x="320.0" y="284.0" font-size="10" fill="#c53030" text-anchor="middle">I<tspan dy="2.6" font-size="7.2">IQ</tspan><tspan dy="-2.6">&#8203;</tspan> = 5.5 mA（无压差门控）</text>
+  <text x="320.0" y="304.0" font-size="9.8" fill="#555555" text-anchor="middle">断电（V<tspan dy="2.5" font-size="7.1">CC</tspan><tspan dy="-2.5">&#8203;</tspan> = 0）时：</text>
+  <text x="320.0" y="322.0" font-size="10.2" fill="#c53030" text-anchor="middle" font-weight="bold">6 通道仍硬吸 33.16 mA！</text>
+  <text x="320.0" y="340.0" font-size="9.4" fill="#c53030" text-anchor="middle">虚增被动倒灌吸收 2691 倍</text>
+  <rect x="442.0" y="42.0" width="384.0" height="326.0" rx="6" fill="#ffffff" stroke="#cbd5e0" stroke-width="1.1"/>
+  <text x="634.0" y="60.0" font-size="11.8" fill="#222222" text-anchor="middle" font-weight="bold">右：6 通道断电至上电吸电流（对数纵轴，按公式绘制）</text>
+  <line x1="496.0" y1="287.1" x2="814.0" y2="287.1" stroke="#e2e8f0" stroke-width="0.9"/>
+  <text x="490.0" y="290.6" font-size="9.4" fill="#555555" text-anchor="end">10 µA</text>
+  <line x1="496.0" y1="233.3" x2="814.0" y2="233.3" stroke="#e2e8f0" stroke-width="0.9"/>
+  <text x="490.0" y="236.8" font-size="9.4" fill="#555555" text-anchor="end">100 µA</text>
+  <line x1="496.0" y1="179.6" x2="814.0" y2="179.6" stroke="#e2e8f0" stroke-width="0.9"/>
+  <text x="490.0" y="183.1" font-size="9.4" fill="#555555" text-anchor="end">1 mA</text>
+  <line x1="496.0" y1="125.8" x2="814.0" y2="125.8" stroke="#e2e8f0" stroke-width="0.9"/>
+  <text x="490.0" y="129.3" font-size="9.4" fill="#555555" text-anchor="end">10 mA</text>
+  <line x1="496.0" y1="72.0" x2="814.0" y2="72.0" stroke="#e2e8f0" stroke-width="0.9"/>
+  <text x="490.0" y="75.5" font-size="9.4" fill="#555555" text-anchor="end">100 mA</text>
+  <line x1="496.0" y1="72.0" x2="496.0" y2="314.0" stroke="#edf2f7" stroke-width="0.9"/>
+  <text x="496.0" y="329.0" font-size="9.4" fill="#555555" text-anchor="middle">0 V</text>
+  <line x1="559.6" y1="72.0" x2="559.6" y2="314.0" stroke="#edf2f7" stroke-width="0.9"/>
+  <text x="559.6" y="329.0" font-size="9.4" fill="#555555" text-anchor="middle">3 V</text>
+  <line x1="623.2" y1="72.0" x2="623.2" y2="314.0" stroke="#edf2f7" stroke-width="0.9"/>
+  <text x="623.2" y="329.0" font-size="9.4" fill="#555555" text-anchor="middle">6 V</text>
+  <line x1="686.8" y1="72.0" x2="686.8" y2="314.0" stroke="#edf2f7" stroke-width="0.9"/>
+  <text x="686.8" y="329.0" font-size="9.4" fill="#555555" text-anchor="middle">9 V</text>
+  <line x1="750.4" y1="72.0" x2="750.4" y2="314.0" stroke="#edf2f7" stroke-width="0.9"/>
+  <text x="750.4" y="329.0" font-size="9.4" fill="#555555" text-anchor="middle">12 V</text>
+  <line x1="814.0" y1="72.0" x2="814.0" y2="314.0" stroke="#edf2f7" stroke-width="0.9"/>
+  <text x="814.0" y="329.0" font-size="9.4" fill="#555555" text-anchor="middle">15 V</text>
+  <line x1="496.0" y1="314.0" x2="814.0" y2="314.0" stroke="#222222" stroke-width="1.3"/>
+  <line x1="496.0" y1="72.0" x2="496.0" y2="314.0" stroke="#222222" stroke-width="1.3"/>
+  <text x="655.0" y="348.0" font-size="10.2" fill="#222222" text-anchor="middle">单侧电源轨电压 V<tspan dy="2.7" font-size="7.3">CC</tspan><tspan dy="-2.7">&#8203;</tspan>（对称 ±V<tspan dy="2.7" font-size="7.3">CC</tspan><tspan dy="-2.7">&#8203;</tspan>）</text>
+  <polyline points="496.0,97.8 498.1,97.8 500.2,97.8 502.4,97.8 504.5,97.8 506.6,97.8 508.7,97.8 510.8,97.8 513.0,97.8 515.1,97.8 517.2,97.8 519.3,97.8 521.4,97.8 523.6,97.8 525.7,97.8 527.8,97.8 529.9,97.8 532.0,97.8 534.2,97.8 536.3,97.8 538.4,97.8 540.5,97.8 542.6,97.8 544.8,97.8 546.9,97.8 549.0,97.8 551.1,97.8 553.2,97.8 555.4,97.8 557.5,97.8 559.6,97.8 561.7,97.8 563.8,97.8 566.0,97.8 568.1,97.8 570.2,97.8 572.3,97.8 574.4,97.8 576.6,97.8 578.7,97.8 580.8,97.8 582.9,97.8 585.0,97.8 587.2,97.8 589.3,97.8 591.4,97.8 593.5,97.8 595.6,97.8 597.8,97.8 599.9,97.8 602.0,97.8 604.1,97.8 606.2,97.8 608.4,97.8 610.5,97.8 612.6,97.8 614.7,97.8 616.8,97.8 619.0,97.8 621.1,97.8 623.2,97.8 625.3,97.8 627.4,97.8 629.6,97.8 631.7,97.8 633.8,97.8 635.9,97.8 638.0,97.8 640.2,97.8 642.3,97.8 644.4,97.8 646.5,97.8 648.6,97.8 650.8,97.8 652.9,97.8 655.0,97.8 657.1,97.8 659.2,97.8 661.4,97.8 663.5,97.8 665.6,97.8 667.7,97.8 669.8,97.8 672.0,97.8 674.1,97.8 676.2,97.8 678.3,97.8 680.4,97.8 682.6,97.8 684.7,97.8 686.8,97.8 688.9,97.8 691.0,97.8 693.2,97.8 695.3,97.8 697.4,97.8 699.5,97.8 701.6,97.8 703.8,97.8 705.9,97.8 708.0,97.8 710.1,97.8 712.2,97.8 714.4,97.8 716.5,97.8 718.6,97.8 720.7,97.8 722.8,97.8 725.0,97.8 727.1,97.8 729.2,97.8 731.3,97.8 733.4,97.8 735.6,97.8 737.7,97.8 739.8,97.8 741.9,97.8 744.0,97.8 746.2,97.8 748.3,97.8 750.4,97.8 752.5,97.8 754.6,97.8 756.8,97.8 758.9,97.8 761.0,97.8 763.1,97.8 765.2,97.8 767.4,97.8 769.5,97.8 771.6,97.8 773.7,97.8 775.8,97.8 778.0,97.8 780.1,97.8 782.2,97.8 784.3,97.8 786.4,97.8 788.6,97.8 790.7,97.8 792.8,97.8 794.9,97.8 797.0,97.8 799.2,97.8 801.3,97.8 803.4,97.8 805.5,97.8 807.6,97.8 809.8,97.8 811.9,97.8 814.0,97.8" fill="none" stroke="#c53030" stroke-width="2.3" clip-path="url(#c1)"/>
+  <polyline points="496.3,283.4 497.9,241.5 499.5,227.3 501.1,218.6 502.7,212.2 504.3,207.2 505.9,203.1 507.5,199.6 509.1,196.6 510.7,193.9 512.3,191.5 513.9,189.3 515.5,187.3 517.1,185.5 518.7,183.8 520.3,182.2 521.9,180.7 523.5,179.3 525.1,178.0 526.6,176.7 528.2,175.5 529.8,174.4 531.4,173.3 533.0,172.3 534.6,171.3 536.2,170.4 537.8,169.5 539.4,168.6 541.0,167.7 542.6,166.9 544.2,166.1 545.8,165.4 547.4,164.6 549.0,163.9 550.6,163.2 552.2,162.6 553.8,161.9 555.4,161.3 557.0,160.6 558.6,160.0 560.2,159.5 561.8,158.9 563.4,158.3 565.0,157.8 566.6,157.2 568.2,156.7 569.8,156.2 571.3,155.7 572.9,155.2 574.5,154.7 576.1,154.3 577.7,153.8 579.3,153.4 580.9,152.9 582.5,152.5 584.1,152.1 585.7,151.6 587.3,151.2 588.9,150.8 590.5,150.4 592.1,150.0 593.7,149.6 595.3,149.3 596.9,148.9 598.5,148.5 600.1,148.2 601.7,147.8 603.3,147.5 604.9,147.1 606.5,146.8 608.1,146.4 609.7,146.1 611.3,145.8 612.9,145.5 614.5,145.1 616.0,144.8 617.6,144.5 619.2,144.2 620.8,143.9 622.4,143.6 624.0,143.3 625.6,143.0 627.2,142.8 628.8,142.5 630.4,142.2 632.0,141.9 633.6,141.6 635.2,141.4 636.8,141.1 638.4,140.8 640.0,140.6 641.6,140.3 643.2,140.1 644.8,139.8 646.4,139.6 648.0,139.3 649.6,139.1 651.2,138.8 652.8,138.6 654.4,138.4 656.0,138.1 657.6,137.9 659.1,137.7 660.7,137.4 662.3,137.2 663.9,137.0 665.5,136.8 667.1,136.5 668.7,136.3 670.3,136.1 671.9,135.9 673.5,135.7 675.1,135.5 676.7,135.3 678.3,135.1 679.9,134.9 681.5,134.7 683.1,134.5 684.7,134.3 686.3,134.1 687.9,133.9 689.5,133.7 691.1,133.5 692.7,133.3 694.3,133.1 695.9,132.9 697.5,132.7 699.1,132.6 700.7,132.4 702.3,132.2 703.8,132.0 705.4,131.8 707.0,131.7 708.6,131.5 710.2,131.3 711.8,131.1 713.4,131.0 715.0,130.8 716.6,130.6 718.2,130.4 719.8,130.3 721.4,130.1 723.0,130.0 724.6,129.8 726.2,129.6 727.8,129.5 729.4,129.3 731.0,129.1 732.6,129.0 734.2,128.8 735.8,128.7 737.4,128.5 739.0,128.4 740.6,128.2 742.2,128.1 743.8,127.9 745.4,127.8 747.0,127.6 748.5,127.5 750.1,127.3 751.7,127.2 753.3,127.0 754.9,126.9 756.5,126.7 758.1,126.6 759.7,126.4 761.3,126.3 762.9,126.2 764.5,126.0 766.1,125.9 767.7,125.8 769.3,125.6 770.9,125.5 772.5,125.3 774.1,125.2 775.7,125.1 777.3,124.9 778.9,124.8 780.5,124.7 782.1,124.5 783.7,124.4 785.3,124.3 786.9,124.2 788.5,124.0 790.1,123.9 791.7,123.8 793.2,123.7 794.8,123.5 796.4,123.4 798.0,123.3 799.6,123.2 801.2,123.0 802.8,122.9 804.4,122.8 806.0,122.7 807.6,122.6 809.2,122.4 810.8,122.3 812.4,122.2 814.0,122.1" fill="none" stroke="#2b6cb0" stroke-width="2.0" stroke-dasharray="6 3" clip-path="url(#c1)"/>
+  <polyline points="496.0,278.3 498.1,277.1 500.2,275.6 502.4,273.6 504.5,271.2 506.6,268.3 508.7,264.9 510.8,261.0 513.0,256.6 515.1,251.7 517.2,246.4 519.3,240.7 521.4,234.8 523.6,228.6 525.7,222.3 527.8,215.8 529.9,209.1 532.0,202.5 534.2,195.8 536.3,189.0 538.4,182.3 540.5,175.6 542.6,168.9 544.8,162.3 546.9,155.9 549.0,149.6 551.1,143.4 553.2,137.6 555.4,132.0 557.5,126.9 559.6,122.1 561.7,117.8 563.8,114.1 566.0,110.8 568.1,108.1 570.2,105.8 572.3,104.0 574.4,102.6 576.6,101.5 578.7,100.6 580.8,99.9 582.9,99.4 585.0,99.0 587.2,98.7 589.3,98.5 591.4,98.4 593.5,98.2 595.6,98.1 597.8,98.1 599.9,98.0 602.0,98.0 604.1,98.0 606.2,97.9 608.4,97.9 610.5,97.9 612.6,97.9 614.7,97.9 616.8,97.9 619.0,97.9 621.1,97.9 623.2,97.9 625.3,97.9 627.4,97.9 629.6,97.9 631.7,97.9 633.8,97.9 635.9,97.9 638.0,97.9 640.2,97.9 642.3,97.9 644.4,97.9 646.5,97.9 648.6,97.9 650.8,97.9 652.9,97.9 655.0,97.9 657.1,97.9 659.2,97.9 661.4,97.9 663.5,97.9 665.6,97.9 667.7,97.9 669.8,97.9 672.0,97.9 674.1,97.9 676.2,97.9 678.3,97.9 680.4,97.9 682.6,97.9 684.7,97.9 686.8,97.9 688.9,97.9 691.0,97.9 693.2,97.9 695.3,97.9 697.4,97.9 699.5,97.9 701.6,97.9 703.8,97.9 705.9,97.9 708.0,97.9 710.1,97.9 712.2,97.9 714.4,97.9 716.5,97.9 718.6,97.9 720.7,97.9 722.8,97.9 725.0,97.9 727.1,97.9 729.2,97.9 731.3,97.9 733.4,97.9 735.6,97.9 737.7,97.9 739.8,97.9 741.9,97.9 744.0,97.9 746.2,97.9 748.3,97.9 750.4,97.9 752.5,97.9 754.6,97.9 756.8,97.9 758.9,97.9 761.0,97.9 763.1,97.9 765.2,97.9 767.4,97.9 769.5,97.9 771.6,97.9 773.7,97.9 775.8,97.9 778.0,97.9 780.1,97.9 782.2,97.9 784.3,97.9 786.4,97.9 788.6,97.9 790.7,97.9 792.8,97.9 794.9,97.9 797.0,97.9 799.2,97.9 801.3,97.9 803.4,97.9 805.5,97.9 807.6,97.9 809.8,97.9 811.9,97.9 814.0,97.9" fill="none" stroke="#2f855a" stroke-width="2.3" clip-path="url(#c1)"/>
+  <line x1="510.8" y1="101.8" x2="510.8" y2="278.2" stroke="#c05621" stroke-width="1.5" stroke-dasharray="3 2"/>
+  <circle cx="510.8" cy="97.8" r="3.5" fill="#c53030"/>
+  <circle cx="510.8" cy="282.2" r="3.5" fill="#2f855a"/>
+  <rect x="520.8" y="168.0" width="138.0" height="42.0" rx="4" fill="#fffaf0" stroke="#c05621" stroke-width="1.1"/>
+  <text x="589.8" y="186.0" font-size="10.2" fill="#c05621" text-anchor="middle" font-weight="bold">断电工况虚增 2691×</text>
+  <text x="589.8" y="203.0" font-size="9.4" fill="#222222" text-anchor="middle">33.16 mA vs 12.32 µA</text>
+  <rect x="610.0" y="252.0" width="196.0" height="54.0" rx="4" fill="#f8fafc" stroke="#cbd5e0" stroke-width="0.9"/>
+  <line x1="618.0" y1="267.0" x2="640.0" y2="267.0" stroke="#c53030" stroke-width="2.3"/>
+  <text x="646.0" y="270.0" font-size="9.2" fill="#c53030" text-anchor="start">无门控 I<tspan dy="2.4" font-size="6.6">IQ</tspan><tspan dy="-2.4">&#8203;</tspan>（B01 原模型）</text>
+  <line x1="618.0" y1="283.0" x2="640.0" y2="283.0" stroke="#2f855a" stroke-width="2.3"/>
+  <text x="646.0" y="286.0" font-size="9.2" fill="#2f855a" text-anchor="start">门控/实测被动吸收包络</text>
+  <line x1="618.0" y1="299.0" x2="640.0" y2="299.0" stroke="#2b6cb0" stroke-width="2.0" stroke-dasharray="6 3"/>
+  <text x="646.0" y="302.0" font-size="9.2" fill="#2b6cb0" text-anchor="start">Boyle 线性电阻 R<tspan dy="2.4" font-size="6.6">p</tspan><tspan dy="-2.4">&#8203;</tspan> × 6</text>
+</svg>
