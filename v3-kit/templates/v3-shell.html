@@ -82,6 +82,12 @@ body {
   color: var(--muted);
 }
 .crumb strong { color: var(--ink); font-weight: 600; }
+.crumb-home {
+  color: var(--muted);
+  text-decoration: none;
+  border-bottom: 1px dotted var(--line-2);
+}
+.crumb-home:hover { color: var(--ink); border-bottom-style: solid; }
 
 .mode-seg {
   display: inline-flex;
@@ -109,31 +115,33 @@ body {
   box-shadow: 0 1px 2px rgba(0, 0, 0, 0.06);
 }
 
-/* 左侧轻目录 */
+/* 左侧轻目录（支持单章扁平与全册按章分组折叠） */
 .toc {
   position: fixed;
-  left: max(16px, calc((100vw - 790px) / 2 - 178px));
-  top: 96px;
-  width: 152px;
+  left: max(12px, calc((100vw - 790px) / 2 - 204px));
+  top: 84px;
+  width: 184px;
   max-height: 760px;
   overflow-y: auto;
+  scrollbar-width: thin;
   font-family: var(--sans);
   display: flex;
   flex-direction: column;
   gap: 3px;
+  padding-right: 4px;
 }
 .toc a {
   text-decoration: none;
   color: var(--muted);
   font-size: 12.5px;
-  line-height: 1.5;
+  line-height: 1.48;
   padding: 4px 0 4px 10px;
   border-left: 1.5px solid transparent;
   transition: color 0.14s, border-color 0.14s;
 }
 .toc a.sub {
   padding-left: 18px;
-  font-size: 12px;
+  font-size: 11.8px;
 }
 .toc a:hover { color: var(--ink); }
 .toc a.active {
@@ -141,7 +149,41 @@ body {
   font-weight: 600;
   border-left-color: var(--ink);
 }
-@media (max-width: 1160px) { .toc { display: none; } }
+.toc-group { display: flex; flex-direction: column; margin-bottom: 2px; }
+.toc-g-head {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 2px;
+}
+.toc-g-head a.toc-ch {
+  flex: 1;
+  font-weight: 600;
+  font-size: 12.2px;
+  color: var(--ink-2);
+  padding: 4px 0 4px 9px;
+}
+.toc-g-head a.toc-ch.active { color: var(--ink); border-left-color: var(--ink); }
+.toc-tgl {
+  border: 0;
+  background: none;
+  color: var(--muted);
+  font-size: 10px;
+  padding: 3px 5px;
+  cursor: pointer;
+  line-height: 1;
+  transform: rotate(-90deg);
+  transition: transform 0.14s, color 0.14s;
+}
+.toc-group.open .toc-tgl { transform: rotate(0deg); color: var(--ink-2); }
+.toc-g-body {
+  display: none;
+  flex-direction: column;
+  gap: 1px;
+  margin-bottom: 3px;
+}
+.toc-group.open .toc-g-body { display: flex; }
+@media (max-width: 1220px) { .toc { display: none; } }
 
 /* 正文画布 */
 .page {
@@ -155,6 +197,33 @@ body {
 @media (max-width: 720px) {
   .page { margin: 10px; padding: 26px 18px 48px; }
 }
+
+.page a {
+  color: var(--ceta);
+  text-decoration: none;
+  border-bottom: 1px dotted rgba(28, 101, 150, 0.38);
+}
+.page a:hover { border-bottom-style: solid; }
+.chapter + .chapter {
+  margin-top: 64px;
+  padding-top: 42px;
+  border-top: 2px solid var(--line-2);
+}
+.book-footer {
+  margin-top: 56px;
+  padding-top: 20px;
+  border-top: 1px solid var(--line);
+  font-family: var(--sans);
+  font-size: 12.5px;
+  color: var(--muted);
+  line-height: 1.75;
+}
+.tbl-wrap {
+  width: 100%;
+  overflow-x: auto;
+  margin: 14px 0 18px;
+}
+.tbl-wrap table.clean { margin: 0; }
 
 .meta-ch {
   font-family: var(--sans);
@@ -599,7 +668,7 @@ dialog#zoomDlg button {
 
 <header class="topbar">
   <div class="topbar-inner">
-    <div class="crumb">{{CRUMB_COURSE}} · <strong>{{CRUMB_CURRENT}}</strong></div>
+    <div class="crumb">{{CRUMB_COURSE}} · <strong id="crumbCur">{{CRUMB_CURRENT}}</strong></div>
     <div class="mode-seg" role="tablist" aria-label="展开程度">
       <button class="mode-btn active" data-m="exam" type="button">考场速通</button>
       <button class="mode-btn" data-m="std" type="button">标准</button>
@@ -741,24 +810,88 @@ document.querySelectorAll('[data-h]').forEach(b => b.addEventListener('click', (
 document.querySelectorAll('.opt').forEach(b => b.addEventListener('click', () => {
   const q = b.dataset.q;
   document.querySelectorAll(`.opt[data-q="${q}"]`).forEach(x => x.classList.remove('ok', 'no'));
-  b.classList.add(b.dataset.ok === '1' ? 'ok' : 'no');
+  const ok = b.dataset.ok === '1';
+  b.classList.add(ok ? 'ok' : 'no');
   const fb = document.getElementById(q + '-fb');
-  if (fb) { fb.innerHTML = b.dataset.msg || ''; fb.classList.add('show'); }
+  if (fb) {
+    if (b.dataset.msg) {
+      fb.innerHTML = b.dataset.msg;
+    } else {
+      let tag = fb.querySelector('.fb-tag');
+      if (!tag) {
+        tag = document.createElement('strong');
+        tag.className = 'fb-tag';
+        tag.style.marginRight = '6px';
+        fb.prepend(tag);
+      }
+      tag.textContent = ok ? '✓ 判断正确。' : '✗ 判断有误。';
+      tag.style.color = ok ? 'var(--cok)' : 'var(--cwarn)';
+    }
+    fb.classList.add('show');
+  }
 }));
 
-// 6. 左侧目录滚动高亮
+// 6. 左侧目录滚动高亮与章节分组自动展开
 const tocLinks = Array.from(document.querySelectorAll('.toc a[href^="#"]'));
 const tocTargets = tocLinks.map(a => document.getElementById(a.getAttribute('href').slice(1))).filter(Boolean);
+const crumbCur = document.getElementById('crumbCur');
+const chapters = Array.from(document.querySelectorAll('article.chapter[data-ch-title]'));
+
+document.querySelectorAll('.toc-tgl').forEach(btn => {
+  btn.addEventListener('click', e => {
+    e.stopPropagation();
+    const g = btn.closest('.toc-group');
+    if (g) g.classList.toggle('open');
+  });
+});
+
+let lastActiveGroup = null;
 function syncToc() {
   if (!tocTargets.length) return;
   let cur = tocTargets[0].id;
   for (const el of tocTargets) {
     if (el.getBoundingClientRect().top <= 135) cur = el.id;
   }
-  tocLinks.forEach(a => a.classList.toggle('active', a.getAttribute('href') === '#' + cur));
+  let activeLink = null;
+  tocLinks.forEach(a => {
+    const on = a.getAttribute('href') === '#' + cur;
+    a.classList.toggle('active', on);
+    if (on) activeLink = a;
+  });
+  if (activeLink) {
+    const grp = activeLink.closest('.toc-group');
+    if (grp && grp !== lastActiveGroup) {
+      document.querySelectorAll('.toc-group').forEach(g => g.classList.toggle('open', g === grp));
+      lastActiveGroup = grp;
+    }
+  }
+  if (crumbCur && chapters.length) {
+    let curCh = chapters[0].dataset.chTitle;
+    for (const ch of chapters) {
+      if (ch.getBoundingClientRect().top <= 150) curCh = ch.dataset.chTitle;
+    }
+    if (curCh) crumbCur.textContent = curCh;
+  }
 }
 window.addEventListener('scroll', syncToc, { passive: true });
 syncToc();
+
+// 7. 页内锚点跳转若落在折叠块内，自动展开所在折叠块
+function revealHashTarget(hash) {
+  if (!hash || hash.length < 2) return;
+  const target = document.getElementById(decodeURIComponent(hash.slice(1)));
+  if (!target) return;
+  let cur = target;
+  while (cur && cur !== document.body) {
+    if (cur.classList && cur.classList.contains('fold')) cur.classList.add('open');
+    cur = cur.parentElement;
+  }
+}
+document.querySelectorAll('a[href^="#"]').forEach(a => {
+  a.addEventListener('click', () => revealHashTarget(a.getAttribute('href')));
+});
+window.addEventListener('hashchange', () => revealHashTarget(location.hash));
+if (location.hash) revealHashTarget(location.hash);
 </script>
 {{EXTRA_SCRIPT}}
 <script>

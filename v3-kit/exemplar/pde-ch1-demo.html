@@ -83,6 +83,12 @@ body {
   color: var(--muted);
 }
 .crumb strong { color: var(--ink); font-weight: 600; }
+.crumb-home {
+  color: var(--muted);
+  text-decoration: none;
+  border-bottom: 1px dotted var(--line-2);
+}
+.crumb-home:hover { color: var(--ink); border-bottom-style: solid; }
 
 .mode-seg {
   display: inline-flex;
@@ -110,31 +116,33 @@ body {
   box-shadow: 0 1px 2px rgba(0, 0, 0, 0.06);
 }
 
-/* 左侧轻目录 */
+/* 左侧轻目录（支持单章扁平与全册按章分组折叠） */
 .toc {
   position: fixed;
-  left: max(16px, calc((100vw - 790px) / 2 - 178px));
-  top: 96px;
-  width: 152px;
+  left: max(12px, calc((100vw - 790px) / 2 - 204px));
+  top: 84px;
+  width: 184px;
   max-height: 760px;
   overflow-y: auto;
+  scrollbar-width: thin;
   font-family: var(--sans);
   display: flex;
   flex-direction: column;
   gap: 3px;
+  padding-right: 4px;
 }
 .toc a {
   text-decoration: none;
   color: var(--muted);
   font-size: 12.5px;
-  line-height: 1.5;
+  line-height: 1.48;
   padding: 4px 0 4px 10px;
   border-left: 1.5px solid transparent;
   transition: color 0.14s, border-color 0.14s;
 }
 .toc a.sub {
   padding-left: 18px;
-  font-size: 12px;
+  font-size: 11.8px;
 }
 .toc a:hover { color: var(--ink); }
 .toc a.active {
@@ -142,7 +150,41 @@ body {
   font-weight: 600;
   border-left-color: var(--ink);
 }
-@media (max-width: 1160px) { .toc { display: none; } }
+.toc-group { display: flex; flex-direction: column; margin-bottom: 2px; }
+.toc-g-head {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 2px;
+}
+.toc-g-head a.toc-ch {
+  flex: 1;
+  font-weight: 600;
+  font-size: 12.2px;
+  color: var(--ink-2);
+  padding: 4px 0 4px 9px;
+}
+.toc-g-head a.toc-ch.active { color: var(--ink); border-left-color: var(--ink); }
+.toc-tgl {
+  border: 0;
+  background: none;
+  color: var(--muted);
+  font-size: 10px;
+  padding: 3px 5px;
+  cursor: pointer;
+  line-height: 1;
+  transform: rotate(-90deg);
+  transition: transform 0.14s, color 0.14s;
+}
+.toc-group.open .toc-tgl { transform: rotate(0deg); color: var(--ink-2); }
+.toc-g-body {
+  display: none;
+  flex-direction: column;
+  gap: 1px;
+  margin-bottom: 3px;
+}
+.toc-group.open .toc-g-body { display: flex; }
+@media (max-width: 1220px) { .toc { display: none; } }
 
 /* 正文画布 */
 .page {
@@ -156,6 +198,33 @@ body {
 @media (max-width: 720px) {
   .page { margin: 10px; padding: 26px 18px 48px; }
 }
+
+.page a {
+  color: var(--ceta);
+  text-decoration: none;
+  border-bottom: 1px dotted rgba(28, 101, 150, 0.38);
+}
+.page a:hover { border-bottom-style: solid; }
+.chapter + .chapter {
+  margin-top: 64px;
+  padding-top: 42px;
+  border-top: 2px solid var(--line-2);
+}
+.book-footer {
+  margin-top: 56px;
+  padding-top: 20px;
+  border-top: 1px solid var(--line);
+  font-family: var(--sans);
+  font-size: 12.5px;
+  color: var(--muted);
+  line-height: 1.75;
+}
+.tbl-wrap {
+  width: 100%;
+  overflow-x: auto;
+  margin: 14px 0 18px;
+}
+.tbl-wrap table.clean { margin: 0; }
 
 .meta-ch {
   font-family: var(--sans);
@@ -599,7 +668,7 @@ dialog#zoomDlg button {
 <body>
 <header class="topbar">
 <div class="topbar-inner">
-<div class="crumb">偏微分方程 · <strong>第 1 章 方程导出、定解问题与分类</strong></div>
+<div class="crumb">偏微分方程 · <strong id="crumbCur">第 1 章 方程导出、定解问题与分类</strong></div>
 <div aria-label="展开程度" class="mode-seg" role="tablist">
 <button class="mode-btn active" data-m="exam" type="button">考场速通</button>
 <button class="mode-btn" data-m="std" type="button">标准</button>
@@ -1082,7 +1151,7 @@ dialog#zoomDlg button {
 </div>
 </div>
 </div>
-<div class="fold" data-min="std">
+<div class="fold" data-min="std" id="ex4">
 <button class="fold-btn" type="button"><span class="arr">▸</span> 例 4 · Tricomi 混合型方程 <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>y</mi><msub><mi>u</mi><mrow><mi>x</mi><mi>x</mi></mrow></msub><mo>+</mo><msub><mi>u</mi><mrow><mi>y</mi><mi>y</mi></mrow></msub><mo>=</mo><mn>0</mn></mrow><annotation encoding="application/x-tex">y u_{xx}+u_{yy}=0</annotation></semantics></math> 分区域化标准型（含特征线图）</button>
 <div class="fold-body">
 <p><span class="mg"><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>a</mi><mo>=</mo><mi>y</mi><mo>,</mo><mspace width="0.222em"></mspace><mi>b</mi><mo>=</mo><mn>0</mn><mo>,</mo><mspace width="0.222em"></mspace><mi>c</mi><mo>=</mo><mn>1</mn><mo>⟹</mo><mi mathvariant="normal">Δ</mi><mo>=</mo><mi>−</mi><mi>y</mi></mrow><annotation encoding="application/x-tex">a=y,\ b=0,\ c=1\implies\Delta=-y</annotation></semantics></math>：</span>上半平面 <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>y</mi><mo>&gt;</mo><mn>0</mn></mrow><annotation encoding="application/x-tex">y&gt;0</annotation></semantics></math> 椭圆型，<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>y</mi><mo>=</mo><mn>0</mn></mrow><annotation encoding="application/x-tex">y=0</annotation></semantics></math> 抛物退化线，下半平面 <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>y</mi><mo>&lt;</mo><mn>0</mn></mrow><annotation encoding="application/x-tex">y&lt;0</annotation></semantics></math> 双曲型。</p>
@@ -1096,7 +1165,7 @@ dialog#zoomDlg button {
 <div class="eq-display"><math display="block" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><msub><mi>u</mi><mrow><mi>ξ</mi><mi>η</mi></mrow></msub><mo>=</mo><mfrac><mn>1</mn><mrow><mn>6</mn><mo form="prefix" stretchy="false">(</mo><mi>ξ</mi><mo>−</mo><mi>η</mi><mo form="postfix" stretchy="false">)</mo></mrow></mfrac><mo form="prefix" stretchy="false">(</mo><msub><mi>u</mi><mi>ξ</mi></msub><mo>−</mo><msub><mi>u</mi><mi>η</mi></msub><mo form="postfix" stretchy="false">)</mo><mspace width="2.0em"></mspace><mo form="prefix" stretchy="false">(</mo><mrow><mtext mathvariant="normal">第二标准型 </mtext><mspace width="0.333em"></mspace></mrow><msub><mi>u</mi><mrow><mi>s</mi><mi>s</mi></mrow></msub><mo>−</mo><msub><mi>u</mi><mrow><mi>t</mi><mi>t</mi></mrow></msub><mo>−</mo><mfrac><mn>1</mn><mrow><mn>3</mn><mi>t</mi></mrow></mfrac><msub><mi>u</mi><mi>t</mi></msub><mo>=</mo><mn>0</mn><mo form="postfix" stretchy="false">)</mo><mi>.</mi></mrow><annotation encoding="application/x-tex">u_{\xi\eta}=\frac{1}{6(\xi-\eta)}(u_\xi-u_\eta) \qquad (\text{第二标准型 } u_{ss}-u_{tt}-\frac{1}{3t}u_t=0).</annotation></semantics></math></div>
 </div>
 </div>
-<div class="fold" data-min="std">
+<div class="fold" data-min="std" id="ex5">
 <button class="fold-btn" type="button"><span class="arr">▸</span> 例 5 · 变系数双曲第二标准型与椭圆型 Beltrami 化简（讲稿 1 练习 1、4）</button>
 <div class="fold-body">
 <p><strong>(1) <span class="mg"><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><msup><mi>y</mi><mn>2</mn></msup><msub><mi>u</mi><mrow><mi>x</mi><mi>x</mi></mrow></msub><mo>−</mo><msup><mi>x</mi><mn>2</mn></msup><msub><mi>u</mi><mrow><mi>y</mi><mi>y</mi></mrow></msub><mo>=</mo><mn>0</mn><mspace width="0.222em"></mspace><mo form="prefix" stretchy="false">(</mo><mi>x</mi><mo>&gt;</mo><mn>0</mn><mo>,</mo><mi>y</mi><mo>&gt;</mo><mn>0</mn><mo form="postfix" stretchy="false">)</mo></mrow><annotation encoding="application/x-tex">y^2 u_{xx}-x^2 u_{yy}=0\ (x&gt;0,y&gt;0)</annotation></semantics></math>：</span></strong><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi mathvariant="normal">Δ</mi><mo>=</mo><msup><mi>x</mi><mn>2</mn></msup><msup><mi>y</mi><mn>2</mn></msup><mo>&gt;</mo><mn>0</mn></mrow><annotation encoding="application/x-tex">\Delta=x^2y^2&gt;0</annotation></semantics></math>（双曲型），特征线 <span class="mg"><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><msup><mi>y</mi><mn>2</mn></msup><mo>−</mo><msup><mi>x</mi><mn>2</mn></msup><mo>=</mo><msub><mi>C</mi><mn>1</mn></msub><mo>,</mo><mspace width="0.222em"></mspace><msup><mi>y</mi><mn>2</mn></msup><mo>+</mo><msup><mi>x</mi><mn>2</mn></msup><mo>=</mo><msub><mi>C</mi><mn>2</mn></msub></mrow><annotation encoding="application/x-tex">y^2-x^2=C_1,\ y^2+x^2=C_2</annotation></semantics></math>。</span>为得最简第二标准型，直接取 <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>s</mi><mo>=</mo><msup><mi>y</mi><mn>2</mn></msup><mo>,</mo><mspace width="0.222em"></mspace><mi>t</mi><mo>=</mo><msup><mi>x</mi><mn>2</mn></msup></mrow><annotation encoding="application/x-tex">s=y^2,\ t=x^2</annotation></semantics></math>（<span class="mg"><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>J</mi><mo>=</mo><mi>−</mi><mn>4</mn><mi>x</mi><mi>y</mi></mrow><annotation encoding="application/x-tex">J=-4xy</annotation></semantics></math>）</span>，代入得 <span class="mg"><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><msup><mi>y</mi><mn>2</mn></msup><mo form="prefix" stretchy="false">(</mo><mn>4</mn><msup><mi>x</mi><mn>2</mn></msup><msub><mi>u</mi><mrow><mi>t</mi><mi>t</mi></mrow></msub><mo>+</mo><mn>2</mn><msub><mi>u</mi><mi>t</mi></msub><mo form="postfix" stretchy="false">)</mo><mo>−</mo><msup><mi>x</mi><mn>2</mn></msup><mo form="prefix" stretchy="false">(</mo><mn>4</mn><msup><mi>y</mi><mn>2</mn></msup><msub><mi>u</mi><mrow><mi>s</mi><mi>s</mi></mrow></msub><mo>+</mo><mn>2</mn><msub><mi>u</mi><mi>s</mi></msub><mo form="postfix" stretchy="false">)</mo><mo>=</mo><mn>0</mn></mrow><annotation encoding="application/x-tex">y^2(4x^2 u_{tt}+2u_t)-x^2(4y^2 u_{ss}+2u_s)=0</annotation></semantics></math>，</span>同除 <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>−</mi><mn>4</mn><mi>s</mi><mi>t</mi></mrow><annotation encoding="application/x-tex">-4st</annotation></semantics></math> 得：</p>
@@ -1378,24 +1447,88 @@ document.querySelectorAll('[data-h]').forEach(b => b.addEventListener('click', (
 document.querySelectorAll('.opt').forEach(b => b.addEventListener('click', () => {
   const q = b.dataset.q;
   document.querySelectorAll(`.opt[data-q="${q}"]`).forEach(x => x.classList.remove('ok', 'no'));
-  b.classList.add(b.dataset.ok === '1' ? 'ok' : 'no');
+  const ok = b.dataset.ok === '1';
+  b.classList.add(ok ? 'ok' : 'no');
   const fb = document.getElementById(q + '-fb');
-  if (fb) { fb.innerHTML = b.dataset.msg || ''; fb.classList.add('show'); }
+  if (fb) {
+    if (b.dataset.msg) {
+      fb.innerHTML = b.dataset.msg;
+    } else {
+      let tag = fb.querySelector('.fb-tag');
+      if (!tag) {
+        tag = document.createElement('strong');
+        tag.className = 'fb-tag';
+        tag.style.marginRight = '6px';
+        fb.prepend(tag);
+      }
+      tag.textContent = ok ? '✓ 判断正确。' : '✗ 判断有误。';
+      tag.style.color = ok ? 'var(--cok)' : 'var(--cwarn)';
+    }
+    fb.classList.add('show');
+  }
 }));
 
-// 6. 左侧目录滚动高亮
+// 6. 左侧目录滚动高亮与章节分组自动展开
 const tocLinks = Array.from(document.querySelectorAll('.toc a[href^="#"]'));
 const tocTargets = tocLinks.map(a => document.getElementById(a.getAttribute('href').slice(1))).filter(Boolean);
+const crumbCur = document.getElementById('crumbCur');
+const chapters = Array.from(document.querySelectorAll('article.chapter[data-ch-title]'));
+
+document.querySelectorAll('.toc-tgl').forEach(btn => {
+  btn.addEventListener('click', e => {
+    e.stopPropagation();
+    const g = btn.closest('.toc-group');
+    if (g) g.classList.toggle('open');
+  });
+});
+
+let lastActiveGroup = null;
 function syncToc() {
   if (!tocTargets.length) return;
   let cur = tocTargets[0].id;
   for (const el of tocTargets) {
     if (el.getBoundingClientRect().top <= 135) cur = el.id;
   }
-  tocLinks.forEach(a => a.classList.toggle('active', a.getAttribute('href') === '#' + cur));
+  let activeLink = null;
+  tocLinks.forEach(a => {
+    const on = a.getAttribute('href') === '#' + cur;
+    a.classList.toggle('active', on);
+    if (on) activeLink = a;
+  });
+  if (activeLink) {
+    const grp = activeLink.closest('.toc-group');
+    if (grp && grp !== lastActiveGroup) {
+      document.querySelectorAll('.toc-group').forEach(g => g.classList.toggle('open', g === grp));
+      lastActiveGroup = grp;
+    }
+  }
+  if (crumbCur && chapters.length) {
+    let curCh = chapters[0].dataset.chTitle;
+    for (const ch of chapters) {
+      if (ch.getBoundingClientRect().top <= 150) curCh = ch.dataset.chTitle;
+    }
+    if (curCh) crumbCur.textContent = curCh;
+  }
 }
 window.addEventListener('scroll', syncToc, { passive: true });
 syncToc();
+
+// 7. 页内锚点跳转若落在折叠块内，自动展开所在折叠块
+function revealHashTarget(hash) {
+  if (!hash || hash.length < 2) return;
+  const target = document.getElementById(decodeURIComponent(hash.slice(1)));
+  if (!target) return;
+  let cur = target;
+  while (cur && cur !== document.body) {
+    if (cur.classList && cur.classList.contains('fold')) cur.classList.add('open');
+    cur = cur.parentElement;
+  }
+}
+document.querySelectorAll('a[href^="#"]').forEach(a => {
+  a.addEventListener('click', () => revealHashTarget(a.getAttribute('href')));
+});
+window.addEventListener('hashchange', () => revealHashTarget(location.hash));
+if (location.hash) revealHashTarget(location.hash);
 </script>
 <script>
 (() => {
@@ -1596,9 +1729,10 @@ syncToc();
     document.getElementById('figHud').textContent = '移入查看局部切向';
     drawCanvas();
   });
-  document.querySelectorAll('.pbtn').forEach(b => b.addEventListener('click', () => {
+  const root = document.getElementById('figFold') || document;
+  root.querySelectorAll('.pbtn').forEach(b => b.addEventListener('click', () => {
     preset = b.dataset.p;
-    document.querySelectorAll('.pbtn').forEach(x => x.classList.toggle('active', x === b));
+    root.querySelectorAll('.pbtn').forEach(x => x.classList.toggle('active', x === b));
     if (preset === 'wave') { slA.value = 1; sl2B.value = 0; slC.value = -1; }
     if (preset === 'par') { slA.value = 1; sl2B.value = 2; slC.value = 1; }
     if (preset === 'ell') { slA.value = 1; sl2B.value = 0; slC.value = 1; }
@@ -1606,7 +1740,7 @@ syncToc();
   }));
   [slA, sl2B, slC].forEach(el => el.addEventListener('input', () => {
     preset = 'custom';
-    document.querySelectorAll('.pbtn').forEach(x => x.classList.remove('active'));
+    root.querySelectorAll('.pbtn').forEach(x => x.classList.remove('active'));
     updateFig();
   }));
 

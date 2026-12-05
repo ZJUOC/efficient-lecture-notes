@@ -86,21 +86,26 @@ def compile_math_and_glue(html: str) -> tuple[str, int]:
             raise RuntimeError(f"Pandoc 编译失败：\n{proc.stderr}")
 
         rendered = proc.stdout
+        rendered_map = {
+            int(m.group(1)): m.group(2)
+            for m in re.finditer(r"MSTART_(\d+)(.*?)MEND_\1", rendered, re.S)
+        }
+        replacements: list[str] = []
         for i, (kind, tex) in enumerate(exprs):
-            mm = re.search(rf"MSTART_{i}(.*?)MEND_{i}", rendered, re.S)
-            if not mm:
+            seg = rendered_map.get(i)
+            if seg is None:
                 raise RuntimeError(f"无法提取公式 #{i}: {tex}")
-            math_m = re.search(r"<math\b.*?</math>", mm.group(1), flags=re.S)
+            math_m = re.search(r"<math\b.*?</math>", seg, flags=re.S)
             if not math_m:
-                raise RuntimeError(f"Pandoc 未生成 <math>（#{i}）: {tex}\n输出片段: {mm.group(1)}")
+                raise RuntimeError(f"Pandoc 未生成 <math>（#{i}）: {tex}\n输出片段: {seg}")
             math_tag = math_m.group(0)
             if "<merror" in math_tag:
                 raise RuntimeError(f"公式 #{i} 存在 MathML <merror>: {tex}\n{math_tag}")
-            replacement = f'<div class="eq-display">{math_tag}</div>' if kind == "display" else math_tag
-            html = html.replace(f"@@MATH_{i}@@", replacement)
+            replacements.append(f'<div class="eq-display">{math_tag}</div>' if kind == "display" else math_tag)
+        html = re.sub(r"@@MATH_(\d+)@@", lambda m: replacements[int(m.group(1))], html)
 
-    for idx, orig in enumerate(protected):
-        html = html.replace(f"@@PROTECTED_{idx}@@", orig)
+    if protected:
+        html = re.sub(r"@@PROTECTED_(\d+)@@", lambda m: protected[int(m.group(1))], html)
 
     # DOM 安全 mathglue：只粘合单个行内 <math> 与紧随其后的单个中文标点，绝不跨标签
     soup = BeautifulSoup(html, "html.parser")
@@ -127,14 +132,31 @@ def compile_math_and_glue(html: str) -> tuple[str, int]:
 def build_toc_html(body_html: str, explicit_toc: list[dict] | None) -> str:
     if explicit_toc:
         lines = []
-        for idx, item in enumerate(explicit_toc):
-            cls_parts = []
-            if idx == 0:
-                cls_parts.append("active")
-            if item.get("sub"):
-                cls_parts.append("sub")
-            cls_attr = f' class="{" ".join(cls_parts)}"' if cls_parts else ""
-            lines.append(f'  <a{cls_attr} href="#{item["id"]}">{item["label"]}</a>')
+        first_link = True
+        for item in explicit_toc:
+            if "children" in item:
+                open_cls = " open" if first_link else ""
+                a_cls = "toc-ch active" if first_link else "toc-ch"
+                first_link = False
+                lines.append(f'  <div class="toc-group{open_cls}" data-ch="{item["id"]}">')
+                lines.append('    <div class="toc-g-head">')
+                lines.append(f'      <a class="{a_cls}" href="#{item["id"]}">{item["label"]}</a>')
+                lines.append('      <button class="toc-tgl" type="button" aria-label="展开或收起本章目录">▾</button>')
+                lines.append('    </div>')
+                lines.append('    <div class="toc-g-body">')
+                for child in item["children"]:
+                    lines.append(f'      <a class="sub" href="#{child["id"]}">{child["label"]}</a>')
+                lines.append('    </div>')
+                lines.append('  </div>')
+            else:
+                cls_parts = []
+                if first_link:
+                    cls_parts.append("active")
+                    first_link = False
+                if item.get("sub"):
+                    cls_parts.append("sub")
+                cls_attr = f' class="{" ".join(cls_parts)}"' if cls_parts else ""
+                lines.append(f'  <a{cls_attr} href="#{item["id"]}">{item["label"]}</a>')
         return "\n".join(lines)
 
     # 自动从 <section id><h2> 与 <h3 id> 抽取目录
@@ -177,12 +199,26 @@ def build_from_config(cfg_path: Path, out_override: Path | None = None) -> Path:
     asset_prefix = resolve_asset_prefix(root, out_path, cfg.get("asset_prefix"))
 
     parts = []
-    for src_rel in cfg["sources"]:
+    multi = len(cfg["sources"]) > 1
+    for src_item in cfg["sources"]:
+        if isinstance(src_item, dict):
+            src_rel = src_item["path"]
+            ch_id = src_item.get("id", "")
+            ch_title = src_item.get("title", "")
+        else:
+            src_rel = src_item
+            ch_id = ""
+            ch_title = ""
         src_p = (base_dir / src_rel).resolve()
         if not src_p.exists():
             # 回退按配置文件所在目录解析（支持开源仓独立目录）
             src_p = (cfg_path.parent / src_rel).resolve()
-        parts.append(src_p.read_text(encoding="utf-8"))
+        frag = src_p.read_text(encoding="utf-8")
+        if multi:
+            id_attr = f' id="{ch_id}"' if ch_id else ""
+            t_attr = f' data-ch-title="{ch_title}"' if ch_title else ""
+            frag = f'<article class="chapter"{id_attr}{t_attr}>\n{frag}\n</article>'
+        parts.append(frag)
     body_html = rewrite_asset_paths("\n\n".join(parts), asset_prefix)
 
     extra_scripts = []
@@ -195,14 +231,18 @@ def build_from_config(cfg_path: Path, out_override: Path | None = None) -> Path:
     tpl = find_template(root).read_text(encoding="utf-8")
     toc_html = build_toc_html(body_html, cfg.get("toc"))
     symbols_json = json.dumps(cfg.get("symbols", {}), ensure_ascii=False)
+    crumb_course = cfg.get("course", "")
+    if cfg.get("home_href"):
+        crumb_course = f'<a class="crumb-home" href="{cfg["home_href"]}">首页</a> / {crumb_course}'
+    footer_html = f'\n<footer class="book-footer">{cfg["footer"]}</footer>' if cfg.get("footer") else ""
 
     assembled = (
         tpl.replace("{{TITLE}}", cfg["title"])
-        .replace("{{CRUMB_COURSE}}", cfg.get("course", ""))
+        .replace("{{CRUMB_COURSE}}", crumb_course)
         .replace("{{CRUMB_CURRENT}}", cfg.get("current", cfg["title"]))
         .replace("{{ASSET_PREFIX}}", asset_prefix)
         .replace("{{TOC_HTML}}", toc_html)
-        .replace("{{BODY_HTML}}", body_html)
+        .replace("{{BODY_HTML}}", body_html + footer_html)
         .replace("{{SYMBOLS_JSON}}", symbols_json)
         .replace("{{EXTRA_SCRIPT}}", "\n".join(extra_scripts))
     )

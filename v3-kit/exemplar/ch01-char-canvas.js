@@ -196,9 +196,10 @@
     document.getElementById('figHud').textContent = '移入查看局部切向';
     drawCanvas();
   });
-  document.querySelectorAll('.pbtn').forEach(b => b.addEventListener('click', () => {
+  const root = document.getElementById('figFold') || document;
+  root.querySelectorAll('.pbtn').forEach(b => b.addEventListener('click', () => {
     preset = b.dataset.p;
-    document.querySelectorAll('.pbtn').forEach(x => x.classList.toggle('active', x === b));
+    root.querySelectorAll('.pbtn').forEach(x => x.classList.toggle('active', x === b));
     if (preset === 'wave') { slA.value = 1; sl2B.value = 0; slC.value = -1; }
     if (preset === 'par') { slA.value = 1; sl2B.value = 2; slC.value = 1; }
     if (preset === 'ell') { slA.value = 1; sl2B.value = 0; slC.value = 1; }
@@ -206,7 +207,7 @@
   }));
   [slA, sl2B, slC].forEach(el => el.addEventListener('input', () => {
     preset = 'custom';
-    document.querySelectorAll('.pbtn').forEach(x => x.classList.remove('active'));
+    root.querySelectorAll('.pbtn').forEach(x => x.classList.remove('active'));
     updateFig();
   }));
 

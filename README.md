@@ -32,12 +32,13 @@
 
 既有八册讲义由 Markdown 构建源经 Pandoc 转为 HTML，阅读器（荧光、概念图、大纲）由脚本从同一份底稿生成。制作标准见 [讲义制作要求与经验.md](讲义制作要求与经验.md) 和 [制作记录/](制作记录/)。
 
-### v3 渐进式披露参考套件（`v3-kit/`）
+### v3 渐进式披露范式与参考套件（`v3-kit/`）
 
-面向考试的下一代讲义采用“仓内样板 + 构建器 + 脚本化验证器”工作流（默认**考场速通**视图，原理、推导、交互图示与拓展按**标准 / 深入理解**分级折叠，去除密集荧光与右侧常驻面板）：
+面向考试的新一代讲义采用“仓内样板 + 构建器 + 脚本化验证器”工作流（默认**考场速通**视图，原理、推导、交互图示与拓展按**标准 / 深入理解**分级折叠，去除密集荧光与右侧常驻面板）：
 
+- **首个全册 v3 成品**：[06 偏微分方程.html](06%20偏微分方程.html)（含第 0—6 单元、5,405 处 MathML、3 组交互几何图示、24 项交互概念检查，12 项自动化与浏览器验收全通过）
 - **参考规范**：[制作记录/04 新版讲义参考规范与工作流.md](制作记录/04%20新版讲义参考规范与工作流.md)
-- **第 1 章样板（偏微分方程）**：[v3-kit/exemplar/pde-ch1-demo.html](v3-kit/exemplar/pde-ch1-demo.html)（源稿 [ch01.html](v3-kit/exemplar/ch01.html)）
+- **第 1 章独立样板**：[v3-kit/exemplar/pde-ch1-demo.html](v3-kit/exemplar/pde-ch1-demo.html)（源稿 [ch01.html](v3-kit/exemplar/ch01.html)）
 - **通用模板与构建器**：`v3-kit/templates/v3-shell.html`、`v3-kit/scripts/build_v3.py`
 - **12 项脚本化验证器**：`v3-kit/validators/validate_v3_lecture.py`（含 MathML/标点防断行/零剧透/去噪/交互接线与可选 Playwright 浏览器三档实测）
 
