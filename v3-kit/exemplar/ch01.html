@@ -47,6 +47,15 @@
     </tbody>
   </table>
 
+  <div class="eg-box">
+    <div class="eg-title">举个例子 · 同一根 1 m 金属丝 / 铜棒上的三类方程</div>
+    <ul>
+      <li><strong>波动（有波速）：</strong>把长 $1\text{ m}$ 吉他弦拉紧（张力 $T_0=40\text{ N}$、线密度 $\rho=0.01\text{ kg/m}$），波速 $a=\sqrt{40/0.01}\approx 63.2\text{ m/s}$，拨弦后横向位移满足 $u_{tt}=4000\,u_{xx}$。</li>
+      <li><strong>热传导（随时间抹平）：</strong>把长 $1\text{ m}$ 铜棒（热扩散率 $a^2\approx 1.1\times 10^{-4}\text{ m}^2/\text{s}$）左端贴近 $100^\circ\mathrm{C}$ 沸水，棒内温度逐步扩散满足 $u_t=a^2 u_{xx}$。</li>
+      <li><strong>Laplace 稳态（时间停住）：</strong>等很久后温度不再随时间变（$u_t=0$），若左端恒 $100^\circ\mathrm{C}$、右端恒 $0^\circ\mathrm{C}$，则 $u_{xx}=0\implies u(x)=100(1-x)$，是一条最简单的线性调和分布。</li>
+    </ul>
+  </div>
+
   <div class="rule-box">
     <div class="rule-title">定义 1 · 偏微分方程的阶与线性分类</div>
     <p>方程中最高阶偏导数的阶数称为<strong>阶</strong>。按未知函数 $u$ 及各阶偏导数的组合方式分为四类：</p>
@@ -54,6 +63,16 @@
     <p><strong>2. 半线性：</strong>最高阶导数线性且系数仅依赖自变量，低阶项或 $u$ 可非线性（如 $u_{tt}-a^2 u_{xx}+\sin u=0$）。</p>
     <p><strong>3. 拟线性：</strong>最高阶导数以一次幂出现，但系数可依赖 $u$ 或低阶导数（如无粘 Burgers 方程 $u_t+u u_x=0$）。</p>
     <p><strong>4. 完全非线性：</strong>最高阶导数自身非线性（如 $u_{xx}u_{yy}-u_{xy}^2=f$ 或 $u_x^2+u_y^2=1$）。</p>
+  </div>
+
+  <div class="eg-box">
+    <div class="eg-title">举个例子 · 四个具体方程一眼辨四类</div>
+    <ul>
+      <li>$x^2 u_{xx}+y\,u_{yy}=e^x$：虽有 $x^2, y, e^x$，但未知量 $u$ 与偏导全是一次且互不相乘 → <strong>二阶非齐次线性</strong>；</li>
+      <li>$u_{tt}-u_{xx}+u^3=0$：主部 $u_{tt}-u_{xx}$ 线性，仅低阶项 $u^3$ 非线性 → <strong>二阶半线性</strong>；</li>
+      <li>$u_t+u\,u_x=0$：最高阶导数 $u_x$ 前的系数正是未知波高 $u$（高波峰比低波谷跑得快，最终追尾成激波）→ <strong>一阶拟线性</strong>；</li>
+      <li>$(u_x)^2+(u_y)^2=1$：最高阶导数直接平方 → <strong>一阶完全非线性</strong>。</li>
+    </ul>
   </div>
 
   <div class="pitfall">
@@ -180,6 +199,15 @@
     </tbody>
   </table>
 
+  <div class="eg-box">
+    <div class="eg-title">举个例子 · 一根长 1 m 铁棒左端 $x=0$ 在三种现实边界下的写法</div>
+    <ul>
+      <li>左端直接插进 $0^\circ\mathrm{C}$ 冰水混合物 → 温度钉死，写 <strong>$u(0,t)=0$</strong>（Dirichlet）；</li>
+      <li>左端包满厚石棉不漏热 → 端点温度斜率为零，写 <strong>$u_x(0,t)=0$</strong>（Neumann）；</li>
+      <li>左端裸露在 $20^\circ\mathrm{C}$ 空气中吹风散热（$\sigma=2\text{ m}^{-1}$）：若此刻端面 $80^\circ\mathrm{C}$，热量向左散出、棒内更热（$u_x>0$），由外法向 $-u_x(0,t)+2[u(0,t)-20]=0$ 立得 $u_x(0,t)=120^\circ\mathrm{C/m}>0$，符号完全吻合物理直觉。</li>
+    </ul>
+  </div>
+
   <div class="pitfall">
     <strong>头号边界符号坑（一维区间 $[0,l]$ 的外法向）：</strong>
     左端点 $x=0$ 外法向量朝左（$\mathbf{n}=-\mathbf{e}_x$），故 $\left.\dfrac{\partial u}{\partial n}\right|_{x=0}=\mathbf{-u_x(0,t)}$，对流散热条件写作 <strong>$-u_x(0,t)+\sigma[u(0,t)-u_0]=0$</strong>（即 $u_x-\sigma u=-\sigma u_0$）；
@@ -190,6 +218,11 @@
   <div class="rule-box">
     <div class="rule-title">结论 1 · 线性叠加原理（非齐次问题拆解）</div>
     <p>当方程算子 $L$ 与边界算子 $B_j$ 均为线性时，若 $u_k$ 分别满足各自子问题的源项、边值与初值，则有限和 $u=\sum c_k u_k$（及一致收敛的无穷级数和）满足组合数据源的定解问题。<strong>实战用法：</strong>同时出现非齐次方程、非齐次边界与非齐次初值时，拆成 2—3 个“每次只留一项非齐次”的子问题分别求解再相加。</p>
+  </div>
+
+  <div class="eg-box">
+    <div class="eg-title">举个例子 · 3 行看懂如何用线性叠加拆解混合非齐次问题</div>
+    <p>面对 $u_t-u_{xx}=\sin x$（$0<x<\pi$），配非齐次边界 $u(0,t)=u(\pi,t)=1$ 与初值 $u(x,0)=1+3\sin x$：直接拆为 $u=u_1+u_2$，让稳态常数 <strong>$u_1\equiv 1$</strong> 吃掉边界值 $1$ 与初值里的 $1$，剩给 $u_2$ 的就是零边界 $u_2(0,t)=u_2(\pi,t)=0$ 配热源 $\sin x$ 与初值 $3\sin x$（单模态即得 $u_2=(1+2e^{-t})\sin x$，合起来 $u=1+(1+2e^{-t})\sin x$）。</p>
   </div>
 
   <div class="drill">
@@ -299,6 +332,15 @@
         </tr>
       </tbody>
     </table>
+
+    <div class="eg-box">
+      <div class="eg-title">举个例子 · 三个 10 秒迷你定型（覆盖常规、$a=0$ 与椭圆实虚部）</div>
+      <ul>
+        <li><strong>常规双曲：</strong>$u_{xx}+6u_{xy}+5u_{yy}=0$ → $2b=6\implies b=3$，$\Delta=9-5=4>0$，特征斜率 $\frac{\mathrm{d}y}{\mathrm{d}x}=3\pm 2=5$ 或 $1$，取 $\xi=y-5x,\ \eta=y-x$；</li>
+        <li><strong>$a=0$ 缺项：</strong>$2u_{xy}+u_{yy}=0$ → 切勿除以 $a=0$，直接写对称式 $-2\,\mathrm{d}x\mathrm{d}y+(\mathrm{d}x)^2=\mathrm{d}x(\mathrm{d}x-2\mathrm{d}y)=0$，立得 $\xi=x,\ \eta=x-2y$（直接化为 $-4u_{\xi\eta}=0$）；</li>
+        <li><strong>椭圆取实虚部：</strong>$u_{xx}+2u_{xy}+2u_{yy}=0$ → $\Delta=1-2=-1<0$，$\frac{\mathrm{d}y}{\mathrm{d}x}=1\pm\mathrm{i}\implies (y-x)\mp\mathrm{i}x=C$，取实虚部 $s=y-x,\ r=x$。</li>
+      </ul>
+    </div>
 
     <div class="pitfall">
       <strong>三个高频失分点：</strong>
@@ -503,18 +545,35 @@
     </div>
   </div>
 
-  <div class="fold" data-min="std" id="ex4">
-    <button class="fold-btn" type="button"><span class="arr">▸</span> 例 4 · Tricomi 混合型方程 $y u_{xx}+u_{yy}=0$ 分区域化标准型（含特征线图）</button>
-    <div class="fold-body">
-      <p>$a=y,\ b=0,\ c=1\implies\Delta=-y$：上半平面 $y>0$ 椭圆型，$y=0$ 抛物退化线，下半平面 $y<0$ 双曲型。</p>
-      <figure class="pic">
-        <img src="资源/偏微原图/ch1-tricomi-regions.svg" alt="Tricomi 方程分型平面与特征线族" />
-        <figcaption>Tricomi 方程分型平面：下半平面半立方抛物线在 $y=0$ 处形成尖点</figcaption>
-      </figure>
-      <p><strong>(1) $y>0$（椭圆型）：</strong>特征方程 $\dfrac{\mathrm{d}x}{\mathrm{d}y}=\pm\mathrm{i}\sqrt{y}$，取复积分实虚部 $\xi=x,\ \eta=\dfrac{2}{3}y^{3/2}$（$J=\sqrt{y}$），代入得 $y(u_{\xi\xi}+u_{\eta\eta})+\dfrac{1}{2\sqrt{y}}u_\eta=0$，用 $\dfrac{1}{2y^{3/2}}=\dfrac{1}{3\eta}$ 消去旧变量得：</p>
-      $$u_{\xi\xi}+u_{\eta\eta}+\frac{1}{3\eta}u_\eta=0 \qquad (\eta>0).$$
-      <p><strong>(2) $y<0$（双曲型）：</strong>$\mathrm{d}x=\pm\sqrt{-y}\,\mathrm{d}y$ 积分得两族半立方抛物线 $\xi=x+\dfrac{2}{3}(-y)^{3/2},\ \eta=x-\dfrac{2}{3}(-y)^{3/2}$（$J=2\sqrt{-y}$）。注意对 $-y$ 求导带负号，代入得 $4y u_{\xi\eta}+\dfrac{1}{2\sqrt{-y}}(u_\xi-u_\eta)=0$，由 $\xi-\eta=\dfrac{4}{3}(-y)^{3/2}$ 消旧变量得：</p>
-      $$u_{\xi\eta}=\frac{1}{6(\xi-\eta)}(u_\xi-u_\eta) \qquad (\text{第二标准型 } u_{ss}-u_{tt}-\frac{1}{3t}u_t=0).$$
+  <div class="ex" id="ex4">
+    <div class="ex-head">
+      <div class="ex-title">例 4 · Tricomi 混合型方程分区域化标准型<span class="ex-src">讲稿 1 练习 5 / 教材例 3、习题一 11(4)</span></div>
+      <div class="ex-mode">
+        <button type="button" data-em="ex4:step">分步自做</button>
+        <button type="button" class="active" data-em="ex4:all">查看全解</button>
+      </div>
+    </div>
+    <p style="margin:4px 0 8px;">判别 Tricomi 方程 $y u_{xx}+u_{yy}=0$ 在不同区域的类型，并在 $y>0$ 与 $y<0$ 两区域分别化为标准型。</p>
+    <div class="step" data-st="1">
+      <div class="step-h">1. 按 $y$ 符号划区并观察退化线（附特征线图）</div>
+      <div class="step-gate">计算 $\Delta=b^2-ac$，确定椭圆区、抛物退化线与双曲区。<div class="step-actions"><button class="btn-go" data-open="ex4:1" type="button">核对第 1 步</button></div></div>
+      <div class="step-b">
+        <p>$a=y,\ b=0,\ c=1\implies\Delta=-y$：上半平面 $y>0$ 为<strong>椭圆型</strong>，$y=0$ 为<strong>抛物退化线</strong>，下半平面 $y<0$ 为<strong>双曲型</strong>。</p>
+        <figure class="pic">
+          <img src="资源/偏微原图/ch1-tricomi-regions.svg" alt="Tricomi 方程分型平面与特征线族" />
+          <figcaption>Tricomi 方程分型平面：下半平面半立方抛物线在 $y=0$ 处形成尖点</figcaption>
+        </figure>
+      </div>
+    </div>
+    <div class="step" data-st="2">
+      <div class="step-h">2. 在 $y>0$（椭圆）与 $y<0$（双曲）分别化为标准型</div>
+      <div class="step-gate">先解特征方程取复积分实虚部（$y>0$）及半立方抛物线特征坐标（$y<0$），注意彻底消去旧变量 $y$。<div class="step-actions"><button class="btn-go" data-open="ex4:2" type="button">核对最终解</button></div></div>
+      <div class="step-b">
+        <p><strong>(1) $y>0$（椭圆型）：</strong>特征方程 $\dfrac{\mathrm{d}x}{\mathrm{d}y}=\pm\mathrm{i}\sqrt{y}$，取复积分实虚部 $\xi=x,\ \eta=\dfrac{2}{3}y^{3/2}$（$J=\sqrt{y}$），代入得 $y(u_{\xi\xi}+u_{\eta\eta})+\dfrac{1}{2\sqrt{y}}u_\eta=0$，用 $\dfrac{1}{2y^{3/2}}=\dfrac{1}{3\eta}$ 消去旧变量得：</p>
+        $$u_{\xi\xi}+u_{\eta\eta}+\frac{1}{3\eta}u_\eta=0 \qquad (\eta>0).$$
+        <p><strong>(2) $y<0$（双曲型）：</strong>$\mathrm{d}x=\pm\sqrt{-y}\,\mathrm{d}y$ 积分得两族半立方抛物线 $\xi=x+\dfrac{2}{3}(-y)^{3/2},\ \eta=x-\dfrac{2}{3}(-y)^{3/2}$（$J=2\sqrt{-y}$）。注意对 $-y$ 求导带负号，代入得 $4y u_{\xi\eta}+\dfrac{1}{2\sqrt{-y}}(u_\xi-u_\eta)=0$，由 $\xi-\eta=\dfrac{4}{3}(-y)^{3/2}$ 消旧变量得：</p>
+        $$u_{\xi\eta}=\frac{1}{6(\xi-\eta)}(u_\xi-u_\eta) \qquad (\text{第二标准型 } u_{ss}-u_{tt}-\frac{1}{3t}u_t=0).$$
+      </div>
     </div>
   </div>
 
