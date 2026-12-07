@@ -47,33 +47,28 @@
   --fs: 17.5px;
 }
 
-/* 针对高像素密度触屏平板（如 8.5 寸 326ppi iPad mini 8）放大基准字号，免双指缩放即可清晰直读 */
-@media (pointer: coarse) and (min-width: 901px) {
-  :root { --fs: 23.2px; }
-}
-@media (pointer: coarse) and (min-width: 601px) and (max-width: 900px) {
-  :root { --fs: 21.2px; }
-}
-@media (pointer: coarse) and (max-width: 600px) {
-  :root { --fs: 18.8px; }
-}
-
+/* 桌面端字号档位（>=1241px 精细指针） */
 html[data-fsize="sm"] { --fs: 16px; }
 html[data-fsize="lg"] { --fs: 19.8px; }
 html[data-fsize="xl"] { --fs: 22px; }
-@media (pointer: coarse) and (min-width: 901px) {
+
+/* 针对高像素密度平板视口（<=1240px，覆盖 iPad mini 8 横屏 1158px / 竖屏 756px / mini 7 竖屏 744px，兼容触控、Apple Pencil 与外接妙控键盘）放大基准字号 */
+@media (any-pointer: coarse) and (min-width: 901px), (min-width: 901px) and (max-width: 1240px) {
+  :root { --fs: 23.2px; }
   html[data-fsize="sm"] { --fs: 20.5px; }
   html[data-fsize="md"] { --fs: 23.2px; }
   html[data-fsize="lg"] { --fs: 25.8px; }
   html[data-fsize="xl"] { --fs: 28.4px; }
 }
-@media (pointer: coarse) and (min-width: 601px) and (max-width: 900px) {
-  html[data-fsize="sm"] { --fs: 19px; }
-  html[data-fsize="md"] { --fs: 21.2px; }
-  html[data-fsize="lg"] { --fs: 23.8px; }
-  html[data-fsize="xl"] { --fs: 26.2px; }
+@media (any-pointer: coarse) and (min-width: 601px) and (max-width: 900px), (min-width: 601px) and (max-width: 900px) {
+  :root { --fs: 22px; }
+  html[data-fsize="sm"] { --fs: 19.6px; }
+  html[data-fsize="md"] { --fs: 22px; }
+  html[data-fsize="lg"] { --fs: 24.4px; }
+  html[data-fsize="xl"] { --fs: 26.8px; }
 }
-@media (pointer: coarse) and (max-width: 600px) {
+@media (any-pointer: coarse) and (max-width: 600px), (max-width: 600px) {
+  :root { --fs: 18.8px; }
   html[data-fsize="sm"] { --fs: 17px; }
   html[data-fsize="md"] { --fs: 18.8px; }
   html[data-fsize="lg"] { --fs: 20.8px; }
@@ -82,7 +77,7 @@ html[data-fsize="xl"] { --fs: 22px; }
 
 * { box-sizing: border-box; -webkit-tap-highlight-color: transparent; }
 html {
-  scroll-behavior: smooth;
+  scroll-behavior: auto;
   scroll-padding-top: 76px;
   -webkit-text-size-adjust: 100%;
   text-size-adjust: 100%;
@@ -119,7 +114,7 @@ button, summary, a, input, .sym, .opt {
   touch-action: manipulation;
 }
 
-/* 极简顶栏 + 2px 空间阅读进度线（启用 GPU 合成层抑制 iPad Chrome CriOS WKWebView 滚动抖动） */
+/* 极简顶栏 + 2px 空间阅读进度线（移除 sticky 层多余 3D transform，防止 iPadOS WebKit 双指捏合缩放时粘性基准漂移） */
 .topbar {
   position: sticky;
   top: 0;
@@ -127,8 +122,6 @@ button, summary, a, input, .sym, .opt {
   background: rgba(250, 249, 246, 0.93);
   -webkit-backdrop-filter: blur(12px);
   backdrop-filter: blur(12px);
-  -webkit-transform: translateZ(0);
-  transform: translateZ(0);
   border-bottom: 1px solid var(--line);
   font-family: var(--sans);
 }
@@ -211,6 +204,26 @@ html[data-crios="1"] #spotHud {
   align-items: center;
   gap: 8px;
   flex-wrap: wrap;
+}
+@media (min-width: 601px) {
+  .topbar-inner,
+  .topbar-controls {
+    flex-wrap: nowrap;
+  }
+  .topbar-left {
+    flex: 1 1 0;
+    min-width: 0;
+  }
+  .topbar-controls {
+    flex-shrink: 0;
+  }
+}
+@media (max-width: 900px) {
+  .crumb-pfx { display: none; }
+}
+@media (max-width: 600px) {
+  .topbar-left { flex: 1 1 100%; }
+  .topbar-controls { width: 100%; justify-content: space-between; }
 }
 .assist-seg {
   display: inline-flex;
@@ -447,6 +460,7 @@ body.toc-open #tocMask { display: block; }
   border: 1px solid var(--line);
   border-radius: 10px;
   padding: 46px 58px 72px;
+  overflow-x: clip;
 }
 
 /* <=1240px（覆盖 iPad mini 8 横屏 1158px 与竖屏 756px）：默认收起侧栏目录、全幅对称利用屏幕宽度 */
@@ -533,11 +547,12 @@ body.toc-open #tocMask { display: block; }
 @media (max-width: 900px) {
   .page {
     margin: 10px 10px calc(92px + env(safe-area-inset-bottom, 0px));
-    padding: 24px 24px 50px;
+    padding: 24px 22px 50px;
   }
   .topbar-inner {
     margin: 0 10px;
-    padding: 8px 4px;
+    padding: 7px 4px;
+    gap: 8px;
   }
 }
 /* 分屏 Split View (507px) / Slide Over (375px) / 手机 */
@@ -744,7 +759,7 @@ math {
   margin: 16px 0 22px;
   font-family: var(--sans);
 }
-@media (max-width: 640px) { .flow { grid-template-columns: 1fr 1fr; } }
+@media (max-width: 900px) { .flow { grid-template-columns: 1fr 1fr; gap: 10px; } }
 @media (max-width: 400px) { .flow { grid-template-columns: 1fr; } }
 .flow-item {
   padding: 11px 13px;
@@ -922,6 +937,7 @@ table.clean th {
 }
 .eq-pill {
   display: inline-block;
+  max-width: 100%;
   white-space: nowrap;
   background: var(--paper);
   border: 1px solid var(--line-2);
@@ -932,10 +948,13 @@ table.clean th {
   font-size: 0.97em;
   line-height: 1.45;
 }
-@media (max-width: 600px) {
-  .lc-step:has(> .lc-tag) { grid-template-columns: 1fr; gap: 4px; }
+/* 竖屏平板 (<=860px) 下将路标胶囊叠于正文上方，释放全幅行宽避免右侧折行锯齿 */
+@media (max-width: 860px) {
+  .lc-step:has(> .lc-tag) { grid-template-columns: 1fr; gap: 5px; padding: 9px 4px; }
   .lc-tag { justify-self: start; }
-  .eq-pill { white-space: normal; }
+}
+@media (max-width: 600px) {
+  .eq-pill, .mg { white-space: normal; }
 }
 
 /* 类 ADHD 主次墨色分层与柔光骨架锚点（弱化连接虚词，凸显每句 1–3 个动作/概念落脚点） */
@@ -1009,7 +1028,7 @@ html[data-spot="1"] tr.spot-unit.spot-cur {
   left: 50%;
   -webkit-transform: translate3d(-50%, 0, 0);
   transform: translate3d(-50%, 0, 0);
-  bottom: calc(14px + env(safe-area-inset-bottom, 0px) + var(--vv-bottom, 0px));
+  bottom: calc(14px + env(safe-area-inset-bottom, 0px));
   z-index: 60;
   display: none;
   align-items: center;
@@ -1149,7 +1168,7 @@ dialog#zoomDlg button {
 }
 .pbtn.active { background: var(--ink); border-color: var(--ink); color: #fff; }
 .fig-grid { display: grid; grid-template-columns: 0.9fr 1.25fr; gap: 16px; align-items: center; }
-@media (max-width: 680px) { .fig-grid { grid-template-columns: 1fr; } }
+@media (max-width: 900px) { .fig-grid { grid-template-columns: 1fr; gap: 14px; } }
 .sl-row { display: grid; grid-template-columns: 36px 1fr 30px; align-items: center; gap: 8px; margin: 6px 0; font-size: 12.5px; }
 .sl-row label { font-family: var(--serif); font-style: italic; font-weight: 600; }
 .sl-row input { width: 100%; accent-color: var(--ink); }
@@ -1290,14 +1309,15 @@ dialog#zoomDlg button {
   color: var(--ink-2);
 }
 
-/* iPadOS Safari & Chrome / 触屏设备人体工学热区与控件比例增强 */
-@media (pointer: coarse) {
+/* iPadOS Safari & Chrome / 平板视口人体工学热区与控件比例增强（兼容手指触控、Apple Pencil 与妙控键盘） */
+@media (any-pointer: coarse), (max-width: 1240px) {
   .toc-open-btn,
   .assist-btn,
   .mode-btn {
     min-height: 38px;
     padding: 6px 13px;
     font-size: 13.5px;
+    white-space: nowrap;
   }
   .crumb { font-size: 14px; }
   .typo-pop { width: 272px; padding: 13px 14px; }
@@ -1357,7 +1377,7 @@ dialog#zoomDlg button {
   }
   .fig-canvas {
     height: 264px;
-    touch-action: none;
+    touch-action: pan-y pinch-zoom;
   }
   .fig-cap { font-size: 13px; }
   #spotHud {
@@ -1377,6 +1397,28 @@ dialog#zoomDlg button {
     font-size: 14.5px;
   }
 }
+/* 竖屏平板 (601px–900px) 顶栏紧凑单行恒高，杜绝滚动切章时顶栏换行引起整页上下跳动 */
+@media (min-width: 601px) and (max-width: 900px) {
+  .toc-open-btn,
+  .assist-btn,
+  .mode-btn {
+    min-height: 36px;
+    padding: 5px 10px;
+    font-size: 12.8px;
+  }
+  .topbar-controls { gap: 6px; }
+  .ex, .practice { padding: 16px 17px; }
+}
+@media (max-width: 600px) {
+  .toc-open-btn,
+  .assist-btn,
+  .mode-btn {
+    min-height: 35px;
+    padding: 5px 9px;
+    font-size: 12.2px;
+  }
+  .ex, .practice { padding: 14px 14px; }
+}
 
 @media print {
   .topbar, .toc, #tocMask, #spotHud { display: none !important; }
@@ -1391,7 +1433,7 @@ dialog#zoomDlg button {
 <div class="topbar-inner">
 <div class="topbar-left">
 <button aria-expanded="false" aria-label="打开章节目录" class="toc-open-btn" id="tocBtn" type="button">☰ 目录</button>
-<div class="crumb"><a class="crumb-home" href="开始阅读.html">首页</a> / 偏微分方程 · <strong id="crumbCur">第 0 单元 考试地图与备考指南</strong></div>
+<div class="crumb"><span class="crumb-pfx"><a class="crumb-home" href="开始阅读.html">首页</a> / 偏微分方程 · </span><strong id="crumbCur">第 0 单元 考试地图与备考指南</strong></div>
 </div>
 <div class="topbar-controls">
 <div aria-label="阅读辅助" class="assist-seg">
@@ -1727,7 +1769,7 @@ dialog#zoomDlg button {
 <div class="lc-body">系统进入<strong>定常稳态</strong>（<span class="mg"><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><msub><mi>u</mi><mi>t</mi></msub><mo>≡</mo><mn>0</mn></mrow><annotation encoding="application/x-tex">u_t\equiv 0</annotation></semantics></math>）</span>时时间导数归零，<div class="lc-sub">退化为<strong>无源 Laplace 方程</strong> <span class="eq-pill"><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi mathvariant="normal">Δ</mi><mi>u</mi><mo>=</mo><mn>0</mn></mrow><annotation encoding="application/x-tex">\Delta u=0</annotation></semantics></math></span> 与<strong>有源 Poisson 方程</strong>。</div></div>
 </div>
 </div>
-<table class="clean">
+<div class="tbl-wrap"><table class="clean">
 <thead>
 <tr>
 <th style="width:21%">原型方程</th>
@@ -1756,7 +1798,7 @@ dialog#zoomDlg button {
 <td>满足 <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi mathvariant="normal">Δ</mi><mi>u</mi><mo>=</mo><mn>0</mn></mrow><annotation encoding="application/x-tex">\Delta u=0</annotation></semantics></math> 的 <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><msup><mi>C</mi><mn>2</mn></msup><annotation encoding="application/x-tex">C^2</annotation></semantics></math> 函数称为<strong>调和函数</strong></td>
 </tr>
 </tbody>
-</table>
+</table></div>
 <div class="rule-box">
 <div class="rule-title">定义 1 · 偏微分方程的阶与线性分类</div>
 <p>最高阶偏导数的阶数称为<strong>方程的阶</strong>；按 <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mi>u</mi><annotation encoding="application/x-tex">u</annotation></semantics></math> 与偏导数的幂次分四类：</p>
@@ -1885,7 +1927,7 @@ dialog#zoomDlg button {
 <div class="lc-body">引入边界<strong>单位外法向</strong> <span class="sym" data-s="n_vec">n</span>（左朝 <span class="mg"><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>−</mi><mi>x</mi></mrow><annotation encoding="application/x-tex">-x</annotation></semantics></math>、</span>右朝 <span class="mg"><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>+</mi><mi>x</mi></mrow><annotation encoding="application/x-tex">+x</annotation></semantics></math>）</span>，<div class="lc-sub">两式统一为高维 <strong>Robin 散热边界</strong> <span class="eq-pill"><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mrow><mo form="prefix" stretchy="true">(</mo><mstyle displaystyle="true"><mfrac><mrow><mi>∂</mi><mi>u</mi></mrow><mrow><mi>∂</mi><mi>n</mi></mrow></mfrac></mstyle><mo>+</mo><mi>σ</mi><mi>u</mi><mo form="postfix" stretchy="true">)</mo></mrow><msub><mo form="prefix" maxsize="180%" minsize="180%" stretchy="true">|</mo><mrow><mi>∂</mi><mi mathvariant="normal">Ω</mi></mrow></msub><mo>=</mo><mi>σ</mi><msub><mi>u</mi><mn>0</mn></msub></mrow><annotation encoding="application/x-tex">\left(\dfrac{\partial u}{\partial n}+\sigma u\right)\Big|_{\partial\Omega}=\sigma u_0</annotation></semantics></math></span>。</div></div>
 </div>
 </div>
-<table class="clean">
+<div class="tbl-wrap"><table class="clean">
 <thead>
 <tr>
 <th style="width:22%">三类边界条件</th>
@@ -1914,7 +1956,7 @@ dialog#zoomDlg button {
 <td>Newton 冷却对流散热（<span class="mg"><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>σ</mi><mo>=</mo><mi>h</mi><mi>/</mi><mi>k</mi></mrow><annotation encoding="application/x-tex">\sigma=h/k</annotation></semantics></math>）</span></td>
 </tr>
 </tbody>
-</table>
+</table></div>
 <div class="eg-box">
 <div class="eg-title">例 · 数值验证左端 Robin 符号</div>
 <p>铁棒左端 <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>x</mi><mo>=</mo><mn>0</mn></mrow><annotation encoding="application/x-tex">x=0</annotation></semantics></math> 暴露在 <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><msub><mi>u</mi><mn>0</mn></msub><mo>=</mo><msup><mn>20</mn><mo>∘</mo></msup><mi mathvariant="normal">C</mi></mrow><annotation encoding="application/x-tex">u_0=20^\circ\mathrm{C}</annotation></semantics></math> 空气中（<span class="mg"><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>σ</mi><mo>=</mo><mn>2</mn><msup><mrow><mspace width="0.333em"></mspace><mtext mathvariant="normal"> m</mtext></mrow><mrow><mi>−</mi><mn>1</mn></mrow></msup></mrow><annotation encoding="application/x-tex">\sigma=2\text{ m}^{-1}</annotation></semantics></math>）</span>。若 <span class="mg"><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>u</mi><mo form="prefix" stretchy="false">(</mo><mn>0</mn><mo>,</mo><mi>t</mi><mo form="postfix" stretchy="false">)</mo><mo>=</mo><msup><mn>80</mn><mo>∘</mo></msup><mi mathvariant="normal">C</mi></mrow><annotation encoding="application/x-tex">u(0,t)=80^\circ\mathrm{C}</annotation></semantics></math>，</span>热向左散出故<strong>棒内温度更高</strong>（<span class="mg"><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><msub><mi>u</mi><mi>x</mi></msub><mo>&gt;</mo><mn>0</mn></mrow><annotation encoding="application/x-tex">u_x&gt;0</annotation></semantics></math>）</span>；代入 <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>−</mi><msub><mi>u</mi><mi>x</mi></msub><mo form="prefix" stretchy="false">(</mo><mn>0</mn><mo>,</mo><mi>t</mi><mo form="postfix" stretchy="false">)</mo><mo>+</mo><mn>2</mn><mo form="prefix" stretchy="false">(</mo><mn>80</mn><mo>−</mo><mn>20</mn><mo form="postfix" stretchy="false">)</mo><mo>=</mo><mn>0</mn></mrow><annotation encoding="application/x-tex">-u_x(0,t)+2(80-20)=0</annotation></semantics></math> 得 <strong><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><msub><mi>u</mi><mi>x</mi></msub><mo>=</mo><mi>+</mi><mn>120</mn><mo>&gt;</mo><mn>0</mn></mrow><annotation encoding="application/x-tex">u_x=+120&gt;0</annotation></semantics></math> 自洽</strong>，错写 <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>+</mi><msub><mi>u</mi><mi>x</mi></msub></mrow><annotation encoding="application/x-tex">+u_x</annotation></semantics></math> 会得荒谬负值。</p>
@@ -2017,7 +2059,7 @@ dialog#zoomDlg button {
       d<em>y</em>/d<em>x</em> = (<span class="sym cb" data-s="b">b</span> ± √<span class="sym" data-s="delta">Δ</span>) / <span class="sym ca" data-s="a">a</span>
        <span style="font-size:14px;color:var(--muted);">(a ≠ 0)</span>
 </div>
-<table class="clean">
+<div class="tbl-wrap"><table class="clean">
 <thead>
 <tr>
 <th style="width:19%">类型与判别式</th>
@@ -2046,7 +2088,7 @@ dialog#zoomDlg button {
 <td><strong><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><msub><mi>u</mi><mrow><mi>s</mi><mi>s</mi></mrow></msub><mo>+</mo><msub><mi>u</mi><mrow><mi>r</mi><mi>r</mi></mrow></msub><mo>=</mo><msub><mi>H</mi><mn>4</mn></msub></mrow><annotation encoding="application/x-tex">u_{ss}+u_{rr}=H_4</annotation></semantics></math></strong></td>
 </tr>
 </tbody>
-</table>
+</table></div>
 <div class="eg-box">
 <div class="eg-title">例 · 三个 10 秒迷你定型（常规 / <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>a</mi><mo>=</mo><mn>0</mn></mrow><annotation encoding="application/x-tex">a=0</annotation></semantics></math> / 椭圆）</div>
 <ul>
@@ -3533,7 +3575,7 @@ dialog#zoomDlg button {
 <div class="fold-body">
 <ul>
 <li><strong>2021—2022 冬期末 一(2)：</strong>用延拓法解 <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><msub><mi>u</mi><mrow><mi>t</mi><mi>t</mi></mrow></msub><mo>−</mo><msub><mi>u</mi><mrow><mi>x</mi><mi>x</mi></mrow></msub><mo>=</mo><mn>0</mn><mspace width="0.222em"></mspace><mo form="prefix" stretchy="false">(</mo><mi>x</mi><mo>&gt;</mo><mn>0</mn><mo>,</mo><mi>t</mi><mo>&gt;</mo><mn>0</mn><mo form="postfix" stretchy="false">)</mo><mo>,</mo><mspace width="0.222em"></mspace><mi>u</mi><mo form="prefix" stretchy="false">(</mo><mn>0</mn><mo>,</mo><mi>t</mi><mo form="postfix" stretchy="false">)</mo><mo>=</mo><mi>t</mi><mo>,</mo><mspace width="0.222em"></mspace><mi>u</mi><mo form="prefix" stretchy="false">(</mo><mi>x</mi><mo>,</mo><mn>0</mn><mo form="postfix" stretchy="false">)</mo><mo>=</mo><mn>0</mn><mo>,</mo><mspace width="0.222em"></mspace><msub><mi>u</mi><mi>t</mi></msub><mo form="prefix" stretchy="false">(</mo><mi>x</mi><mo>,</mo><mn>0</mn><mo form="postfix" stretchy="false">)</mo><mo>=</mo><mi>x</mi></mrow><annotation encoding="application/x-tex">u_{tt}-u_{xx}=0\ (x&gt;0,t&gt;0),\ u(0,t)=t,\ u(x,0)=0,\ u_t(x,0)=x</annotation></semantics></math>（注：原手写回忆图误作 <span class="mg"><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>u</mi><mo form="prefix" stretchy="false">(</mo><mi>t</mi><mo>,</mo><mn>0</mn><mo form="postfix" stretchy="false">)</mo><mo>=</mo><mi>x</mi></mrow><annotation encoding="application/x-tex">u(t,0)=x</annotation></semantics></math>）</span>。关键一步：令 <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>v</mi><mo>=</mo><mi>u</mi><mo>−</mo><mi>t</mi></mrow><annotation encoding="application/x-tex">v=u-t</annotation></semantics></math> 得 <span class="mg"><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>v</mi><mo form="prefix" stretchy="false">(</mo><mn>0</mn><mo>,</mo><mi>t</mi><mo form="postfix" stretchy="false">)</mo><mo>=</mo><mn>0</mn><mo>,</mo><mspace width="0.222em"></mspace><msub><mi>v</mi><mi>t</mi></msub><mo form="prefix" stretchy="false">(</mo><mi>x</mi><mo>,</mo><mn>0</mn><mo form="postfix" stretchy="false">)</mo><mo>=</mo><mi>x</mi><mo>−</mo><mn>1</mn></mrow><annotation encoding="application/x-tex">v(0,t)=0,\ v_t(x,0)=x-1</annotation></semantics></math>，</span>奇延拓 <span class="mg"><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mover><mi>ψ</mi><mo accent="true">̃</mo></mover><mo form="prefix" stretchy="false">(</mo><mi>s</mi><mo form="postfix" stretchy="false">)</mo><mo>=</mo><mi>s</mi><mo>−</mo><mrow><mi mathvariant="normal">sgn</mi><mo>⁡</mo></mrow><mo form="prefix" stretchy="false">(</mo><mi>s</mi><mo form="postfix" stretchy="false">)</mo></mrow><annotation encoding="application/x-tex">\tilde\psi(s)=s-\operatorname{sgn}(s)</annotation></semantics></math>，</span>得 <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>x</mi><mo>≥</mo><mi>t</mi></mrow><annotation encoding="application/x-tex">x\ge t</annotation></semantics></math> 时 <span class="mg"><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>u</mi><mo>=</mo><mi>x</mi><mi>t</mi></mrow><annotation encoding="application/x-tex">u=xt</annotation></semantics></math>，</span><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mn>0</mn><mo>≤</mo><mi>x</mi><mo>&lt;</mo><mi>t</mi></mrow><annotation encoding="application/x-tex">0\le x&lt;t</annotation></semantics></math> 时 <span class="mg"><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>u</mi><mo>=</mo><mi>t</mi><mo>−</mo><mi>x</mi><mo>+</mo><mi>x</mi><mi>t</mi></mrow><annotation encoding="application/x-tex">u=t-x+xt</annotation></semantics></math>。</span></li>
-<li><strong>2013—2014 冬期末 一(1)（20 分）：</strong>用反射法求解 <span class="mg"><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><msub><mi>u</mi><mrow><mi>t</mi><mi>t</mi></mrow></msub><mo>=</mo><msub><mi>u</mi><mrow><mi>x</mi><mi>x</mi></mrow></msub><mo>+</mo><mi>x</mi><mspace width="0.222em"></mspace><mo form="prefix" stretchy="false">(</mo><mi>x</mi><mo>&gt;</mo><mn>0</mn><mo>,</mo><mi>t</mi><mo>&gt;</mo><mn>0</mn><mo form="postfix" stretchy="false">)</mo><mo>,</mo><mspace width="0.222em"></mspace><mi>u</mi><mo form="prefix" stretchy="false">(</mo><mn>0</mn><mo>,</mo><mi>t</mi><mo form="postfix" stretchy="false">)</mo><mo>=</mo><mn>2</mn><mo>,</mo><mspace width="0.222em"></mspace><mi>u</mi><mo form="prefix" stretchy="false">(</mo><mi>x</mi><mo>,</mo><mn>0</mn><mo form="postfix" stretchy="false">)</mo><mo>=</mo><mi>−</mi><mfrac><mn>1</mn><mn>6</mn></mfrac><msup><mi>x</mi><mn>3</mn></msup><mo>+</mo><mn>2</mn><mrow><mi mathvariant="normal">cos</mi><mo>⁡</mo></mrow><mi>x</mi><mo>,</mo><mspace width="0.222em"></mspace><msub><mi>u</mi><mi>t</mi></msub><mo form="prefix" stretchy="false">(</mo><mi>x</mi><mo>,</mo><mn>0</mn><mo form="postfix" stretchy="false">)</mo><mo>=</mo><mn>0</mn></mrow><annotation encoding="application/x-tex">u_{tt}=u_{xx}+x\ (x&gt;0,t&gt;0),\ u(0,t)=2,\ u(x,0)=-\frac{1}{6}x^3+2\cos x,\ u_t(x,0)=0</annotation></semantics></math>。</span>关键一步：取 <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>w</mi><mo>=</mo><mn>2</mn><mo>−</mo><mfrac><mn>1</mn><mn>6</mn></mfrac><msup><mi>x</mi><mn>3</mn></msup></mrow><annotation encoding="application/x-tex">w=2-\frac{1}{6}x^3</annotation></semantics></math> 消去源项与边界，对 <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>v</mi><mo>=</mo><mi>u</mi><mo>−</mo><mi>w</mi></mrow><annotation encoding="application/x-tex">v=u-w</annotation></semantics></math> 作奇延拓 <span class="mg"><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mover><mi>φ</mi><mo accent="true">̃</mo></mover><mo form="prefix" stretchy="false">(</mo><mi>s</mi><mo form="postfix" stretchy="false">)</mo><mo>=</mo><mn>2</mn><mrow><mi mathvariant="normal">sgn</mi><mo>⁡</mo></mrow><mo form="prefix" stretchy="false">(</mo><mi>s</mi><mo form="postfix" stretchy="false">)</mo><mo form="prefix" stretchy="false">(</mo><mrow><mi mathvariant="normal">cos</mi><mo>⁡</mo></mrow><mi>s</mi><mo>−</mo><mn>1</mn><mo form="postfix" stretchy="false">)</mo></mrow><annotation encoding="application/x-tex">\tilde\varphi(s)=2\operatorname{sgn}(s)(\cos s-1)</annotation></semantics></math>，</span>得 <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>x</mi><mo>≥</mo><mi>t</mi></mrow><annotation encoding="application/x-tex">x\ge t</annotation></semantics></math> 时 <span class="mg"><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>u</mi><mo>=</mo><mn>2</mn><mrow><mi mathvariant="normal">cos</mi><mo>⁡</mo></mrow><mi>x</mi><mrow><mi mathvariant="normal">cos</mi><mo>⁡</mo></mrow><mi>t</mi><mo>−</mo><mfrac><mn>1</mn><mn>6</mn></mfrac><msup><mi>x</mi><mn>3</mn></msup></mrow><annotation encoding="application/x-tex">u=2\cos x\cos t-\frac{1}{6}x^3</annotation></semantics></math>，</span><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mn>0</mn><mo>≤</mo><mi>x</mi><mo>&lt;</mo><mi>t</mi></mrow><annotation encoding="application/x-tex">0\le x&lt;t</annotation></semantics></math> 时 <span class="mg"><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>u</mi><mo>=</mo><mn>2</mn><mo>−</mo><mfrac><mn>1</mn><mn>6</mn></mfrac><msup><mi>x</mi><mn>3</mn></msup><mo>−</mo><mn>2</mn><mrow><mi mathvariant="normal">sin</mi><mo>⁡</mo></mrow><mi>x</mi><mrow><mi mathvariant="normal">sin</mi><mo>⁡</mo></mrow><mi>t</mi></mrow><annotation encoding="application/x-tex">u=2-\frac{1}{6}x^3-2\sin x\sin t</annotation></semantics></math>。</span></li>
+<li><strong>2013—2014 冬期末 一(1)（20 分）：</strong>用反射法求解 <span class="mg"><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><msub><mi>u</mi><mrow><mi>t</mi><mi>t</mi></mrow></msub><mo>=</mo><msub><mi>u</mi><mrow><mi>x</mi><mi>x</mi></mrow></msub><mo>+</mo><mi>x</mi><mspace width="0.222em"></mspace><mo form="prefix" stretchy="false">(</mo><mi>x</mi><mo>&gt;</mo><mn>0</mn><mo>,</mo><mi>t</mi><mo>&gt;</mo><mn>0</mn><mo form="postfix" stretchy="false">)</mo></mrow><annotation encoding="application/x-tex">u_{tt}=u_{xx}+x\ (x&gt;0,t&gt;0)</annotation></semantics></math>，</span><span class="mg"><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>u</mi><mo form="prefix" stretchy="false">(</mo><mn>0</mn><mo>,</mo><mi>t</mi><mo form="postfix" stretchy="false">)</mo><mo>=</mo><mn>2</mn></mrow><annotation encoding="application/x-tex">u(0,t)=2</annotation></semantics></math>，</span><span class="mg"><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>u</mi><mo form="prefix" stretchy="false">(</mo><mi>x</mi><mo>,</mo><mn>0</mn><mo form="postfix" stretchy="false">)</mo><mo>=</mo><mi>−</mi><mfrac><mn>1</mn><mn>6</mn></mfrac><msup><mi>x</mi><mn>3</mn></msup><mo>+</mo><mn>2</mn><mrow><mi mathvariant="normal">cos</mi><mo>⁡</mo></mrow><mi>x</mi></mrow><annotation encoding="application/x-tex">u(x,0)=-\frac{1}{6}x^3+2\cos x</annotation></semantics></math>，</span><span class="mg"><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><msub><mi>u</mi><mi>t</mi></msub><mo form="prefix" stretchy="false">(</mo><mi>x</mi><mo>,</mo><mn>0</mn><mo form="postfix" stretchy="false">)</mo><mo>=</mo><mn>0</mn></mrow><annotation encoding="application/x-tex">u_t(x,0)=0</annotation></semantics></math>。</span>关键一步：取 <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>w</mi><mo>=</mo><mn>2</mn><mo>−</mo><mfrac><mn>1</mn><mn>6</mn></mfrac><msup><mi>x</mi><mn>3</mn></msup></mrow><annotation encoding="application/x-tex">w=2-\frac{1}{6}x^3</annotation></semantics></math> 消去源项与边界，对 <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>v</mi><mo>=</mo><mi>u</mi><mo>−</mo><mi>w</mi></mrow><annotation encoding="application/x-tex">v=u-w</annotation></semantics></math> 作奇延拓 <span class="mg"><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mover><mi>φ</mi><mo accent="true">̃</mo></mover><mo form="prefix" stretchy="false">(</mo><mi>s</mi><mo form="postfix" stretchy="false">)</mo><mo>=</mo><mn>2</mn><mrow><mi mathvariant="normal">sgn</mi><mo>⁡</mo></mrow><mo form="prefix" stretchy="false">(</mo><mi>s</mi><mo form="postfix" stretchy="false">)</mo><mo form="prefix" stretchy="false">(</mo><mrow><mi mathvariant="normal">cos</mi><mo>⁡</mo></mrow><mi>s</mi><mo>−</mo><mn>1</mn><mo form="postfix" stretchy="false">)</mo></mrow><annotation encoding="application/x-tex">\tilde\varphi(s)=2\operatorname{sgn}(s)(\cos s-1)</annotation></semantics></math>，</span>得 <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>x</mi><mo>≥</mo><mi>t</mi></mrow><annotation encoding="application/x-tex">x\ge t</annotation></semantics></math> 时 <span class="mg"><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>u</mi><mo>=</mo><mn>2</mn><mrow><mi mathvariant="normal">cos</mi><mo>⁡</mo></mrow><mi>x</mi><mrow><mi mathvariant="normal">cos</mi><mo>⁡</mo></mrow><mi>t</mi><mo>−</mo><mfrac><mn>1</mn><mn>6</mn></mfrac><msup><mi>x</mi><mn>3</mn></msup></mrow><annotation encoding="application/x-tex">u=2\cos x\cos t-\frac{1}{6}x^3</annotation></semantics></math>，</span><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mn>0</mn><mo>≤</mo><mi>x</mi><mo>&lt;</mo><mi>t</mi></mrow><annotation encoding="application/x-tex">0\le x&lt;t</annotation></semantics></math> 时 <span class="mg"><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>u</mi><mo>=</mo><mn>2</mn><mo>−</mo><mfrac><mn>1</mn><mn>6</mn></mfrac><msup><mi>x</mi><mn>3</mn></msup><mo>−</mo><mn>2</mn><mrow><mi mathvariant="normal">sin</mi><mo>⁡</mo></mrow><mi>x</mi><mrow><mi mathvariant="normal">sin</mi><mo>⁡</mo></mrow><mi>t</mi></mrow><annotation encoding="application/x-tex">u=2-\frac{1}{6}x^3-2\sin x\sin t</annotation></semantics></math>。</span></li>
 <li><strong>2008—2009 冬期末 五（15 分）：</strong>求解 <span class="mg"><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><msub><mi>u</mi><mrow><mi>t</mi><mi>t</mi></mrow></msub><mo>−</mo><mn>9</mn><msub><mi>u</mi><mrow><mi>x</mi><mi>x</mi></mrow></msub><mo>=</mo><mn>0</mn><mspace width="0.222em"></mspace><mo form="prefix" stretchy="false">(</mo><mi>x</mi><mo>&gt;</mo><mn>0</mn><mo>,</mo><mi>t</mi><mo>&gt;</mo><mn>0</mn><mo form="postfix" stretchy="false">)</mo><mo>,</mo><mspace width="0.222em"></mspace><msub><mi>u</mi><mi>x</mi></msub><mo form="prefix" stretchy="false">(</mo><mn>0</mn><mo>,</mo><mi>t</mi><mo form="postfix" stretchy="false">)</mo><mo>=</mo><mn>1</mn><mo>,</mo><mspace width="0.222em"></mspace><mi>u</mi><mo form="prefix" stretchy="false">(</mo><mi>x</mi><mo>,</mo><mn>0</mn><mo form="postfix" stretchy="false">)</mo><mo>=</mo><mrow><mi mathvariant="normal">sin</mi><mo>⁡</mo></mrow><mi>x</mi><mo>,</mo><mspace width="0.222em"></mspace><msub><mi>u</mi><mi>t</mi></msub><mo form="prefix" stretchy="false">(</mo><mi>x</mi><mo>,</mo><mn>0</mn><mo form="postfix" stretchy="false">)</mo><mo>=</mo><mn>1</mn></mrow><annotation encoding="application/x-tex">u_{tt}-9u_{xx}=0\ (x&gt;0,t&gt;0),\ u_x(0,t)=1,\ u(x,0)=\sin x,\ u_t(x,0)=1</annotation></semantics></math>。</span>关键一步：令 <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>v</mi><mo>=</mo><mi>u</mi><mo>−</mo><mi>x</mi></mrow><annotation encoding="application/x-tex">v=u-x</annotation></semantics></math> 后作偶延拓 <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mover><mi>φ</mi><mo accent="true">̃</mo></mover><mo form="prefix" stretchy="false">(</mo><mi>s</mi><mo form="postfix" stretchy="false">)</mo><mo>=</mo><mrow><mi mathvariant="normal">sin</mi><mo>⁡</mo></mrow><mo form="prefix" stretchy="false">|</mo><mi>s</mi><mo form="prefix" stretchy="false">|</mo><mi>−</mi><mo form="prefix" stretchy="false">|</mo><mi>s</mi><mo form="prefix" stretchy="false">|</mo><mo>,</mo><mspace width="0.222em"></mspace><mover><mi>ψ</mi><mo accent="true">̃</mo></mover><mo form="prefix" stretchy="false">(</mo><mi>s</mi><mo form="postfix" stretchy="false">)</mo><mo>=</mo><mn>1</mn></mrow><annotation encoding="application/x-tex">\tilde\varphi(s)=\sin|s|-|s|,\ \tilde\psi(s)=1</annotation></semantics></math>（波速 <span class="mg"><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>a</mi><mo>=</mo><mn>3</mn></mrow><annotation encoding="application/x-tex">a=3</annotation></semantics></math>）</span>，得 <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>x</mi><mo>≥</mo><mn>3</mn><mi>t</mi></mrow><annotation encoding="application/x-tex">x\ge 3t</annotation></semantics></math> 时 <span class="mg"><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>u</mi><mo>=</mo><mrow><mi mathvariant="normal">sin</mi><mo>⁡</mo></mrow><mi>x</mi><mrow><mi mathvariant="normal">cos</mi><mo>⁡</mo></mrow><mo form="prefix" stretchy="false">(</mo><mn>3</mn><mi>t</mi><mo form="postfix" stretchy="false">)</mo><mo>+</mo><mi>t</mi></mrow><annotation encoding="application/x-tex">u=\sin x\cos(3t)+t</annotation></semantics></math>，</span><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mn>0</mn><mo>≤</mo><mi>x</mi><mo>&lt;</mo><mn>3</mn><mi>t</mi></mrow><annotation encoding="application/x-tex">0\le x&lt;3t</annotation></semantics></math> 时 <span class="mg"><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>u</mi><mo>=</mo><mi>x</mi><mo>+</mo><mrow><mi mathvariant="normal">sin</mi><mo>⁡</mo></mrow><mo form="prefix" stretchy="false">(</mo><mn>3</mn><mi>t</mi><mo form="postfix" stretchy="false">)</mo><mrow><mi mathvariant="normal">cos</mi><mo>⁡</mo></mrow><mi>x</mi><mo>−</mo><mn>2</mn><mi>t</mi></mrow><annotation encoding="application/x-tex">u=x+\sin(3t)\cos x-2t</annotation></semantics></math>。</span></li>
 </ul>
 </div>
@@ -4543,7 +4585,7 @@ dialog#zoomDlg button {
 <button class="fold-btn" type="button"><span class="arr">▸</span> 更多真题 · 2 道（2024—2025 杨海涛班小测、2013—2014 冬期末控制源反求）</button>
 <div class="fold-body">
 <ul>
-<li><strong>2024—2025 冬杨海涛班小测 二（20 分）：</strong>求解 <span class="mg"><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><msub><mi>u</mi><mrow><mi>t</mi><mi>t</mi></mrow></msub><mo>−</mo><msub><mi>u</mi><mrow><mi>x</mi><mi>x</mi></mrow></msub><mo>=</mo><mrow><mi mathvariant="normal">cos</mi><mo>⁡</mo></mrow><mo form="prefix" stretchy="false">(</mo><mn>2</mn><mi>π</mi><mi>x</mi><mo form="postfix" stretchy="false">)</mo><mspace width="0.222em"></mspace><mo form="prefix" stretchy="false">(</mo><mn>0</mn><mo>&lt;</mo><mi>x</mi><mo>&lt;</mo><mn>1</mn><mo>,</mo><mi>t</mi><mo>&gt;</mo><mn>0</mn><mo form="postfix" stretchy="false">)</mo><mo>,</mo><mspace width="0.222em"></mspace><msub><mi>u</mi><mi>x</mi></msub><mo form="prefix" stretchy="false">(</mo><mn>0</mn><mo>,</mo><mi>t</mi><mo form="postfix" stretchy="false">)</mo><mo>=</mo><msub><mi>u</mi><mi>x</mi></msub><mo form="prefix" stretchy="false">(</mo><mn>1</mn><mo>,</mo><mi>t</mi><mo form="postfix" stretchy="false">)</mo><mo>=</mo><mn>0</mn><mo>,</mo><mspace width="0.222em"></mspace><mi>u</mi><mo form="prefix" stretchy="false">(</mo><mi>x</mi><mo>,</mo><mn>0</mn><mo form="postfix" stretchy="false">)</mo><mo>=</mo><mi>x</mi><mo form="prefix" stretchy="false">(</mo><mi>x</mi><mo>−</mo><mn>2</mn><mo form="postfix" stretchy="false">)</mo><mo>,</mo><mspace width="0.222em"></mspace><msub><mi>u</mi><mi>t</mi></msub><mo form="prefix" stretchy="false">(</mo><mi>x</mi><mo>,</mo><mn>0</mn><mo form="postfix" stretchy="false">)</mo><mo>=</mo><mn>0</mn></mrow><annotation encoding="application/x-tex">u_{tt}-u_{xx}=\cos(2\pi x)\ (0&lt;x&lt;1,t&gt;0),\ u_x(0,t)=u_x(1,t)=0,\ u(x,0)=x(x-2),\ u_t(x,0)=0</annotation></semantics></math>。</span>要点：II–II 余弦基 <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mo form="prefix" stretchy="false">{</mo><mn>1</mn><mo>,</mo><mrow><mi mathvariant="normal">cos</mi><mo>⁡</mo></mrow><mo form="prefix" stretchy="false">(</mo><mi>n</mi><mi>π</mi><mi>x</mi><mo form="postfix" stretchy="false">)</mo><mo form="postfix" stretchy="false">}</mo></mrow><annotation encoding="application/x-tex">\{1,\cos(n\pi x)\}</annotation></semantics></math> 下算得 <span class="mg"><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><msub><mi>A</mi><mn>0</mn></msub><mo>=</mo><mi>−</mi><mfrac><mn>2</mn><mn>3</mn></mfrac><mo>,</mo><mspace width="0.222em"></mspace><msub><mi>A</mi><mi>n</mi></msub><mo>=</mo><mfrac><mn>4</mn><mrow><msup><mi>n</mi><mn>2</mn></msup><msup><mi>π</mi><mn>2</mn></msup></mrow></mfrac></mrow><annotation encoding="application/x-tex">A_0=-\frac{2}{3},\ A_n=\frac{4}{n^2\pi^2}</annotation></semantics></math>，</span>外力仅驱动 <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>n</mi><mo>=</mo><mn>2</mn></mrow><annotation encoding="application/x-tex">n=2</annotation></semantics></math> 模态 <span class="mg"><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><msub><mi>T</mi><msup><mn>2</mn><mo>″</mo></msup></msub><mo>+</mo><mn>4</mn><msup><mi>π</mi><mn>2</mn></msup><msub><mi>T</mi><mn>2</mn></msub><mo>=</mo><mn>1</mn><mspace width="0.222em"></mspace><mo form="prefix" stretchy="false">(</mo><msub><mi>T</mi><mn>2</mn></msub><mo form="prefix" stretchy="false">(</mo><mn>0</mn><mo form="postfix" stretchy="false">)</mo><mo>=</mo><mfrac><mn>1</mn><msup><mi>π</mi><mn>2</mn></msup></mfrac><mo>,</mo><mspace width="0.222em"></mspace><msub><mi>T</mi><msup><mn>2</mn><mo>′</mo></msup></msub><mo form="prefix" stretchy="false">(</mo><mn>0</mn><mo form="postfix" stretchy="false">)</mo><mo>=</mo><mn>0</mn><mo form="postfix" stretchy="false">)</mo></mrow><annotation encoding="application/x-tex">T_2''+4\pi^2 T_2=1\ (T_2(0)=\frac{1}{\pi^2},\ T_2'(0)=0)</annotation></semantics></math>，</span>得 <span class="mg"><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>u</mi><mo>=</mo><mi>−</mi><mstyle displaystyle="true"><mfrac><mn>2</mn><mn>3</mn></mfrac></mstyle><mo>+</mo><mstyle displaystyle="true"><mfrac><mrow><mn>1</mn><mo>+</mo><mn>3</mn><mrow><mi mathvariant="normal">cos</mi><mo>⁡</mo></mrow><mo form="prefix" stretchy="false">(</mo><mn>2</mn><mi>π</mi><mi>t</mi><mo form="postfix" stretchy="false">)</mo></mrow><mrow><mn>4</mn><msup><mi>π</mi><mn>2</mn></msup></mrow></mfrac></mstyle><mrow><mi mathvariant="normal">cos</mi><mo>⁡</mo></mrow><mo form="prefix" stretchy="false">(</mo><mn>2</mn><mi>π</mi><mi>x</mi><mo form="postfix" stretchy="false">)</mo><mo>+</mo><msub><mo>∑</mo><mrow><mi>n</mi><mo>≠</mo><mn>2</mn></mrow></msub><mstyle displaystyle="true"><mfrac><mn>4</mn><mrow><msup><mi>n</mi><mn>2</mn></msup><msup><mi>π</mi><mn>2</mn></msup></mrow></mfrac></mstyle><mrow><mi mathvariant="normal">cos</mi><mo>⁡</mo></mrow><mo form="prefix" stretchy="false">(</mo><mi>n</mi><mi>π</mi><mi>t</mi><mo form="postfix" stretchy="false">)</mo><mrow><mi mathvariant="normal">cos</mi><mo>⁡</mo></mrow><mo form="prefix" stretchy="false">(</mo><mi>n</mi><mi>π</mi><mi>x</mi><mo form="postfix" stretchy="false">)</mo></mrow><annotation encoding="application/x-tex">u=-\dfrac{2}{3}+\dfrac{1+3\cos(2\pi t)}{4\pi^2}\cos(2\pi x)+\sum_{n\neq 2}\dfrac{4}{n^2\pi^2}\cos(n\pi t)\cos(n\pi x)</annotation></semantics></math>。</span></li>
+<li><strong>2024—2025 冬杨海涛班小测 二（20 分）：</strong>求解 <span class="mg"><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><msub><mi>u</mi><mrow><mi>t</mi><mi>t</mi></mrow></msub><mo>−</mo><msub><mi>u</mi><mrow><mi>x</mi><mi>x</mi></mrow></msub><mo>=</mo><mrow><mi mathvariant="normal">cos</mi><mo>⁡</mo></mrow><mo form="prefix" stretchy="false">(</mo><mn>2</mn><mi>π</mi><mi>x</mi><mo form="postfix" stretchy="false">)</mo><mspace width="0.222em"></mspace><mo form="prefix" stretchy="false">(</mo><mn>0</mn><mo>&lt;</mo><mi>x</mi><mo>&lt;</mo><mn>1</mn><mo>,</mo><mi>t</mi><mo>&gt;</mo><mn>0</mn><mo form="postfix" stretchy="false">)</mo></mrow><annotation encoding="application/x-tex">u_{tt}-u_{xx}=\cos(2\pi x)\ (0&lt;x&lt;1,t&gt;0)</annotation></semantics></math>，</span><span class="mg"><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><msub><mi>u</mi><mi>x</mi></msub><mo form="prefix" stretchy="false">(</mo><mn>0</mn><mo>,</mo><mi>t</mi><mo form="postfix" stretchy="false">)</mo><mo>=</mo><msub><mi>u</mi><mi>x</mi></msub><mo form="prefix" stretchy="false">(</mo><mn>1</mn><mo>,</mo><mi>t</mi><mo form="postfix" stretchy="false">)</mo><mo>=</mo><mn>0</mn></mrow><annotation encoding="application/x-tex">u_x(0,t)=u_x(1,t)=0</annotation></semantics></math>，</span><span class="mg"><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>u</mi><mo form="prefix" stretchy="false">(</mo><mi>x</mi><mo>,</mo><mn>0</mn><mo form="postfix" stretchy="false">)</mo><mo>=</mo><mi>x</mi><mo form="prefix" stretchy="false">(</mo><mi>x</mi><mo>−</mo><mn>2</mn><mo form="postfix" stretchy="false">)</mo></mrow><annotation encoding="application/x-tex">u(x,0)=x(x-2)</annotation></semantics></math>，</span><span class="mg"><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><msub><mi>u</mi><mi>t</mi></msub><mo form="prefix" stretchy="false">(</mo><mi>x</mi><mo>,</mo><mn>0</mn><mo form="postfix" stretchy="false">)</mo><mo>=</mo><mn>0</mn></mrow><annotation encoding="application/x-tex">u_t(x,0)=0</annotation></semantics></math>。</span>要点：II–II 余弦基 <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mo form="prefix" stretchy="false">{</mo><mn>1</mn><mo>,</mo><mrow><mi mathvariant="normal">cos</mi><mo>⁡</mo></mrow><mo form="prefix" stretchy="false">(</mo><mi>n</mi><mi>π</mi><mi>x</mi><mo form="postfix" stretchy="false">)</mo><mo form="postfix" stretchy="false">}</mo></mrow><annotation encoding="application/x-tex">\{1,\cos(n\pi x)\}</annotation></semantics></math> 下算得 <span class="mg"><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><msub><mi>A</mi><mn>0</mn></msub><mo>=</mo><mi>−</mi><mfrac><mn>2</mn><mn>3</mn></mfrac><mo>,</mo><mspace width="0.222em"></mspace><msub><mi>A</mi><mi>n</mi></msub><mo>=</mo><mfrac><mn>4</mn><mrow><msup><mi>n</mi><mn>2</mn></msup><msup><mi>π</mi><mn>2</mn></msup></mrow></mfrac></mrow><annotation encoding="application/x-tex">A_0=-\frac{2}{3},\ A_n=\frac{4}{n^2\pi^2}</annotation></semantics></math>，</span>外力仅驱动 <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>n</mi><mo>=</mo><mn>2</mn></mrow><annotation encoding="application/x-tex">n=2</annotation></semantics></math> 模态 <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><msub><mi>T</mi><msup><mn>2</mn><mo>″</mo></msup></msub><mo>+</mo><mn>4</mn><msup><mi>π</mi><mn>2</mn></msup><msub><mi>T</mi><mn>2</mn></msub><mo>=</mo><mn>1</mn></mrow><annotation encoding="application/x-tex">T_2''+4\pi^2 T_2=1</annotation></semantics></math>（<span class="mg"><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><msub><mi>T</mi><mn>2</mn></msub><mo form="prefix" stretchy="false">(</mo><mn>0</mn><mo form="postfix" stretchy="false">)</mo><mo>=</mo><mfrac><mn>1</mn><msup><mi>π</mi><mn>2</mn></msup></mfrac><mo>,</mo><mspace width="0.222em"></mspace><msub><mi>T</mi><msup><mn>2</mn><mo>′</mo></msup></msub><mo form="prefix" stretchy="false">(</mo><mn>0</mn><mo form="postfix" stretchy="false">)</mo><mo>=</mo><mn>0</mn></mrow><annotation encoding="application/x-tex">T_2(0)=\frac{1}{\pi^2},\ T_2'(0)=0</annotation></semantics></math>）</span>，得：<div class="eq-display"><math display="block" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>u</mi><mo>=</mo><mi>−</mi><mstyle displaystyle="true"><mfrac><mn>2</mn><mn>3</mn></mfrac></mstyle><mo>+</mo><mstyle displaystyle="true"><mfrac><mrow><mn>1</mn><mo>+</mo><mn>3</mn><mrow><mi mathvariant="normal">cos</mi><mo>⁡</mo></mrow><mo form="prefix" stretchy="false">(</mo><mn>2</mn><mi>π</mi><mi>t</mi><mo form="postfix" stretchy="false">)</mo></mrow><mrow><mn>4</mn><msup><mi>π</mi><mn>2</mn></msup></mrow></mfrac></mstyle><mrow><mi mathvariant="normal">cos</mi><mo>⁡</mo></mrow><mo form="prefix" stretchy="false">(</mo><mn>2</mn><mi>π</mi><mi>x</mi><mo form="postfix" stretchy="false">)</mo><mo>+</mo><munder><mo>∑</mo><mrow><mi>n</mi><mo>≠</mo><mn>2</mn></mrow></munder><mstyle displaystyle="true"><mfrac><mn>4</mn><mrow><msup><mi>n</mi><mn>2</mn></msup><msup><mi>π</mi><mn>2</mn></msup></mrow></mfrac></mstyle><mrow><mi mathvariant="normal">cos</mi><mo>⁡</mo></mrow><mo form="prefix" stretchy="false">(</mo><mi>n</mi><mi>π</mi><mi>t</mi><mo form="postfix" stretchy="false">)</mo><mrow><mi mathvariant="normal">cos</mi><mo>⁡</mo></mrow><mo form="prefix" stretchy="false">(</mo><mi>n</mi><mi>π</mi><mi>x</mi><mo form="postfix" stretchy="false">)</mo></mrow><annotation encoding="application/x-tex">u=-\dfrac{2}{3}+\dfrac{1+3\cos(2\pi t)}{4\pi^2}\cos(2\pi x)+\sum_{n\neq 2}\dfrac{4}{n^2\pi^2}\cos(n\pi t)\cos(n\pi x)</annotation></semantics></math></div></li>
 <li><strong>2013—2014 冬期末 一(3)（20 分）：</strong>对 <span class="mg"><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><msub><mi>u</mi><mi>t</mi></msub><mo>−</mo><msub><mi>u</mi><mrow><mi>x</mi><mi>x</mi></mrow></msub><mo>=</mo><mi>F</mi><mo form="prefix" stretchy="false">(</mo><mi>t</mi><mo>,</mo><mi>x</mi><mo form="postfix" stretchy="false">)</mo><mspace width="0.222em"></mspace><mo form="prefix" stretchy="false">(</mo><mn>0</mn><mo>&lt;</mo><mi>x</mi><mo>&lt;</mo><mn>2</mn><mo>,</mo><mi>t</mi><mo>&gt;</mo><mn>0</mn><mo form="postfix" stretchy="false">)</mo><mo>,</mo><mspace width="0.222em"></mspace><mi>u</mi><mo form="prefix" stretchy="false">(</mo><mn>0</mn><mo>,</mo><mi>t</mi><mo form="postfix" stretchy="false">)</mo><mo>=</mo><mi>u</mi><mo form="prefix" stretchy="false">(</mo><mn>2</mn><mo>,</mo><mi>t</mi><mo form="postfix" stretchy="false">)</mo><mo>=</mo><mn>0</mn><mo>,</mo><mspace width="0.222em"></mspace><mi>u</mi><mo form="prefix" stretchy="false">(</mo><mi>x</mi><mo>,</mo><mn>0</mn><mo form="postfix" stretchy="false">)</mo><mo>=</mo><mi>g</mi><mo form="prefix" stretchy="false">(</mo><mi>x</mi><mo form="postfix" stretchy="false">)</mo></mrow><annotation encoding="application/x-tex">u_t-u_{xx}=F(t,x)\ (0&lt;x&lt;2,t&gt;0),\ u(0,t)=u(2,t)=0,\ u(x,0)=g(x)</annotation></semantics></math>，</span>其中 <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>F</mi><mo form="prefix" stretchy="false">(</mo><mi>t</mi><mo>,</mo><mi>x</mi><mo form="postfix" stretchy="false">)</mo><mo>=</mo><mi>f</mi><mo form="prefix" stretchy="false">(</mo><mi>x</mi><mo form="postfix" stretchy="false">)</mo><mspace width="0.222em"></mspace><mo form="prefix" stretchy="false">(</mo><mn>0</mn><mo>≤</mo><mi>t</mi><mo>≤</mo><mn>2</mn><mo form="postfix" stretchy="false">)</mo></mrow><annotation encoding="application/x-tex">F(t,x)=f(x)\ (0\le t\le 2)</annotation></semantics></math> 且 <span class="mg"><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>F</mi><mo>=</mo><mn>0</mn><mspace width="0.222em"></mspace><mo form="prefix" stretchy="false">(</mo><mi>t</mi><mo>&gt;</mo><mn>2</mn><mo form="postfix" stretchy="false">)</mo></mrow><annotation encoding="application/x-tex">F=0\ (t&gt;2)</annotation></semantics></math>，</span>求控制源 <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>f</mi><mo form="prefix" stretchy="false">(</mo><mi>x</mi><mo form="postfix" stretchy="false">)</mo></mrow><annotation encoding="application/x-tex">f(x)</annotation></semantics></math> 使 <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>t</mi><mo>≥</mo><mn>4</mn></mrow><annotation encoding="application/x-tex">t\ge 4</annotation></semantics></math> 时 <span class="mg"><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>u</mi><mo form="prefix" stretchy="false">(</mo><mi>t</mi><mo>,</mo><mi>x</mi><mo form="postfix" stretchy="false">)</mo><mo>≡</mo><mn>0</mn></mrow><annotation encoding="application/x-tex">u(t,x)\equiv 0</annotation></semantics></math>。</span>要点：<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>t</mi><mo>&gt;</mo><mn>2</mn></mrow><annotation encoding="application/x-tex">t&gt;2</annotation></semantics></math> 为纯衰减，故 <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>t</mi><mo>≥</mo><mn>4</mn></mrow><annotation encoding="application/x-tex">t\ge 4</annotation></semantics></math> 为零等价于对所有模态 <span class="mg"><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><msub><mi>T</mi><mi>n</mi></msub><mo form="prefix" stretchy="false">(</mo><mn>2</mn><mo form="postfix" stretchy="false">)</mo><mo>=</mo><mn>0</mn></mrow><annotation encoding="application/x-tex">T_n(2)=0</annotation></semantics></math>，</span>按正弦谱 <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><msub><mi>λ</mi><mi>n</mi></msub><mo>=</mo><mo form="prefix" stretchy="false">(</mo><mfrac><mrow><mi>n</mi><mi>π</mi></mrow><mn>2</mn></mfrac><msup><mo form="postfix" stretchy="false">)</mo><mn>2</mn></msup></mrow><annotation encoding="application/x-tex">\lambda_n=(\frac{n\pi}{2})^2</annotation></semantics></math> 反解得 <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>f</mi><mo form="prefix" stretchy="false">(</mo><mi>x</mi><mo form="postfix" stretchy="false">)</mo><mo>=</mo><mi>−</mi><msubsup><mo>∑</mo><mrow><mi>n</mi><mo>=</mo><mn>1</mn></mrow><mi>∞</mi></msubsup><mstyle displaystyle="true"><mfrac><mrow><msub><mi>λ</mi><mi>n</mi></msub><msub><mi>g</mi><mi>n</mi></msub></mrow><mrow><msup><mi>e</mi><mrow><mn>2</mn><msub><mi>λ</mi><mi>n</mi></msub></mrow></msup><mo>−</mo><mn>1</mn></mrow></mfrac></mstyle><mrow><mi mathvariant="normal">sin</mi><mo>⁡</mo></mrow><mstyle displaystyle="true"><mfrac><mrow><mi>n</mi><mi>π</mi><mi>x</mi></mrow><mn>2</mn></mfrac></mstyle></mrow><annotation encoding="application/x-tex">f(x)=-\sum_{n=1}^\infty\dfrac{\lambda_n g_n}{e^{2\lambda_n}-1}\sin\dfrac{n\pi x}{2}</annotation></semantics></math>（<span class="mg"><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><msub><mi>g</mi><mi>n</mi></msub><mo>=</mo><msubsup><mo>∫</mo><mn>0</mn><mn>2</mn></msubsup><mi>g</mi><mo form="prefix" stretchy="false">(</mo><mi>x</mi><mo form="postfix" stretchy="false">)</mo><mrow><mi mathvariant="normal">sin</mi><mo>⁡</mo></mrow><mfrac><mrow><mi>n</mi><mi>π</mi><mi>x</mi></mrow><mn>2</mn></mfrac><mspace width="0.167em"></mspace><mi mathvariant="normal">d</mi><mi>x</mi></mrow><annotation encoding="application/x-tex">g_n=\int_0^2 g(x)\sin\frac{n\pi x}{2}\,\mathrm{d}x</annotation></semantics></math>）</span>。</li>
 </ul>
 </div>
@@ -4552,8 +4594,8 @@ dialog#zoomDlg button {
 <button class="fold-btn" type="button"><span class="arr">▸</span> 更多课本习题 · 2 道（教材习题三 9、10）</button>
 <div class="fold-body">
 <ol>
-<li><strong>教材习题三 9（空间双曲正弦外力强迫振动）：</strong><span class="mg"><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><msub><mi>u</mi><mrow><mi>t</mi><mi>t</mi></mrow></msub><mo>=</mo><msup><mi>a</mi><mn>2</mn></msup><msub><mi>u</mi><mrow><mi>x</mi><mi>x</mi></mrow></msub><mo>+</mo><mi>b</mi><mrow><mi mathvariant="normal">sinh</mi><mo>⁡</mo></mrow><mi>x</mi><mspace width="0.222em"></mspace><mo form="prefix" stretchy="false">(</mo><mn>0</mn><mo>&lt;</mo><mi>x</mi><mo>&lt;</mo><mi>l</mi><mo>,</mo><mspace width="0.222em"></mspace><mi>t</mi><mo>&gt;</mo><mn>0</mn><mo form="postfix" stretchy="false">)</mo></mrow><annotation encoding="application/x-tex">u_{tt}=a^2 u_{xx}+b\sinh x\ (0&lt;x&lt;l,\ t&gt;0)</annotation></semantics></math>，</span><span class="mg"><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>u</mi><msub><mo form="prefix" stretchy="false">|</mo><mrow><mi>x</mi><mo>=</mo><mn>0</mn></mrow></msub><mo>=</mo><mi>u</mi><msub><mo form="prefix" stretchy="false">|</mo><mrow><mi>x</mi><mo>=</mo><mi>l</mi></mrow></msub><mo>=</mo><mn>0</mn></mrow><annotation encoding="application/x-tex">u|_{x=0}=u|_{x=l}=0</annotation></semantics></math>，</span><span class="mg"><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>u</mi><msub><mo form="prefix" stretchy="false">|</mo><mrow><mi>t</mi><mo>=</mo><mn>0</mn></mrow></msub><mo>=</mo><msub><mi>u</mi><mi>t</mi></msub><msub><mo form="prefix" stretchy="false">|</mo><mrow><mi>t</mi><mo>=</mo><mn>0</mn></mrow></msub><mo>=</mo><mn>0</mn></mrow><annotation encoding="application/x-tex">u|_{t=0}=u_t|_{t=0}=0</annotation></semantics></math>。</span>先构造定常特解 <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>p</mi><mo form="prefix" stretchy="false">(</mo><mi>x</mi><mo form="postfix" stretchy="false">)</mo><mo>=</mo><mstyle displaystyle="true"><mfrac><mi>b</mi><msup><mi>a</mi><mn>2</mn></msup></mfrac></mstyle><mrow><mo form="prefix" stretchy="true">(</mo><mstyle displaystyle="true"><mfrac><mrow><mrow><mi mathvariant="normal">sinh</mi><mo>⁡</mo></mrow><mi>l</mi></mrow><mi>l</mi></mfrac></mstyle><mi>x</mi><mo>−</mo><mi mathvariant="normal">sinh</mi><mi>x</mi><mo form="postfix" stretchy="true">)</mo></mrow></mrow><annotation encoding="application/x-tex">p(x)=\dfrac{b}{a^2}\left(\dfrac{\sinh l}{l}x-\sinh x\right)</annotation></semantics></math> 满足 <span class="mg"><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><msup><mi>a</mi><mn>2</mn></msup><msup><mi>p</mi><mo>″</mo></msup><mo>+</mo><mi>b</mi><mrow><mi mathvariant="normal">sinh</mi><mo>⁡</mo></mrow><mi>x</mi><mo>=</mo><mn>0</mn><mo>,</mo><mspace width="0.222em"></mspace><mi>p</mi><mo form="prefix" stretchy="false">(</mo><mn>0</mn><mo form="postfix" stretchy="false">)</mo><mo>=</mo><mi>p</mi><mo form="prefix" stretchy="false">(</mo><mi>l</mi><mo form="postfix" stretchy="false">)</mo><mo>=</mo><mn>0</mn></mrow><annotation encoding="application/x-tex">a^2 p''+b\sinh x=0,\ p(0)=p(l)=0</annotation></semantics></math>，</span>令 <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>u</mi><mo>=</mo><mi>v</mi><mo>+</mo><mi>p</mi></mrow><annotation encoding="application/x-tex">u=v+p</annotation></semantics></math> 化为纯齐次问题，展开得 <span class="mg"><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>u</mi><mo form="prefix" stretchy="false">(</mo><mi>x</mi><mo>,</mo><mi>t</mi><mo form="postfix" stretchy="false">)</mo><mo>=</mo><mstyle displaystyle="true"><mfrac><mi>b</mi><msup><mi>a</mi><mn>2</mn></msup></mfrac></mstyle><mrow><mo form="prefix" stretchy="true">(</mo><mstyle displaystyle="true"><mfrac><mrow><mrow><mi mathvariant="normal">sinh</mi><mo>⁡</mo></mrow><mi>l</mi></mrow><mi>l</mi></mfrac></mstyle><mi>x</mi><mo>−</mo><mi mathvariant="normal">sinh</mi><mi>x</mi><mo form="postfix" stretchy="true">)</mo></mrow><mo>+</mo><msubsup><mo>∑</mo><mrow><mi>n</mi><mo>=</mo><mn>1</mn></mrow><mi>∞</mi></msubsup><mstyle displaystyle="true"><mfrac><mrow><mo form="prefix" stretchy="false">(</mo><mi>−</mi><mn>1</mn><msup><mo form="postfix" stretchy="false">)</mo><mrow><mi>n</mi><mo>+</mo><mn>1</mn></mrow></msup><mn>2</mn><mi>b</mi><mrow><mi mathvariant="normal">sinh</mi><mo>⁡</mo></mrow><mi>l</mi></mrow><msup><mi>a</mi><mn>2</mn></msup></mfrac></mstyle><mrow><mo form="prefix" stretchy="true">(</mo><mstyle displaystyle="true"><mfrac><mrow><mi>n</mi><mi>π</mi></mrow><mrow><msup><mi>l</mi><mn>2</mn></msup><mo>+</mo><msup><mi>n</mi><mn>2</mn></msup><msup><mi>π</mi><mn>2</mn></msup></mrow></mfrac></mstyle><mo>−</mo><mstyle displaystyle="true"><mfrac><mn>1</mn><mrow><mi>n</mi><mi>π</mi></mrow></mfrac></mstyle><mo form="postfix" stretchy="true">)</mo></mrow><mrow><mi mathvariant="normal">cos</mi><mo>⁡</mo></mrow><mstyle displaystyle="true"><mfrac><mrow><mi>n</mi><mi>π</mi><mi>a</mi><mi>t</mi></mrow><mi>l</mi></mfrac></mstyle><mrow><mi mathvariant="normal">sin</mi><mo>⁡</mo></mrow><mstyle displaystyle="true"><mfrac><mrow><mi>n</mi><mi>π</mi><mi>x</mi></mrow><mi>l</mi></mfrac></mstyle></mrow><annotation encoding="application/x-tex">u(x,t)=\dfrac{b}{a^2}\left(\dfrac{\sinh l}{l}x-\sinh x\right)+\sum_{n=1}^\infty\dfrac{(-1)^{n+1}2b\sinh l}{a^2}\left(\dfrac{n\pi}{l^2+n^2\pi^2}-\dfrac{1}{n\pi}\right)\cos\dfrac{n\pi a t}{l}\sin\dfrac{n\pi x}{l}</annotation></semantics></math>。</span></li>
-<li><strong>教材习题三 10（空间一致周期外力强迫振动）：</strong><span class="mg"><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><msub><mi>u</mi><mrow><mi>t</mi><mi>t</mi></mrow></msub><mo>=</mo><msup><mi>a</mi><mn>2</mn></msup><msub><mi>u</mi><mrow><mi>x</mi><mi>x</mi></mrow></msub><mo>+</mo><mi>A</mi><mrow><mi mathvariant="normal">sin</mi><mo>⁡</mo></mrow><mo form="prefix" stretchy="false">(</mo><mi>ω</mi><mi>t</mi><mo form="postfix" stretchy="false">)</mo><mspace width="0.222em"></mspace><mo form="prefix" stretchy="false">(</mo><mn>0</mn><mo>&lt;</mo><mi>x</mi><mo>&lt;</mo><mi>l</mi><mo>,</mo><mspace width="0.222em"></mspace><mi>t</mi><mo>&gt;</mo><mn>0</mn><mo form="postfix" stretchy="false">)</mo><mo>,</mo><mspace width="0.222em"></mspace><mi>u</mi><msub><mo form="prefix" stretchy="false">|</mo><mrow><mi>x</mi><mo>=</mo><mn>0</mn></mrow></msub><mo>=</mo><mi>u</mi><msub><mo form="prefix" stretchy="false">|</mo><mrow><mi>x</mi><mo>=</mo><mi>l</mi></mrow></msub><mo>=</mo><mn>0</mn><mo>,</mo><mspace width="0.222em"></mspace><mi>u</mi><msub><mo form="prefix" stretchy="false">|</mo><mrow><mi>t</mi><mo>=</mo><mn>0</mn></mrow></msub><mo>=</mo><msub><mi>u</mi><mi>t</mi></msub><msub><mo form="prefix" stretchy="false">|</mo><mrow><mi>t</mi><mo>=</mo><mn>0</mn></mrow></msub><mo>=</mo><mn>0</mn></mrow><annotation encoding="application/x-tex">u_{tt}=a^2 u_{xx}+A\sin(\omega t)\ (0&lt;x&lt;l,\ t&gt;0),\ u|_{x=0}=u|_{x=l}=0,\ u|_{t=0}=u_t|_{t=0}=0</annotation></semantics></math>。</span>将 <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>A</mi><mrow><mi mathvariant="normal">sin</mi><mo>⁡</mo></mrow><mo form="prefix" stretchy="false">(</mo><mi>ω</mi><mi>t</mi><mo form="postfix" stretchy="false">)</mo></mrow><annotation encoding="application/x-tex">A\sin(\omega t)</annotation></semantics></math> 按 <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mrow><mi mathvariant="normal">sin</mi><mo>⁡</mo></mrow><mfrac><mrow><mi>n</mi><mi>π</mi><mi>x</mi></mrow><mi>l</mi></mfrac></mrow><annotation encoding="application/x-tex">\sin\frac{n\pi x}{l}</annotation></semantics></math> 展开得 <span class="mg"><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><msub><mi>f</mi><mi>n</mi></msub><mo form="prefix" stretchy="false">(</mo><mi>t</mi><mo form="postfix" stretchy="false">)</mo><mo>=</mo><mfrac><mrow><mn>2</mn><mi>A</mi><mo form="prefix" stretchy="false">[</mo><mn>1</mn><mo>−</mo><mo form="prefix" stretchy="false">(</mo><mi>−</mi><mn>1</mn><msup><mo form="postfix" stretchy="false">)</mo><mi>n</mi></msup><mo form="postfix" stretchy="false">]</mo></mrow><mrow><mi>n</mi><mi>π</mi></mrow></mfrac><mrow><mi mathvariant="normal">sin</mi><mo>⁡</mo></mrow><mo form="prefix" stretchy="false">(</mo><mi>ω</mi><mi>t</mi><mo form="postfix" stretchy="false">)</mo></mrow><annotation encoding="application/x-tex">f_n(t)=\frac{2A[1-(-1)^n]}{n\pi}\sin(\omega t)</annotation></semantics></math>；</span>非共振时 <span class="mg"><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>u</mi><mo form="prefix" stretchy="false">(</mo><mi>x</mi><mo>,</mo><mi>t</mi><mo form="postfix" stretchy="false">)</mo><mo>=</mo><mstyle displaystyle="true"><mfrac><mrow><mn>2</mn><mi>A</mi><msup><mi>l</mi><mn>2</mn></msup></mrow><mrow><mi>a</mi><msup><mi>π</mi><mn>2</mn></msup></mrow></mfrac></mstyle><msubsup><mo>∑</mo><mrow><mi>n</mi><mo>=</mo><mn>1</mn></mrow><mi>∞</mi></msubsup><mstyle displaystyle="true"><mfrac><mrow><mn>1</mn><mo>−</mo><mo form="prefix" stretchy="false">(</mo><mi>−</mi><mn>1</mn><msup><mo form="postfix" stretchy="false">)</mo><mi>n</mi></msup></mrow><mrow><msup><mi>n</mi><mn>2</mn></msup><mo form="prefix" stretchy="false">(</mo><msup><mi>ω</mi><mn>2</mn></msup><msup><mi>l</mi><mn>2</mn></msup><mo>−</mo><msup><mi>n</mi><mn>2</mn></msup><msup><mi>π</mi><mn>2</mn></msup><msup><mi>a</mi><mn>2</mn></msup><mo form="postfix" stretchy="false">)</mo></mrow></mfrac></mstyle><mrow><mo form="prefix" stretchy="true">(</mo><mi>ω</mi><mi>l</mi><mi mathvariant="normal">sin</mi><mstyle displaystyle="true"><mfrac><mrow><mi>n</mi><mi>π</mi><mi>a</mi><mi>t</mi></mrow><mi>l</mi></mfrac></mstyle><mo>−</mo><mi>n</mi><mi>π</mi><mi>a</mi><mi mathvariant="normal">sin</mi><mo form="prefix" stretchy="false">(</mo><mi>ω</mi><mi>t</mi><mo form="postfix" stretchy="false">)</mo><mo form="postfix" stretchy="true">)</mo></mrow><mrow><mi mathvariant="normal">sin</mi><mo>⁡</mo></mrow><mstyle displaystyle="true"><mfrac><mrow><mi>n</mi><mi>π</mi><mi>x</mi></mrow><mi>l</mi></mfrac></mstyle></mrow><annotation encoding="application/x-tex">u(x,t)=\dfrac{2Al^2}{a\pi^2}\sum_{n=1}^\infty\dfrac{1-(-1)^n}{n^2(\omega^2 l^2-n^2\pi^2 a^2)}\left(\omega l\sin\dfrac{n\pi a t}{l}-n\pi a\sin(\omega t)\right)\sin\dfrac{n\pi x}{l}</annotation></semantics></math>；</span>若 <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>ω</mi><mo>=</mo><mfrac><mrow><msub><mi>n</mi><mn>0</mn></msub><mi>π</mi><mi>a</mi></mrow><mi>l</mi></mfrac></mrow><annotation encoding="application/x-tex">\omega=\frac{n_0\pi a}{l}</annotation></semantics></math> 取共振极限项 <span class="mg"><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mfrac><mrow><mn>2</mn><mi>A</mi><msup><mi>l</mi><mn>2</mn></msup></mrow><mrow><msubsup><mi>n</mi><mn>0</mn><mn>3</mn></msubsup><msup><mi>π</mi><mn>3</mn></msup><msup><mi>a</mi><mn>2</mn></msup></mrow></mfrac><mrow><mo form="prefix" stretchy="true">[</mo><mi mathvariant="normal">sin</mi><mfrac><mrow><msub><mi>n</mi><mn>0</mn></msub><mi>π</mi><mi>a</mi><mi>t</mi></mrow><mi>l</mi></mfrac><mo>−</mo><mfrac><mrow><msub><mi>n</mi><mn>0</mn></msub><mi>π</mi><mi>a</mi><mi>t</mi></mrow><mi>l</mi></mfrac><mi mathvariant="normal">cos</mi><mfrac><mrow><msub><mi>n</mi><mn>0</mn></msub><mi>π</mi><mi>a</mi><mi>t</mi></mrow><mi>l</mi></mfrac><mo form="postfix" stretchy="true">]</mo></mrow><mrow><mi mathvariant="normal">sin</mi><mo>⁡</mo></mrow><mfrac><mrow><msub><mi>n</mi><mn>0</mn></msub><mi>π</mi><mi>x</mi></mrow><mi>l</mi></mfrac></mrow><annotation encoding="application/x-tex">\frac{2Al^2}{n_0^3\pi^3 a^2}\left[\sin\frac{n_0\pi a t}{l}-\frac{n_0\pi a t}{l}\cos\frac{n_0\pi a t}{l}\right]\sin\frac{n_0\pi x}{l}</annotation></semantics></math>。</span></li>
+<li><strong>教材习题三 9（空间双曲正弦外力强迫振动）：</strong><span class="mg"><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><msub><mi>u</mi><mrow><mi>t</mi><mi>t</mi></mrow></msub><mo>=</mo><msup><mi>a</mi><mn>2</mn></msup><msub><mi>u</mi><mrow><mi>x</mi><mi>x</mi></mrow></msub><mo>+</mo><mi>b</mi><mrow><mi mathvariant="normal">sinh</mi><mo>⁡</mo></mrow><mi>x</mi><mspace width="0.222em"></mspace><mo form="prefix" stretchy="false">(</mo><mn>0</mn><mo>&lt;</mo><mi>x</mi><mo>&lt;</mo><mi>l</mi><mo>,</mo><mspace width="0.222em"></mspace><mi>t</mi><mo>&gt;</mo><mn>0</mn><mo form="postfix" stretchy="false">)</mo></mrow><annotation encoding="application/x-tex">u_{tt}=a^2 u_{xx}+b\sinh x\ (0&lt;x&lt;l,\ t&gt;0)</annotation></semantics></math>，</span><span class="mg"><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>u</mi><msub><mo form="prefix" stretchy="false">|</mo><mrow><mi>x</mi><mo>=</mo><mn>0</mn></mrow></msub><mo>=</mo><mi>u</mi><msub><mo form="prefix" stretchy="false">|</mo><mrow><mi>x</mi><mo>=</mo><mi>l</mi></mrow></msub><mo>=</mo><mn>0</mn></mrow><annotation encoding="application/x-tex">u|_{x=0}=u|_{x=l}=0</annotation></semantics></math>，</span><span class="mg"><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>u</mi><msub><mo form="prefix" stretchy="false">|</mo><mrow><mi>t</mi><mo>=</mo><mn>0</mn></mrow></msub><mo>=</mo><msub><mi>u</mi><mi>t</mi></msub><msub><mo form="prefix" stretchy="false">|</mo><mrow><mi>t</mi><mo>=</mo><mn>0</mn></mrow></msub><mo>=</mo><mn>0</mn></mrow><annotation encoding="application/x-tex">u|_{t=0}=u_t|_{t=0}=0</annotation></semantics></math>。</span>先构造定常特解 <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>p</mi><mo form="prefix" stretchy="false">(</mo><mi>x</mi><mo form="postfix" stretchy="false">)</mo><mo>=</mo><mstyle displaystyle="true"><mfrac><mi>b</mi><msup><mi>a</mi><mn>2</mn></msup></mfrac></mstyle><mrow><mo form="prefix" stretchy="true">(</mo><mstyle displaystyle="true"><mfrac><mrow><mrow><mi mathvariant="normal">sinh</mi><mo>⁡</mo></mrow><mi>l</mi></mrow><mi>l</mi></mfrac></mstyle><mi>x</mi><mo>−</mo><mi mathvariant="normal">sinh</mi><mi>x</mi><mo form="postfix" stretchy="true">)</mo></mrow></mrow><annotation encoding="application/x-tex">p(x)=\dfrac{b}{a^2}\left(\dfrac{\sinh l}{l}x-\sinh x\right)</annotation></semantics></math> 满足 <span class="mg"><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><msup><mi>a</mi><mn>2</mn></msup><msup><mi>p</mi><mo>″</mo></msup><mo>+</mo><mi>b</mi><mrow><mi mathvariant="normal">sinh</mi><mo>⁡</mo></mrow><mi>x</mi><mo>=</mo><mn>0</mn><mo>,</mo><mspace width="0.222em"></mspace><mi>p</mi><mo form="prefix" stretchy="false">(</mo><mn>0</mn><mo form="postfix" stretchy="false">)</mo><mo>=</mo><mi>p</mi><mo form="prefix" stretchy="false">(</mo><mi>l</mi><mo form="postfix" stretchy="false">)</mo><mo>=</mo><mn>0</mn></mrow><annotation encoding="application/x-tex">a^2 p''+b\sinh x=0,\ p(0)=p(l)=0</annotation></semantics></math>，</span>令 <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>u</mi><mo>=</mo><mi>v</mi><mo>+</mo><mi>p</mi></mrow><annotation encoding="application/x-tex">u=v+p</annotation></semantics></math> 化为纯齐次问题，展开得：<div class="eq-display"><math display="block" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>u</mi><mo form="prefix" stretchy="false">(</mo><mi>x</mi><mo>,</mo><mi>t</mi><mo form="postfix" stretchy="false">)</mo><mo>=</mo><mstyle displaystyle="true"><mfrac><mi>b</mi><msup><mi>a</mi><mn>2</mn></msup></mfrac></mstyle><mrow><mo form="prefix" stretchy="true">(</mo><mstyle displaystyle="true"><mfrac><mrow><mrow><mi mathvariant="normal">sinh</mi><mo>⁡</mo></mrow><mi>l</mi></mrow><mi>l</mi></mfrac></mstyle><mi>x</mi><mo>−</mo><mi mathvariant="normal">sinh</mi><mi>x</mi><mo form="postfix" stretchy="true">)</mo></mrow><mo>+</mo><munderover><mo>∑</mo><mrow><mi>n</mi><mo>=</mo><mn>1</mn></mrow><mo accent="false">∞</mo></munderover><mstyle displaystyle="true"><mfrac><mrow><mo form="prefix" stretchy="false">(</mo><mi>−</mi><mn>1</mn><msup><mo form="postfix" stretchy="false">)</mo><mrow><mi>n</mi><mo>+</mo><mn>1</mn></mrow></msup><mn>2</mn><mi>b</mi><mrow><mi mathvariant="normal">sinh</mi><mo>⁡</mo></mrow><mi>l</mi></mrow><msup><mi>a</mi><mn>2</mn></msup></mfrac></mstyle><mrow><mo form="prefix" stretchy="true">(</mo><mstyle displaystyle="true"><mfrac><mrow><mi>n</mi><mi>π</mi></mrow><mrow><msup><mi>l</mi><mn>2</mn></msup><mo>+</mo><msup><mi>n</mi><mn>2</mn></msup><msup><mi>π</mi><mn>2</mn></msup></mrow></mfrac></mstyle><mo>−</mo><mstyle displaystyle="true"><mfrac><mn>1</mn><mrow><mi>n</mi><mi>π</mi></mrow></mfrac></mstyle><mo form="postfix" stretchy="true">)</mo></mrow><mrow><mi mathvariant="normal">cos</mi><mo>⁡</mo></mrow><mstyle displaystyle="true"><mfrac><mrow><mi>n</mi><mi>π</mi><mi>a</mi><mi>t</mi></mrow><mi>l</mi></mfrac></mstyle><mrow><mi mathvariant="normal">sin</mi><mo>⁡</mo></mrow><mstyle displaystyle="true"><mfrac><mrow><mi>n</mi><mi>π</mi><mi>x</mi></mrow><mi>l</mi></mfrac></mstyle></mrow><annotation encoding="application/x-tex">u(x,t)=\dfrac{b}{a^2}\left(\dfrac{\sinh l}{l}x-\sinh x\right)+\sum_{n=1}^\infty\dfrac{(-1)^{n+1}2b\sinh l}{a^2}\left(\dfrac{n\pi}{l^2+n^2\pi^2}-\dfrac{1}{n\pi}\right)\cos\dfrac{n\pi a t}{l}\sin\dfrac{n\pi x}{l}</annotation></semantics></math></div></li>
+<li><strong>教材习题三 10（空间一致周期外力强迫振动）：</strong><span class="mg"><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><msub><mi>u</mi><mrow><mi>t</mi><mi>t</mi></mrow></msub><mo>=</mo><msup><mi>a</mi><mn>2</mn></msup><msub><mi>u</mi><mrow><mi>x</mi><mi>x</mi></mrow></msub><mo>+</mo><mi>A</mi><mrow><mi mathvariant="normal">sin</mi><mo>⁡</mo></mrow><mo form="prefix" stretchy="false">(</mo><mi>ω</mi><mi>t</mi><mo form="postfix" stretchy="false">)</mo><mspace width="0.222em"></mspace><mo form="prefix" stretchy="false">(</mo><mn>0</mn><mo>&lt;</mo><mi>x</mi><mo>&lt;</mo><mi>l</mi><mo>,</mo><mspace width="0.222em"></mspace><mi>t</mi><mo>&gt;</mo><mn>0</mn><mo form="postfix" stretchy="false">)</mo></mrow><annotation encoding="application/x-tex">u_{tt}=a^2 u_{xx}+A\sin(\omega t)\ (0&lt;x&lt;l,\ t&gt;0)</annotation></semantics></math>，</span><span class="mg"><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>u</mi><msub><mo form="prefix" stretchy="false">|</mo><mrow><mi>x</mi><mo>=</mo><mn>0</mn></mrow></msub><mo>=</mo><mi>u</mi><msub><mo form="prefix" stretchy="false">|</mo><mrow><mi>x</mi><mo>=</mo><mi>l</mi></mrow></msub><mo>=</mo><mn>0</mn></mrow><annotation encoding="application/x-tex">u|_{x=0}=u|_{x=l}=0</annotation></semantics></math>，</span><span class="mg"><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>u</mi><msub><mo form="prefix" stretchy="false">|</mo><mrow><mi>t</mi><mo>=</mo><mn>0</mn></mrow></msub><mo>=</mo><msub><mi>u</mi><mi>t</mi></msub><msub><mo form="prefix" stretchy="false">|</mo><mrow><mi>t</mi><mo>=</mo><mn>0</mn></mrow></msub><mo>=</mo><mn>0</mn></mrow><annotation encoding="application/x-tex">u|_{t=0}=u_t|_{t=0}=0</annotation></semantics></math>。</span>将 <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>A</mi><mrow><mi mathvariant="normal">sin</mi><mo>⁡</mo></mrow><mo form="prefix" stretchy="false">(</mo><mi>ω</mi><mi>t</mi><mo form="postfix" stretchy="false">)</mo></mrow><annotation encoding="application/x-tex">A\sin(\omega t)</annotation></semantics></math> 按 <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mrow><mi mathvariant="normal">sin</mi><mo>⁡</mo></mrow><mfrac><mrow><mi>n</mi><mi>π</mi><mi>x</mi></mrow><mi>l</mi></mfrac></mrow><annotation encoding="application/x-tex">\sin\frac{n\pi x}{l}</annotation></semantics></math> 展开得 <span class="mg"><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><msub><mi>f</mi><mi>n</mi></msub><mo form="prefix" stretchy="false">(</mo><mi>t</mi><mo form="postfix" stretchy="false">)</mo><mo>=</mo><mfrac><mrow><mn>2</mn><mi>A</mi><mo form="prefix" stretchy="false">[</mo><mn>1</mn><mo>−</mo><mo form="prefix" stretchy="false">(</mo><mi>−</mi><mn>1</mn><msup><mo form="postfix" stretchy="false">)</mo><mi>n</mi></msup><mo form="postfix" stretchy="false">]</mo></mrow><mrow><mi>n</mi><mi>π</mi></mrow></mfrac><mrow><mi mathvariant="normal">sin</mi><mo>⁡</mo></mrow><mo form="prefix" stretchy="false">(</mo><mi>ω</mi><mi>t</mi><mo form="postfix" stretchy="false">)</mo></mrow><annotation encoding="application/x-tex">f_n(t)=\frac{2A[1-(-1)^n]}{n\pi}\sin(\omega t)</annotation></semantics></math>；</span>非共振时：<div class="eq-display"><math display="block" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>u</mi><mo form="prefix" stretchy="false">(</mo><mi>x</mi><mo>,</mo><mi>t</mi><mo form="postfix" stretchy="false">)</mo><mo>=</mo><mstyle displaystyle="true"><mfrac><mrow><mn>2</mn><mi>A</mi><msup><mi>l</mi><mn>2</mn></msup></mrow><mrow><mi>a</mi><msup><mi>π</mi><mn>2</mn></msup></mrow></mfrac></mstyle><munderover><mo>∑</mo><mrow><mi>n</mi><mo>=</mo><mn>1</mn></mrow><mo accent="false">∞</mo></munderover><mstyle displaystyle="true"><mfrac><mrow><mn>1</mn><mo>−</mo><mo form="prefix" stretchy="false">(</mo><mi>−</mi><mn>1</mn><msup><mo form="postfix" stretchy="false">)</mo><mi>n</mi></msup></mrow><mrow><msup><mi>n</mi><mn>2</mn></msup><mo form="prefix" stretchy="false">(</mo><msup><mi>ω</mi><mn>2</mn></msup><msup><mi>l</mi><mn>2</mn></msup><mo>−</mo><msup><mi>n</mi><mn>2</mn></msup><msup><mi>π</mi><mn>2</mn></msup><msup><mi>a</mi><mn>2</mn></msup><mo form="postfix" stretchy="false">)</mo></mrow></mfrac></mstyle><mrow><mo form="prefix" stretchy="true">(</mo><mi>ω</mi><mi>l</mi><mi mathvariant="normal">sin</mi><mstyle displaystyle="true"><mfrac><mrow><mi>n</mi><mi>π</mi><mi>a</mi><mi>t</mi></mrow><mi>l</mi></mfrac></mstyle><mo>−</mo><mi>n</mi><mi>π</mi><mi>a</mi><mi mathvariant="normal">sin</mi><mo form="prefix" stretchy="false">(</mo><mi>ω</mi><mi>t</mi><mo form="postfix" stretchy="false">)</mo><mo form="postfix" stretchy="true">)</mo></mrow><mrow><mi mathvariant="normal">sin</mi><mo>⁡</mo></mrow><mstyle displaystyle="true"><mfrac><mrow><mi>n</mi><mi>π</mi><mi>x</mi></mrow><mi>l</mi></mfrac></mstyle></mrow><annotation encoding="application/x-tex">u(x,t)=\dfrac{2Al^2}{a\pi^2}\sum_{n=1}^\infty\dfrac{1-(-1)^n}{n^2(\omega^2 l^2-n^2\pi^2 a^2)}\left(\omega l\sin\dfrac{n\pi a t}{l}-n\pi a\sin(\omega t)\right)\sin\dfrac{n\pi x}{l}</annotation></semantics></math></div>若 <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>ω</mi><mo>=</mo><mfrac><mrow><msub><mi>n</mi><mn>0</mn></msub><mi>π</mi><mi>a</mi></mrow><mi>l</mi></mfrac></mrow><annotation encoding="application/x-tex">\omega=\frac{n_0\pi a}{l}</annotation></semantics></math> 取共振极限项：<div class="eq-display"><math display="block" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mfrac><mrow><mn>2</mn><mi>A</mi><msup><mi>l</mi><mn>2</mn></msup></mrow><mrow><msubsup><mi>n</mi><mn>0</mn><mn>3</mn></msubsup><msup><mi>π</mi><mn>3</mn></msup><msup><mi>a</mi><mn>2</mn></msup></mrow></mfrac><mrow><mo form="prefix" stretchy="true">[</mo><mi mathvariant="normal">sin</mi><mfrac><mrow><msub><mi>n</mi><mn>0</mn></msub><mi>π</mi><mi>a</mi><mi>t</mi></mrow><mi>l</mi></mfrac><mo>−</mo><mfrac><mrow><msub><mi>n</mi><mn>0</mn></msub><mi>π</mi><mi>a</mi><mi>t</mi></mrow><mi>l</mi></mfrac><mi mathvariant="normal">cos</mi><mfrac><mrow><msub><mi>n</mi><mn>0</mn></msub><mi>π</mi><mi>a</mi><mi>t</mi></mrow><mi>l</mi></mfrac><mo form="postfix" stretchy="true">]</mo></mrow><mrow><mi mathvariant="normal">sin</mi><mo>⁡</mo></mrow><mfrac><mrow><msub><mi>n</mi><mn>0</mn></msub><mi>π</mi><mi>x</mi></mrow><mi>l</mi></mfrac></mrow><annotation encoding="application/x-tex">\frac{2Al^2}{n_0^3\pi^3 a^2}\left[\sin\frac{n_0\pi a t}{l}-\frac{n_0\pi a t}{l}\cos\frac{n_0\pi a t}{l}\right]\sin\frac{n_0\pi x}{l}</annotation></semantics></math></div></li>
 </ol>
 </div>
 </div>
@@ -5781,8 +5823,8 @@ dialog#zoomDlg button {
 <p>再代入 <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><msub><mi>J</mi><mn>2</mn></msub><mo form="prefix" stretchy="false">(</mo><mi>x</mi><mo form="postfix" stretchy="false">)</mo><mo>=</mo><mfrac><mn>2</mn><mi>x</mi></mfrac><msub><mi>J</mi><mn>1</mn></msub><mo form="prefix" stretchy="false">(</mo><mi>x</mi><mo form="postfix" stretchy="false">)</mo><mo>−</mo><msub><mi>J</mi><mn>0</mn></msub><mo form="prefix" stretchy="false">(</mo><mi>x</mi><mo form="postfix" stretchy="false">)</mo></mrow><annotation encoding="application/x-tex">J_2(x)=\frac{2}{x}J_1(x)-J_0(x)</annotation></semantics></math> 即得 <span class="mg"><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>−</mi><msub><mi>J</mi><mn>0</mn></msub><mo form="prefix" stretchy="false">(</mo><mi>x</mi><mo form="postfix" stretchy="false">)</mo><mo>−</mo><mn>2</mn><mo form="prefix" stretchy="false">[</mo><mfrac><mn>2</mn><mi>x</mi></mfrac><msub><mi>J</mi><mn>1</mn></msub><mo form="prefix" stretchy="false">(</mo><mi>x</mi><mo form="postfix" stretchy="false">)</mo><mo>−</mo><msub><mi>J</mi><mn>0</mn></msub><mo form="prefix" stretchy="false">(</mo><mi>x</mi><mo form="postfix" stretchy="false">)</mo><mo form="postfix" stretchy="false">]</mo><mo>+</mo><mi>C</mi><mo>=</mo><mi>−</mi><mstyle displaystyle="true"><mfrac><mn>4</mn><mi>x</mi></mfrac></mstyle><msub><mi>J</mi><mn>1</mn></msub><mo form="prefix" stretchy="false">(</mo><mi>x</mi><mo form="postfix" stretchy="false">)</mo><mo>+</mo><msub><mi>J</mi><mn>0</mn></msub><mo form="prefix" stretchy="false">(</mo><mi>x</mi><mo form="postfix" stretchy="false">)</mo><mo>+</mo><mi>C</mi></mrow><annotation encoding="application/x-tex">-J_0(x)-2[\frac{2}{x}J_1(x)-J_0(x)]+C=-\dfrac{4}{x}J_1(x)+J_0(x)+C</annotation></semantics></math>。</span></p>
 <p><strong>（2）</strong></p>
 <ul>
-<li><span class="mg"><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mo>∫</mo><msup><mi>x</mi><mn>3</mn></msup><msub><mi>J</mi><mn>0</mn></msub><mo form="prefix" stretchy="false">(</mo><mi>x</mi><mo form="postfix" stretchy="false">)</mo><mspace width="0.167em"></mspace><mi mathvariant="normal">d</mi><mi>x</mi><mo>=</mo><mo>∫</mo><msup><mi>x</mi><mn>2</mn></msup><mspace width="0.167em"></mspace><mi mathvariant="normal">d</mi><mo form="prefix" stretchy="false">[</mo><mi>x</mi><msub><mi>J</mi><mn>1</mn></msub><mo form="prefix" stretchy="false">(</mo><mi>x</mi><mo form="postfix" stretchy="false">)</mo><mo form="postfix" stretchy="false">]</mo><mo>=</mo><msup><mi>x</mi><mn>3</mn></msup><msub><mi>J</mi><mn>1</mn></msub><mo form="prefix" stretchy="false">(</mo><mi>x</mi><mo form="postfix" stretchy="false">)</mo><mo>−</mo><mn>2</mn><mo>∫</mo><msup><mi>x</mi><mn>2</mn></msup><msub><mi>J</mi><mn>1</mn></msub><mo form="prefix" stretchy="false">(</mo><mi>x</mi><mo form="postfix" stretchy="false">)</mo><mspace width="0.167em"></mspace><mi mathvariant="normal">d</mi><mi>x</mi><mo>=</mo><msup><mi>x</mi><mn>3</mn></msup><msub><mi>J</mi><mn>1</mn></msub><mo form="prefix" stretchy="false">(</mo><mi>x</mi><mo form="postfix" stretchy="false">)</mo><mo>−</mo><mn>2</mn><msup><mi>x</mi><mn>2</mn></msup><msub><mi>J</mi><mn>2</mn></msub><mo form="prefix" stretchy="false">(</mo><mi>x</mi><mo form="postfix" stretchy="false">)</mo><mo>+</mo><mi>C</mi><mo>=</mo><mo form="prefix" stretchy="false">(</mo><msup><mi>x</mi><mn>3</mn></msup><mo>−</mo><mn>4</mn><mi>x</mi><mo form="postfix" stretchy="false">)</mo><msub><mi>J</mi><mn>1</mn></msub><mo form="prefix" stretchy="false">(</mo><mi>x</mi><mo form="postfix" stretchy="false">)</mo><mo>+</mo><mn>2</mn><msup><mi>x</mi><mn>2</mn></msup><msub><mi>J</mi><mn>0</mn></msub><mo form="prefix" stretchy="false">(</mo><mi>x</mi><mo form="postfix" stretchy="false">)</mo><mo>+</mo><mi>C</mi></mrow><annotation encoding="application/x-tex">\displaystyle\int x^3 J_0(x)\,\mathrm{d}x = \int x^2\,\mathrm{d}[x J_1(x)] = x^3 J_1(x) - 2\int x^2 J_1(x)\,\mathrm{d}x = x^3 J_1(x) - 2x^2 J_2(x) + C = (x^3-4x)J_1(x)+2x^2 J_0(x)+C</annotation></semantics></math>；</span></li>
-<li><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mo>∫</mo><msup><mi>x</mi><mn>2</mn></msup><msub><mi>J</mi><mn>1</mn></msub><mo form="prefix" stretchy="false">(</mo><mi>x</mi><mo form="postfix" stretchy="false">)</mo><mspace width="0.167em"></mspace><mi mathvariant="normal">d</mi><mi>x</mi><mo>=</mo><mi>−</mi><mo>∫</mo><msup><mi>x</mi><mn>2</mn></msup><mspace width="0.167em"></mspace><mi mathvariant="normal">d</mi><mo form="prefix" stretchy="false">[</mo><msub><mi>J</mi><mn>0</mn></msub><mo form="prefix" stretchy="false">(</mo><mi>x</mi><mo form="postfix" stretchy="false">)</mo><mo form="postfix" stretchy="false">]</mo><mo>=</mo><mi>−</mi><msup><mi>x</mi><mn>2</mn></msup><msub><mi>J</mi><mn>0</mn></msub><mo form="prefix" stretchy="false">(</mo><mi>x</mi><mo form="postfix" stretchy="false">)</mo><mo>+</mo><mn>2</mn><mo>∫</mo><mi>x</mi><msub><mi>J</mi><mn>0</mn></msub><mo form="prefix" stretchy="false">(</mo><mi>x</mi><mo form="postfix" stretchy="false">)</mo><mspace width="0.167em"></mspace><mi mathvariant="normal">d</mi><mi>x</mi><mo>=</mo><mn>2</mn><mi>x</mi><msub><mi>J</mi><mn>1</mn></msub><mo form="prefix" stretchy="false">(</mo><mi>x</mi><mo form="postfix" stretchy="false">)</mo><mo>−</mo><msup><mi>x</mi><mn>2</mn></msup><msub><mi>J</mi><mn>0</mn></msub><mo form="prefix" stretchy="false">(</mo><mi>x</mi><mo form="postfix" stretchy="false">)</mo><mo>+</mo><mi>C</mi></mrow><annotation encoding="application/x-tex">\displaystyle\int x^2 J_1(x)\,\mathrm{d}x = -\int x^2\,\mathrm{d}[J_0(x)] = -x^2 J_0(x) + 2\int x J_0(x)\,\mathrm{d}x = 2x J_1(x)-x^2 J_0(x)+C</annotation></semantics></math>（也可直接由 <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mo>∫</mo><msup><mi>x</mi><mn>2</mn></msup><msub><mi>J</mi><mn>1</mn></msub><mo>=</mo><msup><mi>x</mi><mn>2</mn></msup><msub><mi>J</mi><mn>2</mn></msub><mo>+</mo><mi>C</mi><mo>=</mo><mn>2</mn><mi>x</mi><msub><mi>J</mi><mn>1</mn></msub><mo>−</mo><msup><mi>x</mi><mn>2</mn></msup><msub><mi>J</mi><mn>0</mn></msub><mo>+</mo><mi>C</mi></mrow><annotation encoding="application/x-tex">\int x^2 J_1 = x^2 J_2 + C = 2x J_1 - x^2 J_0 + C</annotation></semantics></math> 一行写出）；</li>
+<li><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mo>∫</mo><msup><mi>x</mi><mn>3</mn></msup><msub><mi>J</mi><mn>0</mn></msub><mo form="prefix" stretchy="false">(</mo><mi>x</mi><mo form="postfix" stretchy="false">)</mo><mspace width="0.167em"></mspace><mi mathvariant="normal">d</mi><mi>x</mi><mo>=</mo><mo>∫</mo><msup><mi>x</mi><mn>2</mn></msup><mspace width="0.167em"></mspace><mi mathvariant="normal">d</mi><mo form="prefix" stretchy="false">[</mo><mi>x</mi><msub><mi>J</mi><mn>1</mn></msub><mo form="prefix" stretchy="false">(</mo><mi>x</mi><mo form="postfix" stretchy="false">)</mo><mo form="postfix" stretchy="false">]</mo></mrow><annotation encoding="application/x-tex">\displaystyle\int x^3 J_0(x)\,\mathrm{d}x = \int x^2\,\mathrm{d}[x J_1(x)]</annotation></semantics></math> <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mo>=</mo><msup><mi>x</mi><mn>3</mn></msup><msub><mi>J</mi><mn>1</mn></msub><mo form="prefix" stretchy="false">(</mo><mi>x</mi><mo form="postfix" stretchy="false">)</mo><mo>−</mo><mn>2</mn><mo>∫</mo><msup><mi>x</mi><mn>2</mn></msup><msub><mi>J</mi><mn>1</mn></msub><mo form="prefix" stretchy="false">(</mo><mi>x</mi><mo form="postfix" stretchy="false">)</mo><mspace width="0.167em"></mspace><mi mathvariant="normal">d</mi><mi>x</mi></mrow><annotation encoding="application/x-tex">= x^3 J_1(x) - 2\int x^2 J_1(x)\,\mathrm{d}x</annotation></semantics></math> <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mo>=</mo><msup><mi>x</mi><mn>3</mn></msup><msub><mi>J</mi><mn>1</mn></msub><mo form="prefix" stretchy="false">(</mo><mi>x</mi><mo form="postfix" stretchy="false">)</mo><mo>−</mo><mn>2</mn><msup><mi>x</mi><mn>2</mn></msup><msub><mi>J</mi><mn>2</mn></msub><mo form="prefix" stretchy="false">(</mo><mi>x</mi><mo form="postfix" stretchy="false">)</mo><mo>+</mo><mi>C</mi></mrow><annotation encoding="application/x-tex">= x^3 J_1(x) - 2x^2 J_2(x) + C</annotation></semantics></math> <span class="mg"><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mo>=</mo><mo form="prefix" stretchy="false">(</mo><msup><mi>x</mi><mn>3</mn></msup><mo>−</mo><mn>4</mn><mi>x</mi><mo form="postfix" stretchy="false">)</mo><msub><mi>J</mi><mn>1</mn></msub><mo form="prefix" stretchy="false">(</mo><mi>x</mi><mo form="postfix" stretchy="false">)</mo><mo>+</mo><mn>2</mn><msup><mi>x</mi><mn>2</mn></msup><msub><mi>J</mi><mn>0</mn></msub><mo form="prefix" stretchy="false">(</mo><mi>x</mi><mo form="postfix" stretchy="false">)</mo><mo>+</mo><mi>C</mi></mrow><annotation encoding="application/x-tex">= (x^3-4x)J_1(x)+2x^2 J_0(x)+C</annotation></semantics></math>；</span></li>
+<li><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mo>∫</mo><msup><mi>x</mi><mn>2</mn></msup><msub><mi>J</mi><mn>1</mn></msub><mo form="prefix" stretchy="false">(</mo><mi>x</mi><mo form="postfix" stretchy="false">)</mo><mspace width="0.167em"></mspace><mi mathvariant="normal">d</mi><mi>x</mi><mo>=</mo><mi>−</mi><mo>∫</mo><msup><mi>x</mi><mn>2</mn></msup><mspace width="0.167em"></mspace><mi mathvariant="normal">d</mi><mo form="prefix" stretchy="false">[</mo><msub><mi>J</mi><mn>0</mn></msub><mo form="prefix" stretchy="false">(</mo><mi>x</mi><mo form="postfix" stretchy="false">)</mo><mo form="postfix" stretchy="false">]</mo></mrow><annotation encoding="application/x-tex">\displaystyle\int x^2 J_1(x)\,\mathrm{d}x = -\int x^2\,\mathrm{d}[J_0(x)]</annotation></semantics></math> <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mo>=</mo><mi>−</mi><msup><mi>x</mi><mn>2</mn></msup><msub><mi>J</mi><mn>0</mn></msub><mo form="prefix" stretchy="false">(</mo><mi>x</mi><mo form="postfix" stretchy="false">)</mo><mo>+</mo><mn>2</mn><mo>∫</mo><mi>x</mi><msub><mi>J</mi><mn>0</mn></msub><mo form="prefix" stretchy="false">(</mo><mi>x</mi><mo form="postfix" stretchy="false">)</mo><mspace width="0.167em"></mspace><mi mathvariant="normal">d</mi><mi>x</mi></mrow><annotation encoding="application/x-tex">= -x^2 J_0(x) + 2\int x J_0(x)\,\mathrm{d}x</annotation></semantics></math> <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mo>=</mo><mn>2</mn><mi>x</mi><msub><mi>J</mi><mn>1</mn></msub><mo form="prefix" stretchy="false">(</mo><mi>x</mi><mo form="postfix" stretchy="false">)</mo><mo>−</mo><msup><mi>x</mi><mn>2</mn></msup><msub><mi>J</mi><mn>0</mn></msub><mo form="prefix" stretchy="false">(</mo><mi>x</mi><mo form="postfix" stretchy="false">)</mo><mo>+</mo><mi>C</mi></mrow><annotation encoding="application/x-tex">= 2x J_1(x)-x^2 J_0(x)+C</annotation></semantics></math>（也可直接由 <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mo>∫</mo><msup><mi>x</mi><mn>2</mn></msup><msub><mi>J</mi><mn>1</mn></msub><mo>=</mo><msup><mi>x</mi><mn>2</mn></msup><msub><mi>J</mi><mn>2</mn></msub><mo>+</mo><mi>C</mi></mrow><annotation encoding="application/x-tex">\int x^2 J_1 = x^2 J_2 + C</annotation></semantics></math> <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mo>=</mo><mn>2</mn><mi>x</mi><msub><mi>J</mi><mn>1</mn></msub><mo>−</mo><msup><mi>x</mi><mn>2</mn></msup><msub><mi>J</mi><mn>0</mn></msub><mo>+</mo><mi>C</mi></mrow><annotation encoding="application/x-tex">= 2x J_1 - x^2 J_0 + C</annotation></semantics></math> 一行写出）；</li>
 <li>令 <span class="mg"><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>t</mi><mo>=</mo><msqrt><mi>x</mi></msqrt><mspace width="0.222em"></mspace><mo form="prefix" stretchy="false">(</mo><mi mathvariant="normal">d</mi><mi>x</mi><mo>=</mo><mn>2</mn><mi>t</mi><mspace width="0.167em"></mspace><mi mathvariant="normal">d</mi><mi>t</mi><mo form="postfix" stretchy="false">)</mo></mrow><annotation encoding="application/x-tex">t=\sqrt{x}\ (\mathrm{d}x=2t\,\mathrm{d}t)</annotation></semantics></math>，</span>得 <span class="mg"><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mo>∫</mo><msub><mi>J</mi><mn>0</mn></msub><mo form="prefix" stretchy="false">(</mo><msqrt><mi>x</mi></msqrt><mo form="postfix" stretchy="false">)</mo><mspace width="0.167em"></mspace><mi mathvariant="normal">d</mi><mi>x</mi><mo>=</mo><mn>2</mn><mo>∫</mo><mi>t</mi><msub><mi>J</mi><mn>0</mn></msub><mo form="prefix" stretchy="false">(</mo><mi>t</mi><mo form="postfix" stretchy="false">)</mo><mspace width="0.167em"></mspace><mi mathvariant="normal">d</mi><mi>t</mi><mo>=</mo><mn>2</mn><mi>t</mi><msub><mi>J</mi><mn>1</mn></msub><mo form="prefix" stretchy="false">(</mo><mi>t</mi><mo form="postfix" stretchy="false">)</mo><mo>+</mo><mi>C</mi><mo>=</mo><mn>2</mn><msqrt><mi>x</mi></msqrt><mspace width="0.167em"></mspace><msub><mi>J</mi><mn>1</mn></msub><mo form="prefix" stretchy="false">(</mo><msqrt><mi>x</mi></msqrt><mo form="postfix" stretchy="false">)</mo><mo>+</mo><mi>C</mi></mrow><annotation encoding="application/x-tex">\displaystyle\int J_0(\sqrt{x})\,\mathrm{d}x = 2\int t J_0(t)\,\mathrm{d}t = 2t J_1(t)+C = 2\sqrt{x}\,J_1(\sqrt{x})+C</annotation></semantics></math>。</span></li>
 </ul>
 </div>
@@ -6737,7 +6779,7 @@ dialog#zoomDlg button {
 <ul>
 <li><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><msub><mi>u</mi><mrow><mi>ζ</mi><mi>ζ</mi></mrow></msub><annotation encoding="application/x-tex">u_{\zeta\zeta}</annotation></semantics></math> 系数：<span class="mg"><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mo form="prefix" stretchy="false">(</mo><mn>1</mn><mo>−</mo><mrow><mi mathvariant="normal">cos</mi><mo>⁡</mo></mrow><mi>x</mi><msup><mo form="postfix" stretchy="false">)</mo><mn>2</mn></msup><mo>+</mo><mn>2</mn><mrow><mi mathvariant="normal">cos</mi><mo>⁡</mo></mrow><mi>x</mi><mo form="prefix" stretchy="false">(</mo><mn>1</mn><mo>−</mo><mrow><mi mathvariant="normal">cos</mi><mo>⁡</mo></mrow><mi>x</mi><mo form="postfix" stretchy="false">)</mo><mo>−</mo><msup><mrow><mi mathvariant="normal">sin</mi><mo>⁡</mo></mrow><mn>2</mn></msup><mi>x</mi><mo>=</mo><mn>1</mn><mo>−</mo><msup><mrow><mi mathvariant="normal">cos</mi><mo>⁡</mo></mrow><mn>2</mn></msup><mi>x</mi><mo>−</mo><msup><mrow><mi mathvariant="normal">sin</mi><mo>⁡</mo></mrow><mn>2</mn></msup><mi>x</mi><mo>=</mo><mn>0</mn></mrow><annotation encoding="application/x-tex">(1-\cos x)^2 + 2\cos x(1-\cos x) - \sin^2 x = 1-\cos^2 x-\sin^2 x = 0</annotation></semantics></math>；</span></li>
 <li><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><msub><mi>u</mi><mrow><mi>η</mi><mi>η</mi></mrow></msub><annotation encoding="application/x-tex">u_{\eta\eta}</annotation></semantics></math> 系数：<span class="mg"><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mo form="prefix" stretchy="false">(</mo><mn>1</mn><mo>+</mo><mrow><mi mathvariant="normal">cos</mi><mo>⁡</mo></mrow><mi>x</mi><msup><mo form="postfix" stretchy="false">)</mo><mn>2</mn></msup><mo>−</mo><mn>2</mn><mrow><mi mathvariant="normal">cos</mi><mo>⁡</mo></mrow><mi>x</mi><mo form="prefix" stretchy="false">(</mo><mn>1</mn><mo>+</mo><mrow><mi mathvariant="normal">cos</mi><mo>⁡</mo></mrow><mi>x</mi><mo form="postfix" stretchy="false">)</mo><mo>−</mo><msup><mrow><mi mathvariant="normal">sin</mi><mo>⁡</mo></mrow><mn>2</mn></msup><mi>x</mi><mo>=</mo><mn>1</mn><mo>−</mo><msup><mrow><mi mathvariant="normal">cos</mi><mo>⁡</mo></mrow><mn>2</mn></msup><mi>x</mi><mo>−</mo><msup><mrow><mi mathvariant="normal">sin</mi><mo>⁡</mo></mrow><mn>2</mn></msup><mi>x</mi><mo>=</mo><mn>0</mn></mrow><annotation encoding="application/x-tex">(1+\cos x)^2 - 2\cos x(1+\cos x) - \sin^2 x = 1-\cos^2 x-\sin^2 x = 0</annotation></semantics></math>；</span></li>
-<li><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><msub><mi>u</mi><mrow><mi>ζ</mi><mi>η</mi></mrow></msub><annotation encoding="application/x-tex">u_{\zeta\eta}</annotation></semantics></math> 系数：<span class="mg"><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mn>2</mn><mo form="prefix" maxsize="120%" minsize="120%" stretchy="true">[</mo><mo form="prefix" stretchy="false">(</mo><mn>1</mn><mo>−</mo><mrow><mi mathvariant="normal">cos</mi><mo>⁡</mo></mrow><mi>x</mi><mo form="postfix" stretchy="false">)</mo><mo form="prefix" stretchy="false">(</mo><mn>1</mn><mo>+</mo><mrow><mi mathvariant="normal">cos</mi><mo>⁡</mo></mrow><mi>x</mi><mo form="postfix" stretchy="false">)</mo><mo>+</mo><mrow><mi mathvariant="normal">cos</mi><mo>⁡</mo></mrow><mi>x</mi><mo form="prefix" stretchy="false">(</mo><mi>−</mi><mn>1</mn><mo>+</mo><mrow><mi mathvariant="normal">cos</mi><mo>⁡</mo></mrow><mi>x</mi><mo>+</mo><mn>1</mn><mo>+</mo><mrow><mi mathvariant="normal">cos</mi><mo>⁡</mo></mrow><mi>x</mi><mo form="postfix" stretchy="false">)</mo><mo>+</mo><msup><mrow><mi mathvariant="normal">sin</mi><mo>⁡</mo></mrow><mn>2</mn></msup><mi>x</mi><mo form="postfix" maxsize="120%" minsize="120%" stretchy="true">]</mo><mo>=</mo><mn>2</mn><mo form="prefix" stretchy="false">(</mo><msup><mrow><mi mathvariant="normal">sin</mi><mo>⁡</mo></mrow><mn>2</mn></msup><mi>x</mi><mo>+</mo><mn>2</mn><msup><mrow><mi mathvariant="normal">cos</mi><mo>⁡</mo></mrow><mn>2</mn></msup><mi>x</mi><mo>+</mo><msup><mrow><mi mathvariant="normal">sin</mi><mo>⁡</mo></mrow><mn>2</mn></msup><mi>x</mi><mo form="postfix" stretchy="false">)</mo><mo>=</mo><mn>4</mn></mrow><annotation encoding="application/x-tex">2\big[(1-\cos x)(1+\cos x)+\cos x(-1+\cos x+1+\cos x)+\sin^2 x\big] = 2(\sin^2 x+2\cos^2 x+\sin^2 x) = 4</annotation></semantics></math>；</span></li>
+<li><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><msub><mi>u</mi><mrow><mi>ζ</mi><mi>η</mi></mrow></msub><annotation encoding="application/x-tex">u_{\zeta\eta}</annotation></semantics></math> 系数：<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mn>2</mn><mo form="prefix" maxsize="120%" minsize="120%" stretchy="true">[</mo><mo form="prefix" stretchy="false">(</mo><mn>1</mn><mo>−</mo><mrow><mi mathvariant="normal">cos</mi><mo>⁡</mo></mrow><mi>x</mi><mo form="postfix" stretchy="false">)</mo><mo form="prefix" stretchy="false">(</mo><mn>1</mn><mo>+</mo><mrow><mi mathvariant="normal">cos</mi><mo>⁡</mo></mrow><mi>x</mi><mo form="postfix" stretchy="false">)</mo></mrow><annotation encoding="application/x-tex">2\big[(1-\cos x)(1+\cos x)</annotation></semantics></math> <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>+</mi><mrow><mi mathvariant="normal">cos</mi><mo>⁡</mo></mrow><mi>x</mi><mo form="prefix" stretchy="false">(</mo><mi>−</mi><mn>1</mn><mo>+</mo><mrow><mi mathvariant="normal">cos</mi><mo>⁡</mo></mrow><mi>x</mi><mo>+</mo><mn>1</mn><mo>+</mo><mrow><mi mathvariant="normal">cos</mi><mo>⁡</mo></mrow><mi>x</mi><mo form="postfix" stretchy="false">)</mo><mo>+</mo><msup><mrow><mi mathvariant="normal">sin</mi><mo>⁡</mo></mrow><mn>2</mn></msup><mi>x</mi><mo form="postfix" maxsize="120%" minsize="120%" stretchy="true">]</mo></mrow><annotation encoding="application/x-tex">+\cos x(-1+\cos x+1+\cos x)+\sin^2 x\big]</annotation></semantics></math> <span class="mg"><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mo>=</mo><mn>2</mn><mo form="prefix" stretchy="false">(</mo><msup><mrow><mi mathvariant="normal">sin</mi><mo>⁡</mo></mrow><mn>2</mn></msup><mi>x</mi><mo>+</mo><mn>2</mn><msup><mrow><mi mathvariant="normal">cos</mi><mo>⁡</mo></mrow><mn>2</mn></msup><mi>x</mi><mo>+</mo><msup><mrow><mi mathvariant="normal">sin</mi><mo>⁡</mo></mrow><mn>2</mn></msup><mi>x</mi><mo form="postfix" stretchy="false">)</mo><mo>=</mo><mn>4</mn></mrow><annotation encoding="application/x-tex">= 2(\sin^2 x+2\cos^2 x+\sin^2 x) = 4</annotation></semantics></math>；</span></li>
 <li>一阶项总和：<span class="mg"><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><msub><mi>ζ</mi><mrow><mi>x</mi><mi>x</mi></mrow></msub><msub><mi>u</mi><mi>ζ</mi></msub><mo>+</mo><msub><mi>η</mi><mrow><mi>x</mi><mi>x</mi></mrow></msub><msub><mi>u</mi><mi>η</mi></msub><mo>−</mo><mrow><mi mathvariant="normal">sin</mi><mo>⁡</mo></mrow><mi>x</mi><mspace width="0.167em"></mspace><msub><mi>u</mi><mi>y</mi></msub><mo>=</mo><mrow><mi mathvariant="normal">sin</mi><mo>⁡</mo></mrow><mi>x</mi><mspace width="0.167em"></mspace><mo form="prefix" stretchy="false">(</mo><msub><mi>u</mi><mi>ζ</mi></msub><mo>−</mo><msub><mi>u</mi><mi>η</mi></msub><mo form="postfix" stretchy="false">)</mo><mo>−</mo><mrow><mi mathvariant="normal">sin</mi><mo>⁡</mo></mrow><mi>x</mi><mspace width="0.167em"></mspace><mo form="prefix" stretchy="false">(</mo><msub><mi>u</mi><mi>ζ</mi></msub><mo>−</mo><msub><mi>u</mi><mi>η</mi></msub><mo form="postfix" stretchy="false">)</mo><mo>=</mo><mn>0</mn></mrow><annotation encoding="application/x-tex">\zeta_{xx}u_\zeta+\eta_{xx}u_\eta-\sin x\,u_y = \sin x\,(u_\zeta-u_\eta) - \sin x\,(u_\zeta-u_\eta) = 0</annotation></semantics></math>。</span></li>
 </ul>
 <p>因此方程化为第一标准型 <span class="mg"><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mn>4</mn><msub><mi>u</mi><mrow><mi>ζ</mi><mi>η</mi></mrow></msub><mo>=</mo><mn>0</mn></mrow><annotation encoding="application/x-tex">4u_{\zeta\eta}=0</annotation></semantics></math>，</span>即</p>
@@ -7171,17 +7213,80 @@ dialog#zoomDlg button {
 <script>
 window.v3Hooks = { onMode: [], onFold: [] };
 
+// 0. 阅读锚点同步锁（字号 Aa 缩放、行距切换、三档展开/收起时保持当前视口阅读行像素位置零跳动）与双指捏合静默锁
+const ANCHOR_LOCK_SEL = 'main h1, main h2, main h3, main p, main li, main .lc-step, main table.clean tr, main .pitfall, main .eq-display, main .eq-box, main figure.pic, main .fig-wrap';
+function findReadingAnchor() {
+  if (window.scrollY <= 12) return null;
+  const headerBottom = (document.querySelector('.topbar')?.getBoundingClientRect().bottom || 50) + 8;
+  const maxTop = headerBottom + Math.max(220, window.innerHeight * 0.52);
+  const nodes = document.querySelectorAll(ANCHOR_LOCK_SEL);
+  let straddling = null;
+  for (const el of nodes) {
+    if (el.offsetParent === null) continue;
+    if (el.closest('details:not([open]), .fold:not(.open), .step.hide, .step.wait .step-b')) continue;
+    const r = el.getBoundingClientRect();
+    if (r.height <= 0 || r.bottom <= headerBottom + 2) continue;
+    const fallbackEl = el.closest('.fold, details, .ex, .practice') || el.parentElement;
+    if (r.top >= headerBottom - 36 && r.top <= maxTop) {
+      return { el, fallbackEl, top: r.top, headerBottom, offsetRatio: 0 };
+    }
+    if (r.top < headerBottom - 36 && !straddling) {
+      straddling = { el, fallbackEl, top: r.top, headerBottom, offsetRatio: (headerBottom - r.top) / Math.max(1, r.height) };
+    }
+    if (r.top > maxTop) break;
+  }
+  return straddling;
+}
+function withScrollLock(mutateFn) {
+  const snap = findReadingAnchor();
+  mutateFn();
+  if (!snap) return;
+  let target = (snap.el && snap.el.offsetParent !== null) ? snap.el : null;
+  let useRatio = snap.offsetRatio;
+  let refTop = snap.top;
+  if (!target && snap.fallbackEl && snap.fallbackEl.offsetParent !== null) {
+    target = snap.fallbackEl;
+    useRatio = 0;
+    refTop = snap.headerBottom + 6;
+  }
+  if (!target) return;
+  const r2 = target.getBoundingClientRect();
+  const desiredTop = useRatio > 0 ? (snap.headerBottom - useRatio * r2.height) : refTop;
+  const delta = r2.top - desiredTop;
+  if (Math.abs(delta) > 0.5) {
+    window.scrollTo(0, Math.max(0, Math.round(window.scrollY + delta)));
+  }
+}
+
+let isPinching = false;
+let pinchCoolTimer = 0;
+window.addEventListener('touchstart', e => {
+  if (e.touches && e.touches.length >= 2) {
+    isPinching = true;
+    if (pinchCoolTimer) { clearTimeout(pinchCoolTimer); pinchCoolTimer = 0; }
+  }
+}, { passive: true });
+window.addEventListener('touchend', e => {
+  if (!e.touches || e.touches.length < 2) {
+    if (pinchCoolTimer) clearTimeout(pinchCoolTimer);
+    pinchCoolTimer = setTimeout(() => { isPinching = false; pinchCoolTimer = 0; }, 160);
+  }
+}, { passive: true });
+window.addEventListener('touchcancel', () => { isPinching = false; }, { passive: true });
+
 // 1. 阅读档位：exam(考场速通) / std(标准) / deep(深入理解)
 const rank = { exam: 1, std: 2, deep: 3 };
 function setMode(m) {
-  document.documentElement.setAttribute('data-mode', m);
-  document.querySelectorAll('.mode-btn').forEach(b => b.classList.toggle('active', b.dataset.m === m));
-  const r = rank[m] || 1;
-  document.querySelectorAll('.fold').forEach(f => {
-    const need = rank[f.dataset.min || 'std'] || 2;
-    f.classList.toggle('open', r >= need);
+  withScrollLock(() => {
+    document.documentElement.setAttribute('data-mode', m);
+    document.querySelectorAll('.mode-btn').forEach(b => b.classList.toggle('active', b.dataset.m === m));
+    const r = rank[m] || 1;
+    document.querySelectorAll('.fold').forEach(f => {
+      const need = rank[f.dataset.min || 'std'] || 2;
+      f.classList.toggle('open', r >= need);
+    });
+    window.v3Hooks.onMode.forEach(fn => fn(m, r));
   });
-  window.v3Hooks.onMode.forEach(fn => fn(m, r));
 }
 document.querySelectorAll('.mode-btn').forEach(b => b.addEventListener('click', () => setMode(b.dataset.m)));
 
@@ -7258,6 +7363,7 @@ document.querySelectorAll('.dim').forEach(el => {
 });
 document.addEventListener('click', hideTip);
 window.addEventListener('scroll', () => {
+  if (isPinching) return;
   if (
     tip.classList.contains('show') &&
     !window.matchMedia('(hover: hover)').matches &&
@@ -7402,8 +7508,22 @@ function syncReadProg() {
   const pct = Math.max(0, Math.min(100, (window.scrollY / maxScroll) * 100));
   readProgBar.style.width = pct.toFixed(1) + '%';
 }
-window.addEventListener('scroll', () => { syncToc(); syncReadProg(); }, { passive: true });
-window.addEventListener('resize', syncReadProg, { passive: true });
+let scrollRaf = 0;
+window.addEventListener('scroll', () => {
+  if (isPinching || scrollRaf) return;
+  scrollRaf = requestAnimationFrame(() => {
+    scrollRaf = 0;
+    if (isPinching) return;
+    if (!window.visualViewport || window.visualViewport.scale <= 1.02) {
+      syncToc();
+    }
+    syncReadProg();
+  });
+}, { passive: true });
+window.addEventListener('resize', () => {
+  if (isPinching || (window.visualViewport && window.visualViewport.scale > 1.02)) return;
+  syncReadProg();
+}, { passive: true });
 syncToc();
 syncReadProg();
 
@@ -7479,21 +7599,27 @@ if (anchorBtn) anchorBtn.addEventListener('click', () => applyAnchorMode(anchorI
 const typoBtn = document.getElementById('typoBtn');
 const typoPop = document.getElementById('typoPop');
 function applyCrowd(val, persist = true) {
-  const v = val === 'wide' ? 'wide' : 'normal';
-  document.documentElement.setAttribute('data-crowd', v);
-  document.querySelectorAll('[data-crowd-opt]').forEach(b => b.classList.toggle('active', b.dataset.crowdOpt === v));
-  const curFs = document.documentElement.getAttribute('data-fsize') || 'md';
-  if (typoBtn) typoBtn.classList.toggle('active', v === 'wide' || curFs !== 'md');
-  if (persist) safeSetPref('v3_crowd', v);
-  syncReadProg();
+  const run = () => {
+    const v = val === 'wide' ? 'wide' : 'normal';
+    document.documentElement.setAttribute('data-crowd', v);
+    document.querySelectorAll('[data-crowd-opt]').forEach(b => b.classList.toggle('active', b.dataset.crowdOpt === v));
+    const curFs = document.documentElement.getAttribute('data-fsize') || 'md';
+    if (typoBtn) typoBtn.classList.toggle('active', v === 'wide' || curFs !== 'md');
+    if (persist) safeSetPref('v3_crowd', v);
+    syncReadProg();
+  };
+  if (persist) withScrollLock(run); else run();
 }
 function applyFsize(val, persist = true) {
-  const v = ['sm', 'md', 'lg', 'xl'].includes(val) ? val : 'md';
-  document.documentElement.setAttribute('data-fsize', v);
-  document.querySelectorAll('[data-fsize-opt]').forEach(b => b.classList.toggle('active', b.dataset.fsizeOpt === v));
-  if (typoBtn) typoBtn.classList.toggle('active', document.documentElement.getAttribute('data-crowd') === 'wide' || v !== 'md');
-  if (persist) safeSetPref('v3_fsize', v);
-  syncReadProg();
+  const run = () => {
+    const v = ['sm', 'md', 'lg', 'xl'].includes(val) ? val : 'md';
+    document.documentElement.setAttribute('data-fsize', v);
+    document.querySelectorAll('[data-fsize-opt]').forEach(b => b.classList.toggle('active', b.dataset.fsizeOpt === v));
+    if (typoBtn) typoBtn.classList.toggle('active', document.documentElement.getAttribute('data-crowd') === 'wide' || v !== 'md');
+    if (persist) safeSetPref('v3_fsize', v);
+    syncReadProg();
+  };
+  if (persist) withScrollLock(run); else run();
 }
 if (typoBtn && typoPop) {
   typoBtn.addEventListener('click', e => {
@@ -7634,20 +7760,17 @@ document.querySelectorAll('main details').forEach(d => d.addEventListener('toggl
   if (spotOn) setTimeout(refreshSpotUnits, 40);
 }));
 
-// 9. iPadOS Chrome (CriOS / WKWebView) 动态地址栏/底栏视口同步 + 公式无损 LaTeX 拷贝/拖拽（配合分屏 Gemini 提问）
+// 9. iPadOS Chrome (CriOS / WKWebView) 检测 + 零根样式抖动的浮窗视口跟踪（禁止在 visualViewport 缩放期间改写 html 内联变量导致双指捏合纵向跳动）
 if (/\bCriOS\b/i.test(navigator.userAgent || '')) {
   document.documentElement.setAttribute('data-crios', '1');
 }
 function syncVisualViewport() {
   const vv = window.visualViewport;
-  if (!vv) return;
-  const bottomGap = Math.max(0, Math.round(window.innerHeight - (vv.height + vv.offsetTop)));
-  document.documentElement.style.setProperty('--vv-bottom', bottomGap + 'px');
+  if (!vv || isPinching || vv.scale > 1.02) return;
   if (activeSymEl && tip.classList.contains('show')) showTip(activeSymEl);
 }
 if (window.visualViewport) {
   window.visualViewport.addEventListener('resize', syncVisualViewport, { passive: true });
-  window.visualViewport.addEventListener('scroll', syncVisualViewport, { passive: true });
 }
 
 window.v3NodeToTex = function(rootNode) {
@@ -7693,6 +7816,8 @@ document.addEventListener('dragstart', e => {
   const slC = document.getElementById('slC');
   let preset = 'wave';
   let hpt = null;
+  let lastW = 0;
+  let lastH = 0;
   const fmt = n => (Number.isInteger(n) ? String(n) : n.toFixed(1));
 
   function getABC(x, y) {
@@ -7705,6 +7830,8 @@ document.addEventListener('dragstart', e => {
     const W = cv.clientWidth || 420;
     const H = cv.clientHeight || 230;
     if (!W || !H) return;
+    lastW = W;
+    lastH = H;
     const dpr = window.devicePixelRatio || 1;
     if (cv.width !== Math.round(W * dpr) || cv.height !== Math.round(H * dpr)) {
       cv.width = Math.round(W * dpr);
@@ -7873,7 +8000,7 @@ document.addEventListener('dragstart', e => {
   }
 
   const defaultHudText = () =>
-    window.matchMedia && window.matchMedia('(pointer: coarse)').matches
+    window.matchMedia && window.matchMedia('(any-pointer: coarse)').matches
       ? '点按或拖动查看局部切向'
       : '移入查看局部切向';
   const hudEl = document.getElementById('figHud');
@@ -7888,12 +8015,14 @@ document.addEventListener('dragstart', e => {
     drawCanvas();
   }
   cv.addEventListener('pointerdown', e => {
-    if (cv.setPointerCapture) {
+    if (!e.isPrimary) return;
+    if (e.pointerType === 'mouse' && cv.setPointerCapture) {
       try { cv.setPointerCapture(e.pointerId); } catch (_) {}
     }
     updateProbeFromClient(e.clientX, e.clientY);
   });
   cv.addEventListener('pointermove', e => {
+    if (!e.isPrimary) return;
     if (e.pointerType === 'mouse' || e.buttons > 0 || e.pressure > 0) {
       updateProbeFromClient(e.clientX, e.clientY);
     }
@@ -7924,7 +8053,11 @@ document.addEventListener('dragstart', e => {
     window.v3Hooks.onMode.push((_m, r) => { if (r >= 2) requestAnimationFrame(updateFig); });
     window.v3Hooks.onFold.push((fold, open) => { if (fold.id === 'figFold' && open) requestAnimationFrame(updateFig); });
   }
-  window.addEventListener('resize', drawCanvas);
+  window.addEventListener('resize', () => {
+    if (window.visualViewport && window.visualViewport.scale > 1.02) return;
+    if (cv.clientWidth === lastW && cv.clientHeight === lastH) return;
+    drawCanvas();
+  }, { passive: true });
   updateFig();
 })();
 </script>
@@ -7949,6 +8082,8 @@ document.addEventListener('dragstart', e => {
   let playing = false;
   let rafId = 0;
   let lastTs = 0;
+  let lastW = 0;
+  let lastH = 0;
 
   const gauss = (s, c, sig) => Math.exp(-((s - c) * (s - c)) / (2 * sig * sig));
 
@@ -7993,6 +8128,8 @@ document.addEventListener('dragstart', e => {
     const W = cv.clientWidth || 420;
     const H = cv.clientHeight || 230;
     if (!W || !H) return;
+    lastW = W;
+    lastH = H;
     const dpr = window.devicePixelRatio || 1;
     if (cv.width !== Math.round(W * dpr) || cv.height !== Math.round(H * dpr)) {
       cv.width = Math.round(W * dpr);
@@ -8226,7 +8363,7 @@ document.addEventListener('dragstart', e => {
   });
 
   const defaultHudText = () =>
-    window.matchMedia && window.matchMedia('(pointer: coarse)').matches
+    window.matchMedia && window.matchMedia('(any-pointer: coarse)').matches
       ? '点按或拖动查看 (x, u)'
       : '移入查看 (x, u)';
   if (hudEl) hudEl.textContent = defaultHudText();
@@ -8241,12 +8378,14 @@ document.addEventListener('dragstart', e => {
   }
 
   cv.addEventListener('pointerdown', e => {
-    if (cv.setPointerCapture) {
+    if (!e.isPrimary) return;
+    if (e.pointerType === 'mouse' && cv.setPointerCapture) {
       try { cv.setPointerCapture(e.pointerId); } catch (_) {}
     }
     updateHoverFromClient(e.clientX);
   });
   cv.addEventListener('pointermove', e => {
+    if (!e.isPrimary) return;
     if (e.pointerType === 'mouse' || e.buttons > 0 || e.pressure > 0) {
       updateHoverFromClient(e.clientX);
     }
@@ -8272,7 +8411,11 @@ document.addEventListener('dragstart', e => {
     });
   }
 
-  window.addEventListener('resize', drawCanvas);
+  window.addEventListener('resize', () => {
+    if (window.visualViewport && window.visualViewport.scale > 1.02) return;
+    if (cv.clientWidth === lastW && cv.clientHeight === lastH) return;
+    drawCanvas();
+  }, { passive: true });
   updateWave();
 })();
 </script>
@@ -8295,6 +8438,8 @@ document.addEventListener('dragstart', e => {
 
   let preset = 'ii';
   let hpt = null;
+  let lastW = 0;
+  let lastH = 0;
 
   function eval1D(kind, n, xNorm) {
     if (kind === 'ii') return n === 0 ? 0 : Math.sin(n * Math.PI * xNorm);
@@ -8576,6 +8721,8 @@ document.addEventListener('dragstart', e => {
     const W = cv.clientWidth || 420;
     const H = cv.clientHeight || 230;
     if (!W || !H) return;
+    lastW = W;
+    lastH = H;
     const dpr = window.devicePixelRatio || 1;
     if (cv.width !== Math.round(W * dpr) || cv.height !== Math.round(H * dpr)) {
       cv.width = Math.round(W * dpr);
@@ -8656,7 +8803,7 @@ document.addEventListener('dragstart', e => {
   }
 
   const defaultHudText = () =>
-    window.matchMedia && window.matchMedia('(pointer: coarse)').matches
+    window.matchMedia && window.matchMedia('(any-pointer: coarse)').matches
       ? '点按或拖动读取局部模态值'
       : '移入画布读取局部模态值';
   if (hud) hud.textContent = defaultHudText();
@@ -8672,12 +8819,14 @@ document.addEventListener('dragstart', e => {
   }
 
   cv.addEventListener('pointerdown', e => {
-    if (cv.setPointerCapture) {
+    if (!e.isPrimary) return;
+    if (e.pointerType === 'mouse' && cv.setPointerCapture) {
       try { cv.setPointerCapture(e.pointerId); } catch (_) {}
     }
     updateProbeFromClient(e.clientX, e.clientY);
   });
   cv.addEventListener('pointermove', e => {
+    if (!e.isPrimary) return;
     if (e.pointerType === 'mouse' || e.buttons > 0 || e.pressure > 0) {
       updateProbeFromClient(e.clientX, e.clientY);
     }
@@ -8702,7 +8851,11 @@ document.addEventListener('dragstart', e => {
     window.v3Hooks.onMode.push((_m, r) => { if (r >= 2) requestAnimationFrame(updateFig); });
     window.v3Hooks.onFold.push((fold, open) => { if (fold.id === 'figFold3' && open) requestAnimationFrame(updateFig); });
   }
-  window.addEventListener('resize', drawCanvas);
+  window.addEventListener('resize', () => {
+    if (window.visualViewport && window.visualViewport.scale > 1.02) return;
+    if (cv.clientWidth === lastW && cv.clientHeight === lastH) return;
+    drawCanvas();
+  }, { passive: true });
   updateFig();
 })();
 </script>

@@ -47,33 +47,28 @@
   --fs: 17.5px;
 }
 
-/* 针对高像素密度触屏平板（如 8.5 寸 326ppi iPad mini 8）放大基准字号，免双指缩放即可清晰直读 */
-@media (pointer: coarse) and (min-width: 901px) {
-  :root { --fs: 23.2px; }
-}
-@media (pointer: coarse) and (min-width: 601px) and (max-width: 900px) {
-  :root { --fs: 21.2px; }
-}
-@media (pointer: coarse) and (max-width: 600px) {
-  :root { --fs: 18.8px; }
-}
-
+/* 桌面端字号档位（>=1241px 精细指针） */
 html[data-fsize="sm"] { --fs: 16px; }
 html[data-fsize="lg"] { --fs: 19.8px; }
 html[data-fsize="xl"] { --fs: 22px; }
-@media (pointer: coarse) and (min-width: 901px) {
+
+/* 针对高像素密度平板视口（<=1240px，覆盖 iPad mini 8 横屏 1158px / 竖屏 756px / mini 7 竖屏 744px，兼容触控、Apple Pencil 与外接妙控键盘）放大基准字号 */
+@media (any-pointer: coarse) and (min-width: 901px), (min-width: 901px) and (max-width: 1240px) {
+  :root { --fs: 23.2px; }
   html[data-fsize="sm"] { --fs: 20.5px; }
   html[data-fsize="md"] { --fs: 23.2px; }
   html[data-fsize="lg"] { --fs: 25.8px; }
   html[data-fsize="xl"] { --fs: 28.4px; }
 }
-@media (pointer: coarse) and (min-width: 601px) and (max-width: 900px) {
-  html[data-fsize="sm"] { --fs: 19px; }
-  html[data-fsize="md"] { --fs: 21.2px; }
-  html[data-fsize="lg"] { --fs: 23.8px; }
-  html[data-fsize="xl"] { --fs: 26.2px; }
+@media (any-pointer: coarse) and (min-width: 601px) and (max-width: 900px), (min-width: 601px) and (max-width: 900px) {
+  :root { --fs: 22px; }
+  html[data-fsize="sm"] { --fs: 19.6px; }
+  html[data-fsize="md"] { --fs: 22px; }
+  html[data-fsize="lg"] { --fs: 24.4px; }
+  html[data-fsize="xl"] { --fs: 26.8px; }
 }
-@media (pointer: coarse) and (max-width: 600px) {
+@media (any-pointer: coarse) and (max-width: 600px), (max-width: 600px) {
+  :root { --fs: 18.8px; }
   html[data-fsize="sm"] { --fs: 17px; }
   html[data-fsize="md"] { --fs: 18.8px; }
   html[data-fsize="lg"] { --fs: 20.8px; }
@@ -82,7 +77,7 @@ html[data-fsize="xl"] { --fs: 22px; }
 
 * { box-sizing: border-box; -webkit-tap-highlight-color: transparent; }
 html {
-  scroll-behavior: smooth;
+  scroll-behavior: auto;
   scroll-padding-top: 76px;
   -webkit-text-size-adjust: 100%;
   text-size-adjust: 100%;
@@ -119,7 +114,7 @@ button, summary, a, input, .sym, .opt {
   touch-action: manipulation;
 }
 
-/* 极简顶栏 + 2px 空间阅读进度线（启用 GPU 合成层抑制 iPad Chrome CriOS WKWebView 滚动抖动） */
+/* 极简顶栏 + 2px 空间阅读进度线（移除 sticky 层多余 3D transform，防止 iPadOS WebKit 双指捏合缩放时粘性基准漂移） */
 .topbar {
   position: sticky;
   top: 0;
@@ -127,8 +122,6 @@ button, summary, a, input, .sym, .opt {
   background: rgba(250, 249, 246, 0.93);
   -webkit-backdrop-filter: blur(12px);
   backdrop-filter: blur(12px);
-  -webkit-transform: translateZ(0);
-  transform: translateZ(0);
   border-bottom: 1px solid var(--line);
   font-family: var(--sans);
 }
@@ -211,6 +204,26 @@ html[data-crios="1"] #spotHud {
   align-items: center;
   gap: 8px;
   flex-wrap: wrap;
+}
+@media (min-width: 601px) {
+  .topbar-inner,
+  .topbar-controls {
+    flex-wrap: nowrap;
+  }
+  .topbar-left {
+    flex: 1 1 0;
+    min-width: 0;
+  }
+  .topbar-controls {
+    flex-shrink: 0;
+  }
+}
+@media (max-width: 900px) {
+  .crumb-pfx { display: none; }
+}
+@media (max-width: 600px) {
+  .topbar-left { flex: 1 1 100%; }
+  .topbar-controls { width: 100%; justify-content: space-between; }
 }
 .assist-seg {
   display: inline-flex;
@@ -447,6 +460,7 @@ body.toc-open #tocMask { display: block; }
   border: 1px solid var(--line);
   border-radius: 10px;
   padding: 46px 58px 72px;
+  overflow-x: clip;
 }
 
 /* <=1240px（覆盖 iPad mini 8 横屏 1158px 与竖屏 756px）：默认收起侧栏目录、全幅对称利用屏幕宽度 */
@@ -533,11 +547,12 @@ body.toc-open #tocMask { display: block; }
 @media (max-width: 900px) {
   .page {
     margin: 10px 10px calc(92px + env(safe-area-inset-bottom, 0px));
-    padding: 24px 24px 50px;
+    padding: 24px 22px 50px;
   }
   .topbar-inner {
     margin: 0 10px;
-    padding: 8px 4px;
+    padding: 7px 4px;
+    gap: 8px;
   }
 }
 /* 分屏 Split View (507px) / Slide Over (375px) / 手机 */
@@ -744,7 +759,7 @@ math {
   margin: 16px 0 22px;
   font-family: var(--sans);
 }
-@media (max-width: 640px) { .flow { grid-template-columns: 1fr 1fr; } }
+@media (max-width: 900px) { .flow { grid-template-columns: 1fr 1fr; gap: 10px; } }
 @media (max-width: 400px) { .flow { grid-template-columns: 1fr; } }
 .flow-item {
   padding: 11px 13px;
@@ -922,6 +937,7 @@ table.clean th {
 }
 .eq-pill {
   display: inline-block;
+  max-width: 100%;
   white-space: nowrap;
   background: var(--paper);
   border: 1px solid var(--line-2);
@@ -932,10 +948,13 @@ table.clean th {
   font-size: 0.97em;
   line-height: 1.45;
 }
-@media (max-width: 600px) {
-  .lc-step:has(> .lc-tag) { grid-template-columns: 1fr; gap: 4px; }
+/* 竖屏平板 (<=860px) 下将路标胶囊叠于正文上方，释放全幅行宽避免右侧折行锯齿 */
+@media (max-width: 860px) {
+  .lc-step:has(> .lc-tag) { grid-template-columns: 1fr; gap: 5px; padding: 9px 4px; }
   .lc-tag { justify-self: start; }
-  .eq-pill { white-space: normal; }
+}
+@media (max-width: 600px) {
+  .eq-pill, .mg { white-space: normal; }
 }
 
 /* 类 ADHD 主次墨色分层与柔光骨架锚点（弱化连接虚词，凸显每句 1–3 个动作/概念落脚点） */
@@ -1009,7 +1028,7 @@ html[data-spot="1"] tr.spot-unit.spot-cur {
   left: 50%;
   -webkit-transform: translate3d(-50%, 0, 0);
   transform: translate3d(-50%, 0, 0);
-  bottom: calc(14px + env(safe-area-inset-bottom, 0px) + var(--vv-bottom, 0px));
+  bottom: calc(14px + env(safe-area-inset-bottom, 0px));
   z-index: 60;
   display: none;
   align-items: center;
@@ -1149,7 +1168,7 @@ dialog#zoomDlg button {
 }
 .pbtn.active { background: var(--ink); border-color: var(--ink); color: #fff; }
 .fig-grid { display: grid; grid-template-columns: 0.9fr 1.25fr; gap: 16px; align-items: center; }
-@media (max-width: 680px) { .fig-grid { grid-template-columns: 1fr; } }
+@media (max-width: 900px) { .fig-grid { grid-template-columns: 1fr; gap: 14px; } }
 .sl-row { display: grid; grid-template-columns: 36px 1fr 30px; align-items: center; gap: 8px; margin: 6px 0; font-size: 12.5px; }
 .sl-row label { font-family: var(--serif); font-style: italic; font-weight: 600; }
 .sl-row input { width: 100%; accent-color: var(--ink); }
@@ -1290,14 +1309,15 @@ dialog#zoomDlg button {
   color: var(--ink-2);
 }
 
-/* iPadOS Safari & Chrome / 触屏设备人体工学热区与控件比例增强 */
-@media (pointer: coarse) {
+/* iPadOS Safari & Chrome / 平板视口人体工学热区与控件比例增强（兼容手指触控、Apple Pencil 与妙控键盘） */
+@media (any-pointer: coarse), (max-width: 1240px) {
   .toc-open-btn,
   .assist-btn,
   .mode-btn {
     min-height: 38px;
     padding: 6px 13px;
     font-size: 13.5px;
+    white-space: nowrap;
   }
   .crumb { font-size: 14px; }
   .typo-pop { width: 272px; padding: 13px 14px; }
@@ -1357,7 +1377,7 @@ dialog#zoomDlg button {
   }
   .fig-canvas {
     height: 264px;
-    touch-action: none;
+    touch-action: pan-y pinch-zoom;
   }
   .fig-cap { font-size: 13px; }
   #spotHud {
@@ -1377,6 +1397,28 @@ dialog#zoomDlg button {
     font-size: 14.5px;
   }
 }
+/* 竖屏平板 (601px–900px) 顶栏紧凑单行恒高，杜绝滚动切章时顶栏换行引起整页上下跳动 */
+@media (min-width: 601px) and (max-width: 900px) {
+  .toc-open-btn,
+  .assist-btn,
+  .mode-btn {
+    min-height: 36px;
+    padding: 5px 10px;
+    font-size: 12.8px;
+  }
+  .topbar-controls { gap: 6px; }
+  .ex, .practice { padding: 16px 17px; }
+}
+@media (max-width: 600px) {
+  .toc-open-btn,
+  .assist-btn,
+  .mode-btn {
+    min-height: 35px;
+    padding: 5px 9px;
+    font-size: 12.2px;
+  }
+  .ex, .practice { padding: 14px 14px; }
+}
 
 @media print {
   .topbar, .toc, #tocMask, #spotHud { display: none !important; }
@@ -1391,7 +1433,7 @@ dialog#zoomDlg button {
 <div class="topbar-inner">
 <div class="topbar-left">
 <button aria-expanded="false" aria-label="打开章节目录" class="toc-open-btn" id="tocBtn" type="button">☰ 目录</button>
-<div class="crumb">偏微分方程 · <strong id="crumbCur">第 1 章 方程导出、定解问题与分类</strong></div>
+<div class="crumb"><span class="crumb-pfx">偏微分方程 · </span><strong id="crumbCur">第 1 章 方程导出、定解问题与分类</strong></div>
 </div>
 <div class="topbar-controls">
 <div aria-label="阅读辅助" class="assist-seg">
@@ -1474,7 +1516,7 @@ dialog#zoomDlg button {
 <div class="lc-body">系统进入<strong>定常稳态</strong>（<span class="mg"><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><msub><mi>u</mi><mi>t</mi></msub><mo>≡</mo><mn>0</mn></mrow><annotation encoding="application/x-tex">u_t\equiv 0</annotation></semantics></math>）</span>时时间导数归零，<div class="lc-sub">退化为<strong>无源 Laplace 方程</strong> <span class="eq-pill"><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi mathvariant="normal">Δ</mi><mi>u</mi><mo>=</mo><mn>0</mn></mrow><annotation encoding="application/x-tex">\Delta u=0</annotation></semantics></math></span> 与<strong>有源 Poisson 方程</strong>。</div></div>
 </div>
 </div>
-<table class="clean">
+<div class="tbl-wrap"><table class="clean">
 <thead>
 <tr>
 <th style="width:21%">原型方程</th>
@@ -1503,7 +1545,7 @@ dialog#zoomDlg button {
 <td>满足 <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi mathvariant="normal">Δ</mi><mi>u</mi><mo>=</mo><mn>0</mn></mrow><annotation encoding="application/x-tex">\Delta u=0</annotation></semantics></math> 的 <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><msup><mi>C</mi><mn>2</mn></msup><annotation encoding="application/x-tex">C^2</annotation></semantics></math> 函数称为<strong>调和函数</strong></td>
 </tr>
 </tbody>
-</table>
+</table></div>
 <div class="rule-box">
 <div class="rule-title">定义 1 · 偏微分方程的阶与线性分类</div>
 <p>最高阶偏导数的阶数称为<strong>方程的阶</strong>；按 <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mi>u</mi><annotation encoding="application/x-tex">u</annotation></semantics></math> 与偏导数的幂次分四类：</p>
@@ -1632,7 +1674,7 @@ dialog#zoomDlg button {
 <div class="lc-body">引入边界<strong>单位外法向</strong> <span class="sym" data-s="n_vec">n</span>（左朝 <span class="mg"><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>−</mi><mi>x</mi></mrow><annotation encoding="application/x-tex">-x</annotation></semantics></math>、</span>右朝 <span class="mg"><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>+</mi><mi>x</mi></mrow><annotation encoding="application/x-tex">+x</annotation></semantics></math>）</span>，<div class="lc-sub">两式统一为高维 <strong>Robin 散热边界</strong> <span class="eq-pill"><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mrow><mo form="prefix" stretchy="true">(</mo><mstyle displaystyle="true"><mfrac><mrow><mi>∂</mi><mi>u</mi></mrow><mrow><mi>∂</mi><mi>n</mi></mrow></mfrac></mstyle><mo>+</mo><mi>σ</mi><mi>u</mi><mo form="postfix" stretchy="true">)</mo></mrow><msub><mo form="prefix" maxsize="180%" minsize="180%" stretchy="true">|</mo><mrow><mi>∂</mi><mi mathvariant="normal">Ω</mi></mrow></msub><mo>=</mo><mi>σ</mi><msub><mi>u</mi><mn>0</mn></msub></mrow><annotation encoding="application/x-tex">\left(\dfrac{\partial u}{\partial n}+\sigma u\right)\Big|_{\partial\Omega}=\sigma u_0</annotation></semantics></math></span>。</div></div>
 </div>
 </div>
-<table class="clean">
+<div class="tbl-wrap"><table class="clean">
 <thead>
 <tr>
 <th style="width:22%">三类边界条件</th>
@@ -1661,7 +1703,7 @@ dialog#zoomDlg button {
 <td>Newton 冷却对流散热（<span class="mg"><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>σ</mi><mo>=</mo><mi>h</mi><mi>/</mi><mi>k</mi></mrow><annotation encoding="application/x-tex">\sigma=h/k</annotation></semantics></math>）</span></td>
 </tr>
 </tbody>
-</table>
+</table></div>
 <div class="eg-box">
 <div class="eg-title">例 · 数值验证左端 Robin 符号</div>
 <p>铁棒左端 <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>x</mi><mo>=</mo><mn>0</mn></mrow><annotation encoding="application/x-tex">x=0</annotation></semantics></math> 暴露在 <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><msub><mi>u</mi><mn>0</mn></msub><mo>=</mo><msup><mn>20</mn><mo>∘</mo></msup><mi mathvariant="normal">C</mi></mrow><annotation encoding="application/x-tex">u_0=20^\circ\mathrm{C}</annotation></semantics></math> 空气中（<span class="mg"><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>σ</mi><mo>=</mo><mn>2</mn><msup><mrow><mspace width="0.333em"></mspace><mtext mathvariant="normal"> m</mtext></mrow><mrow><mi>−</mi><mn>1</mn></mrow></msup></mrow><annotation encoding="application/x-tex">\sigma=2\text{ m}^{-1}</annotation></semantics></math>）</span>。若 <span class="mg"><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>u</mi><mo form="prefix" stretchy="false">(</mo><mn>0</mn><mo>,</mo><mi>t</mi><mo form="postfix" stretchy="false">)</mo><mo>=</mo><msup><mn>80</mn><mo>∘</mo></msup><mi mathvariant="normal">C</mi></mrow><annotation encoding="application/x-tex">u(0,t)=80^\circ\mathrm{C}</annotation></semantics></math>，</span>热向左散出故<strong>棒内温度更高</strong>（<span class="mg"><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><msub><mi>u</mi><mi>x</mi></msub><mo>&gt;</mo><mn>0</mn></mrow><annotation encoding="application/x-tex">u_x&gt;0</annotation></semantics></math>）</span>；代入 <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>−</mi><msub><mi>u</mi><mi>x</mi></msub><mo form="prefix" stretchy="false">(</mo><mn>0</mn><mo>,</mo><mi>t</mi><mo form="postfix" stretchy="false">)</mo><mo>+</mo><mn>2</mn><mo form="prefix" stretchy="false">(</mo><mn>80</mn><mo>−</mo><mn>20</mn><mo form="postfix" stretchy="false">)</mo><mo>=</mo><mn>0</mn></mrow><annotation encoding="application/x-tex">-u_x(0,t)+2(80-20)=0</annotation></semantics></math> 得 <strong><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><msub><mi>u</mi><mi>x</mi></msub><mo>=</mo><mi>+</mi><mn>120</mn><mo>&gt;</mo><mn>0</mn></mrow><annotation encoding="application/x-tex">u_x=+120&gt;0</annotation></semantics></math> 自洽</strong>，错写 <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>+</mi><msub><mi>u</mi><mi>x</mi></msub></mrow><annotation encoding="application/x-tex">+u_x</annotation></semantics></math> 会得荒谬负值。</p>
@@ -1764,7 +1806,7 @@ dialog#zoomDlg button {
       d<em>y</em>/d<em>x</em> = (<span class="sym cb" data-s="b">b</span> ± √<span class="sym" data-s="delta">Δ</span>) / <span class="sym ca" data-s="a">a</span>
        <span style="font-size:14px;color:var(--muted);">(a ≠ 0)</span>
 </div>
-<table class="clean">
+<div class="tbl-wrap"><table class="clean">
 <thead>
 <tr>
 <th style="width:19%">类型与判别式</th>
@@ -1793,7 +1835,7 @@ dialog#zoomDlg button {
 <td><strong><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><msub><mi>u</mi><mrow><mi>s</mi><mi>s</mi></mrow></msub><mo>+</mo><msub><mi>u</mi><mrow><mi>r</mi><mi>r</mi></mrow></msub><mo>=</mo><msub><mi>H</mi><mn>4</mn></msub></mrow><annotation encoding="application/x-tex">u_{ss}+u_{rr}=H_4</annotation></semantics></math></strong></td>
 </tr>
 </tbody>
-</table>
+</table></div>
 <div class="eg-box">
 <div class="eg-title">例 · 三个 10 秒迷你定型（常规 / <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>a</mi><mo>=</mo><mn>0</mn></mrow><annotation encoding="application/x-tex">a=0</annotation></semantics></math> / 椭圆）</div>
 <ul>
@@ -2205,17 +2247,80 @@ dialog#zoomDlg button {
 <script>
 window.v3Hooks = { onMode: [], onFold: [] };
 
+// 0. 阅读锚点同步锁（字号 Aa 缩放、行距切换、三档展开/收起时保持当前视口阅读行像素位置零跳动）与双指捏合静默锁
+const ANCHOR_LOCK_SEL = 'main h1, main h2, main h3, main p, main li, main .lc-step, main table.clean tr, main .pitfall, main .eq-display, main .eq-box, main figure.pic, main .fig-wrap';
+function findReadingAnchor() {
+  if (window.scrollY <= 12) return null;
+  const headerBottom = (document.querySelector('.topbar')?.getBoundingClientRect().bottom || 50) + 8;
+  const maxTop = headerBottom + Math.max(220, window.innerHeight * 0.52);
+  const nodes = document.querySelectorAll(ANCHOR_LOCK_SEL);
+  let straddling = null;
+  for (const el of nodes) {
+    if (el.offsetParent === null) continue;
+    if (el.closest('details:not([open]), .fold:not(.open), .step.hide, .step.wait .step-b')) continue;
+    const r = el.getBoundingClientRect();
+    if (r.height <= 0 || r.bottom <= headerBottom + 2) continue;
+    const fallbackEl = el.closest('.fold, details, .ex, .practice') || el.parentElement;
+    if (r.top >= headerBottom - 36 && r.top <= maxTop) {
+      return { el, fallbackEl, top: r.top, headerBottom, offsetRatio: 0 };
+    }
+    if (r.top < headerBottom - 36 && !straddling) {
+      straddling = { el, fallbackEl, top: r.top, headerBottom, offsetRatio: (headerBottom - r.top) / Math.max(1, r.height) };
+    }
+    if (r.top > maxTop) break;
+  }
+  return straddling;
+}
+function withScrollLock(mutateFn) {
+  const snap = findReadingAnchor();
+  mutateFn();
+  if (!snap) return;
+  let target = (snap.el && snap.el.offsetParent !== null) ? snap.el : null;
+  let useRatio = snap.offsetRatio;
+  let refTop = snap.top;
+  if (!target && snap.fallbackEl && snap.fallbackEl.offsetParent !== null) {
+    target = snap.fallbackEl;
+    useRatio = 0;
+    refTop = snap.headerBottom + 6;
+  }
+  if (!target) return;
+  const r2 = target.getBoundingClientRect();
+  const desiredTop = useRatio > 0 ? (snap.headerBottom - useRatio * r2.height) : refTop;
+  const delta = r2.top - desiredTop;
+  if (Math.abs(delta) > 0.5) {
+    window.scrollTo(0, Math.max(0, Math.round(window.scrollY + delta)));
+  }
+}
+
+let isPinching = false;
+let pinchCoolTimer = 0;
+window.addEventListener('touchstart', e => {
+  if (e.touches && e.touches.length >= 2) {
+    isPinching = true;
+    if (pinchCoolTimer) { clearTimeout(pinchCoolTimer); pinchCoolTimer = 0; }
+  }
+}, { passive: true });
+window.addEventListener('touchend', e => {
+  if (!e.touches || e.touches.length < 2) {
+    if (pinchCoolTimer) clearTimeout(pinchCoolTimer);
+    pinchCoolTimer = setTimeout(() => { isPinching = false; pinchCoolTimer = 0; }, 160);
+  }
+}, { passive: true });
+window.addEventListener('touchcancel', () => { isPinching = false; }, { passive: true });
+
 // 1. 阅读档位：exam(考场速通) / std(标准) / deep(深入理解)
 const rank = { exam: 1, std: 2, deep: 3 };
 function setMode(m) {
-  document.documentElement.setAttribute('data-mode', m);
-  document.querySelectorAll('.mode-btn').forEach(b => b.classList.toggle('active', b.dataset.m === m));
-  const r = rank[m] || 1;
-  document.querySelectorAll('.fold').forEach(f => {
-    const need = rank[f.dataset.min || 'std'] || 2;
-    f.classList.toggle('open', r >= need);
+  withScrollLock(() => {
+    document.documentElement.setAttribute('data-mode', m);
+    document.querySelectorAll('.mode-btn').forEach(b => b.classList.toggle('active', b.dataset.m === m));
+    const r = rank[m] || 1;
+    document.querySelectorAll('.fold').forEach(f => {
+      const need = rank[f.dataset.min || 'std'] || 2;
+      f.classList.toggle('open', r >= need);
+    });
+    window.v3Hooks.onMode.forEach(fn => fn(m, r));
   });
-  window.v3Hooks.onMode.forEach(fn => fn(m, r));
 }
 document.querySelectorAll('.mode-btn').forEach(b => b.addEventListener('click', () => setMode(b.dataset.m)));
 
@@ -2292,6 +2397,7 @@ document.querySelectorAll('.dim').forEach(el => {
 });
 document.addEventListener('click', hideTip);
 window.addEventListener('scroll', () => {
+  if (isPinching) return;
   if (
     tip.classList.contains('show') &&
     !window.matchMedia('(hover: hover)').matches &&
@@ -2436,8 +2542,22 @@ function syncReadProg() {
   const pct = Math.max(0, Math.min(100, (window.scrollY / maxScroll) * 100));
   readProgBar.style.width = pct.toFixed(1) + '%';
 }
-window.addEventListener('scroll', () => { syncToc(); syncReadProg(); }, { passive: true });
-window.addEventListener('resize', syncReadProg, { passive: true });
+let scrollRaf = 0;
+window.addEventListener('scroll', () => {
+  if (isPinching || scrollRaf) return;
+  scrollRaf = requestAnimationFrame(() => {
+    scrollRaf = 0;
+    if (isPinching) return;
+    if (!window.visualViewport || window.visualViewport.scale <= 1.02) {
+      syncToc();
+    }
+    syncReadProg();
+  });
+}, { passive: true });
+window.addEventListener('resize', () => {
+  if (isPinching || (window.visualViewport && window.visualViewport.scale > 1.02)) return;
+  syncReadProg();
+}, { passive: true });
 syncToc();
 syncReadProg();
 
@@ -2513,21 +2633,27 @@ if (anchorBtn) anchorBtn.addEventListener('click', () => applyAnchorMode(anchorI
 const typoBtn = document.getElementById('typoBtn');
 const typoPop = document.getElementById('typoPop');
 function applyCrowd(val, persist = true) {
-  const v = val === 'wide' ? 'wide' : 'normal';
-  document.documentElement.setAttribute('data-crowd', v);
-  document.querySelectorAll('[data-crowd-opt]').forEach(b => b.classList.toggle('active', b.dataset.crowdOpt === v));
-  const curFs = document.documentElement.getAttribute('data-fsize') || 'md';
-  if (typoBtn) typoBtn.classList.toggle('active', v === 'wide' || curFs !== 'md');
-  if (persist) safeSetPref('v3_crowd', v);
-  syncReadProg();
+  const run = () => {
+    const v = val === 'wide' ? 'wide' : 'normal';
+    document.documentElement.setAttribute('data-crowd', v);
+    document.querySelectorAll('[data-crowd-opt]').forEach(b => b.classList.toggle('active', b.dataset.crowdOpt === v));
+    const curFs = document.documentElement.getAttribute('data-fsize') || 'md';
+    if (typoBtn) typoBtn.classList.toggle('active', v === 'wide' || curFs !== 'md');
+    if (persist) safeSetPref('v3_crowd', v);
+    syncReadProg();
+  };
+  if (persist) withScrollLock(run); else run();
 }
 function applyFsize(val, persist = true) {
-  const v = ['sm', 'md', 'lg', 'xl'].includes(val) ? val : 'md';
-  document.documentElement.setAttribute('data-fsize', v);
-  document.querySelectorAll('[data-fsize-opt]').forEach(b => b.classList.toggle('active', b.dataset.fsizeOpt === v));
-  if (typoBtn) typoBtn.classList.toggle('active', document.documentElement.getAttribute('data-crowd') === 'wide' || v !== 'md');
-  if (persist) safeSetPref('v3_fsize', v);
-  syncReadProg();
+  const run = () => {
+    const v = ['sm', 'md', 'lg', 'xl'].includes(val) ? val : 'md';
+    document.documentElement.setAttribute('data-fsize', v);
+    document.querySelectorAll('[data-fsize-opt]').forEach(b => b.classList.toggle('active', b.dataset.fsizeOpt === v));
+    if (typoBtn) typoBtn.classList.toggle('active', document.documentElement.getAttribute('data-crowd') === 'wide' || v !== 'md');
+    if (persist) safeSetPref('v3_fsize', v);
+    syncReadProg();
+  };
+  if (persist) withScrollLock(run); else run();
 }
 if (typoBtn && typoPop) {
   typoBtn.addEventListener('click', e => {
@@ -2668,20 +2794,17 @@ document.querySelectorAll('main details').forEach(d => d.addEventListener('toggl
   if (spotOn) setTimeout(refreshSpotUnits, 40);
 }));
 
-// 9. iPadOS Chrome (CriOS / WKWebView) 动态地址栏/底栏视口同步 + 公式无损 LaTeX 拷贝/拖拽（配合分屏 Gemini 提问）
+// 9. iPadOS Chrome (CriOS / WKWebView) 检测 + 零根样式抖动的浮窗视口跟踪（禁止在 visualViewport 缩放期间改写 html 内联变量导致双指捏合纵向跳动）
 if (/\bCriOS\b/i.test(navigator.userAgent || '')) {
   document.documentElement.setAttribute('data-crios', '1');
 }
 function syncVisualViewport() {
   const vv = window.visualViewport;
-  if (!vv) return;
-  const bottomGap = Math.max(0, Math.round(window.innerHeight - (vv.height + vv.offsetTop)));
-  document.documentElement.style.setProperty('--vv-bottom', bottomGap + 'px');
+  if (!vv || isPinching || vv.scale > 1.02) return;
   if (activeSymEl && tip.classList.contains('show')) showTip(activeSymEl);
 }
 if (window.visualViewport) {
   window.visualViewport.addEventListener('resize', syncVisualViewport, { passive: true });
-  window.visualViewport.addEventListener('scroll', syncVisualViewport, { passive: true });
 }
 
 window.v3NodeToTex = function(rootNode) {
@@ -2727,6 +2850,8 @@ document.addEventListener('dragstart', e => {
   const slC = document.getElementById('slC');
   let preset = 'wave';
   let hpt = null;
+  let lastW = 0;
+  let lastH = 0;
   const fmt = n => (Number.isInteger(n) ? String(n) : n.toFixed(1));
 
   function getABC(x, y) {
@@ -2739,6 +2864,8 @@ document.addEventListener('dragstart', e => {
     const W = cv.clientWidth || 420;
     const H = cv.clientHeight || 230;
     if (!W || !H) return;
+    lastW = W;
+    lastH = H;
     const dpr = window.devicePixelRatio || 1;
     if (cv.width !== Math.round(W * dpr) || cv.height !== Math.round(H * dpr)) {
       cv.width = Math.round(W * dpr);
@@ -2907,7 +3034,7 @@ document.addEventListener('dragstart', e => {
   }
 
   const defaultHudText = () =>
-    window.matchMedia && window.matchMedia('(pointer: coarse)').matches
+    window.matchMedia && window.matchMedia('(any-pointer: coarse)').matches
       ? '点按或拖动查看局部切向'
       : '移入查看局部切向';
   const hudEl = document.getElementById('figHud');
@@ -2922,12 +3049,14 @@ document.addEventListener('dragstart', e => {
     drawCanvas();
   }
   cv.addEventListener('pointerdown', e => {
-    if (cv.setPointerCapture) {
+    if (!e.isPrimary) return;
+    if (e.pointerType === 'mouse' && cv.setPointerCapture) {
       try { cv.setPointerCapture(e.pointerId); } catch (_) {}
     }
     updateProbeFromClient(e.clientX, e.clientY);
   });
   cv.addEventListener('pointermove', e => {
+    if (!e.isPrimary) return;
     if (e.pointerType === 'mouse' || e.buttons > 0 || e.pressure > 0) {
       updateProbeFromClient(e.clientX, e.clientY);
     }
@@ -2958,7 +3087,11 @@ document.addEventListener('dragstart', e => {
     window.v3Hooks.onMode.push((_m, r) => { if (r >= 2) requestAnimationFrame(updateFig); });
     window.v3Hooks.onFold.push((fold, open) => { if (fold.id === 'figFold' && open) requestAnimationFrame(updateFig); });
   }
-  window.addEventListener('resize', drawCanvas);
+  window.addEventListener('resize', () => {
+    if (window.visualViewport && window.visualViewport.scale > 1.02) return;
+    if (cv.clientWidth === lastW && cv.clientHeight === lastH) return;
+    drawCanvas();
+  }, { passive: true });
   updateFig();
 })();
 </script>

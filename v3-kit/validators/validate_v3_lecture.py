@@ -826,11 +826,11 @@ def browser_checks(html_path: Path, cfg: dict | None = None) -> list[dict]:
                     ipad_engine = "chromium-touch"
                     host_browser = browser
 
+                # 禁用 is_mobile=True 的自动缩页伪装（防止 Chromium 将 innerWidth 放大至 917 掩盖真实竖屏横向溢出）
                 ipad_ctx = host_browser.new_context(
                     viewport={"width": 756, "height": 1158},
                     device_scale_factor=2,
                     has_touch=True,
-                    is_mobile=True,
                     user_agent=(
                         "Mozilla/5.0 (iPad; CPU OS 18_2 like Mac OS X) "
                         "AppleWebKit/605.1.15 (KHTML, like Gecko) CriOS/143.0.7499.40 Mobile/15E148 Safari/604.1"
@@ -840,20 +840,30 @@ def browser_checks(html_path: Path, cfg: dict | None = None) -> list[dict]:
                 ipage.goto(f"http://127.0.0.1:{port}/{rel_url}", wait_until="networkidle")
                 ipage.wait_for_timeout(120)
 
-                # 1) iPad mini 8 竖屏 (756 x 1158, Chrome CriOS & Safari WKWebView)：纸面呼吸边距、粗指针热区、抽屉目录、符号联动、LaTeX无损拷贝、画布触控
+                # 1) iPad mini 8 竖屏 (756 x 1158, Chrome CriOS & Safari WKWebView)：真实 innerWidth=756 零溢出、竖屏组件重排、单行恒高顶栏、抽屉目录、符号联动、画布触控
                 portrait_meta = ipage.evaluate(
                     """() => {
                         const pg = document.querySelector('.page').getBoundingClientRect();
+                        const topbar = document.querySelector('.topbar');
+                        const tbarR = topbar ? topbar.getBoundingClientRect() : { height: 0 };
                         const tb = document.getElementById('tocBtn');
                         const tbr = tb ? tb.getBoundingClientRect() : { width: 0, height: 0 };
                         const ab = document.getElementById('anchorBtn')?.getBoundingClientRect() || { height: 0 };
                         const mb = document.querySelector('.mode-btn')?.getBoundingClientRect() || { height: 0 };
+                        const bodyFs = parseFloat(getComputedStyle(document.body).fontSize);
                         const sampleMathParent = document.querySelector('main math')?.parentElement;
                         const texCopySample = (window.v3NodeToTex && sampleMathParent) ? window.v3NodeToTex(sampleMathParent) : '';
+                        const bareTables = Array.from(document.querySelectorAll('main table.clean')).filter(
+                            t => !t.parentElement || !t.parentElement.classList.contains('tbl-wrap')
+                        ).length;
                         return {
+                            innerWidth: window.innerWidth,
                             criosDetected: document.documentElement.getAttribute('data-crios') === '1',
                             texCopyOk: texCopySample.includes('$'),
                             overflowExam: document.documentElement.scrollWidth - window.innerWidth,
+                            bodyFontPx: Math.round(bodyFs * 10) / 10,
+                            topbarHeight: Math.round(tbarR.height),
+                            bareTables,
                             leftMargin: Math.round(pg.left),
                             rightMargin: Math.round(window.innerWidth - pg.right),
                             tocBtnVisible: !!tb && getComputedStyle(tb).display !== 'none',
@@ -911,9 +921,103 @@ def browser_checks(html_path: Path, cfg: dict | None = None) -> list[dict]:
                     )
                     ipage.tap("h1")
 
+                # 全展开 deep 档下：扫描全页每一个子元素是否超出 .page 右边界，同时核查竖屏响应式列数（.flow 2列、.fig-grid 1列、.lc-step 1列）
                 ipage.tap('.mode-btn[data-m="deep"]')
-                ipage.wait_for_timeout(150)
-                portrait_deep_overflow = ipage.evaluate("() => document.documentElement.scrollWidth - window.innerWidth")
+                ipage.wait_for_timeout(160)
+                portrait_deep = ipage.evaluate(
+                    """() => {
+                        const pr = document.querySelector('.page').getBoundingClientRect();
+                        const uncontained = [];
+                        for (const el of document.querySelectorAll('main math, main img, main canvas, main .eq-pill')) {
+                            if (el.offsetParent === null) continue;
+                            if (el.closest('.eq-display, .eq-box, .tbl-wrap')) continue;
+                            const r = el.getBoundingClientRect();
+                            if (r.right > pr.right + 2) {
+                                uncontained.push({
+                                    tag: el.tagName,
+                                    cls: el.className,
+                                    right: Math.round(r.right),
+                                    pageRight: Math.round(pr.right),
+                                    txt: (el.textContent || '').trim().slice(0, 32)
+                                });
+                            }
+                        }
+                        const colCount = sel => {
+                            const els = Array.from(document.querySelectorAll(sel)).filter(x => x.offsetParent !== null);
+                            if (!els.length) return null;
+                            return els.map(x => getComputedStyle(x).gridTemplateColumns.trim().split(/\\s+/).length);
+                        };
+                        const flowCols = colCount('main .flow');
+                        const figCols = colCount('main .fig-grid');
+                        const lcCols = colCount('main .lc-step:has(> .lc-tag)');
+                        return {
+                            overflowDeep: document.documentElement.scrollWidth - window.innerWidth,
+                            uncontainedCount: uncontained.length,
+                            uncontainedSample: uncontained.slice(0, 5),
+                            flowTwoColOk: !flowCols || flowCols.every(n => n === 2),
+                            figOneColOk: !figCols || figCols.every(n => n === 1),
+                            lcStackedOk: !lcCols || lcCols.every(n => n === 1)
+                        };
+                    }"""
+                )
+
+                # 1b) 缩放纵向防滚动稳定性门禁：滚至文档中段，检验 (a) 顶栏跨章恒高不折行；(b) Aa 字号/行距缩放阅读锚点位移 <=3px；(c) 双指捏合根样式零污染
+                zoom_stability = ipage.evaluate(
+                    """() => {
+                        const topbar = document.querySelector('.topbar');
+                        const h0 = topbar ? Math.round(topbar.getBoundingClientRect().height) : 0;
+                        const maxS = Math.max(0, document.documentElement.scrollHeight - window.innerHeight);
+                        const midY = Math.min(2400, Math.floor(maxS * 0.45));
+                        window.scrollTo(0, midY);
+                        if (typeof syncToc === 'function') syncToc();
+                        const hMid = topbar ? Math.round(topbar.getBoundingClientRect().height) : 0;
+
+                        const hb = (topbar ? topbar.getBoundingClientRect().bottom : 50) + 8;
+                        const maxTop = hb + Math.max(220, window.innerHeight * 0.52);
+                        let anchor = null;
+                        for (const el of document.querySelectorAll('main h1, main h2, main h3, main p, main li, main .lc-step, main table.clean tr, main .pitfall, main .eq-display, main .eq-box, main figure.pic, main .fig-wrap')) {
+                            if (el.offsetParent === null) continue;
+                            if (el.closest('details:not([open]), .fold:not(.open), .step.hide, .step.wait .step-b')) continue;
+                            const r = el.getBoundingClientRect();
+                            if (r.height > 0 && r.bottom > hb + 2 && r.top >= hb - 36 && r.top <= maxTop) {
+                                anchor = el;
+                                break;
+                            }
+                        }
+                        let maxAnchorDrift = 0;
+                        if (anchor) {
+                            const t0 = anchor.getBoundingClientRect().top;
+                            document.querySelector('[data-fsize-opt="xl"]')?.click();
+                            const tXl = anchor.getBoundingClientRect().top;
+                            document.querySelector('[data-crowd-opt="wide"]')?.click();
+                            const tWide = anchor.getBoundingClientRect().top;
+                            document.querySelector('[data-crowd-opt="normal"]')?.click();
+                            document.querySelector('[data-fsize-opt="md"]')?.click();
+                            const tBack = anchor.getBoundingClientRect().top;
+                            maxAnchorDrift = Math.round(
+                                Math.max(Math.abs(tXl - t0), Math.abs(tWide - t0), Math.abs(tBack - t0)) * 10
+                            ) / 10;
+                        }
+
+                        if (window.visualViewport) {
+                            window.visualViewport.dispatchEvent(new Event('resize'));
+                        }
+                        const scrollBehavior = getComputedStyle(document.documentElement).scrollBehavior;
+                        const topbarTransform = topbar ? getComputedStyle(topbar).transform : 'none';
+                        const vvBottomVar = document.documentElement.style.getPropertyValue('--vv-bottom');
+                        const cv = document.querySelector('main .fig-canvas');
+                        const canvasTouchAction = cv ? getComputedStyle(cv).touchAction : 'pan-y pinch-zoom';
+                        window.scrollTo(0, 0);
+                        return {
+                            topbarHeightDelta: Math.abs(hMid - h0),
+                            maxAnchorDriftPx: maxAnchorDrift,
+                            scrollBehaviorAuto: scrollBehavior === 'auto',
+                            topbarNoTransform: topbarTransform === 'none',
+                            noVvRootMutation: !vvBottomVar,
+                            canvasPinchFriendly: canvasTouchAction !== 'none'
+                        };
+                    }"""
+                )
 
                 canvas_touch_ok = True
                 if ipage.locator("#charCanvas").count() == 1:
@@ -927,6 +1031,11 @@ def browser_checks(html_path: Path, cfg: dict | None = None) -> list[dict]:
                         hud_txt = ipage.evaluate("() => document.getElementById('figHud')?.textContent || ''")
                         canvas_touch_ok = "Δ=" in hud_txt
 
+                # 1c) iPad mini 7 竖屏 (744 x 1133) 全展开窄视口核验
+                ipage.set_viewport_size({"width": 744, "height": 1133})
+                ipage.wait_for_timeout(120)
+                portrait_744_overflow = ipage.evaluate("() => document.documentElement.scrollWidth - window.innerWidth")
+
                 # 2) iPad mini 8 横屏 (1158 x 756)：全幅对称利用屏幕宽度（左右仅留 ~14px 窄框，消除右侧空间浪费）+ 大字号免缩放直读
                 ipage.set_viewport_size({"width": 1158, "height": 756})
                 ipage.wait_for_timeout(140)
@@ -939,6 +1048,7 @@ def browser_checks(html_path: Path, cfg: dict | None = None) -> list[dict]:
                         const tbl = document.querySelector('table.clean');
                         const tblFs = tbl ? parseFloat(getComputedStyle(tbl).fontSize) : bodyFs * 0.83;
                         return {
+                            innerWidth: window.innerWidth,
                             overflow: document.documentElement.scrollWidth - window.innerWidth,
                             pageLeft: Math.round(pr.left),
                             pageRightMargin: Math.round(window.innerWidth - pr.right),
@@ -951,7 +1061,7 @@ def browser_checks(html_path: Path, cfg: dict | None = None) -> list[dict]:
                     }"""
                 )
 
-                # 3) iPad mini 8 Split View 分屏 (507 x 1158)：全展开下依然零横向溢出
+                # 3) iPad mini 8 Split View 分屏 (507 x 1158)：真实 innerWidth=507 全展开下依然零横向溢出
                 ipage.set_viewport_size({"width": 507, "height": 1158})
                 ipage.wait_for_timeout(140)
                 split_overflow = ipage.evaluate("() => document.documentElement.scrollWidth - window.innerWidth")
@@ -960,11 +1070,36 @@ def browser_checks(html_path: Path, cfg: dict | None = None) -> list[dict]:
                 if w_browser:
                     w_browser.close()
 
+                # 4) 外接妙控键盘 / Apple Pencil 精细指针竖屏 (756 x 1158, pointer: fine) 字号不退化核验
+                page.set_viewport_size({"width": 756, "height": 1158})
+                page.wait_for_timeout(80)
+                fine_portrait_fs = page.evaluate("() => Math.round(parseFloat(getComputedStyle(document.body).fontSize) * 10) / 10")
+                page.set_viewport_size({"width": 1280, "height": 900})
+
+                zoom_ok = (
+                    zoom_stability["topbarHeightDelta"] <= 1
+                    and zoom_stability["maxAnchorDriftPx"] <= 3.0
+                    and zoom_stability["scrollBehaviorAuto"]
+                    and zoom_stability["topbarNoTransform"]
+                    and zoom_stability["noVvRootMutation"]
+                    and zoom_stability["canvasPinchFriendly"]
+                )
+
                 ipad_pass = (
-                    portrait_meta["criosDetected"]
+                    portrait_meta["innerWidth"] == 756
+                    and portrait_meta["criosDetected"]
                     and portrait_meta["texCopyOk"]
                     and portrait_meta["overflowExam"] <= 1
-                    and portrait_deep_overflow <= 1
+                    and portrait_meta["bodyFontPx"] >= 21.5
+                    and portrait_meta["topbarHeight"] <= 58
+                    and portrait_meta["bareTables"] == 0
+                    and portrait_deep["overflowDeep"] <= 1
+                    and portrait_deep["uncontainedCount"] == 0
+                    and portrait_deep["flowTwoColOk"]
+                    and portrait_deep["figOneColOk"]
+                    and portrait_deep["lcStackedOk"]
+                    and portrait_744_overflow <= 1
+                    and fine_portrait_fs >= 21.5
                     and 8 <= portrait_meta["leftMargin"] <= 22
                     and 8 <= portrait_meta["rightMargin"] <= 22
                     and portrait_meta["minBtnHeight"] >= 34
@@ -972,6 +1107,8 @@ def browser_checks(html_path: Path, cfg: dict | None = None) -> list[dict]:
                     and typo_ok
                     and sym_ipad_ok
                     and canvas_touch_ok
+                    and zoom_ok
+                    and landscape_meta["innerWidth"] == 1158
                     and landscape_meta["overflow"] <= 1
                     and 10 <= landscape_meta["pageLeft"] <= 22
                     and 10 <= landscape_meta["pageRightMargin"] <= 22
@@ -985,12 +1122,15 @@ def browser_checks(html_path: Path, cfg: dict | None = None) -> list[dict]:
                     "engine": ipad_engine,
                     "portrait_756x1158": {
                         **portrait_meta,
-                        "overflowDeep": portrait_deep_overflow,
+                        **portrait_deep,
+                        "portrait_744_overflow": portrait_744_overflow,
+                        "fine_pointer_portrait_font_px": fine_portrait_fs,
                         "toc_drawer": drawer_ok,
                         "typo_panel": typo_ok,
                         "sym_linked_and_clamped": sym_ipad_ok,
                         "canvas_touch": canvas_touch_ok,
                     },
+                    "zoom_scroll_stability": zoom_stability,
                     "landscape_1158x756": landscape_meta,
                     "split_view_507x1158_overflow": split_overflow,
                 }

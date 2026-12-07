@@ -132,6 +132,15 @@ def compile_math_and_glue(html: str) -> tuple[str, int]:
             else:
                 nxt.extract()
 
+    # 自动为裸露的 table.clean 包裹 .tbl-wrap 横向滚动容器，防止竖屏/分屏表格撑破视口
+    for tbl in list(soup.find_all("table", class_="clean")):
+        parent = tbl.parent
+        parent_cls = (parent.get("class") or []) if parent and hasattr(parent, "get") else []
+        if "tbl-wrap" not in parent_cls:
+            wrap = soup.new_tag("div", **{"class": "tbl-wrap"})
+            tbl.insert_before(wrap)
+            wrap.append(tbl.extract())
+
     return str(soup), len(exprs)
 
 

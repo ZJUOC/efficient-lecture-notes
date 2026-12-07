@@ -7,6 +7,8 @@
   const slC = document.getElementById('slC');
   let preset = 'wave';
   let hpt = null;
+  let lastW = 0;
+  let lastH = 0;
   const fmt = n => (Number.isInteger(n) ? String(n) : n.toFixed(1));
 
   function getABC(x, y) {
@@ -19,6 +21,8 @@
     const W = cv.clientWidth || 420;
     const H = cv.clientHeight || 230;
     if (!W || !H) return;
+    lastW = W;
+    lastH = H;
     const dpr = window.devicePixelRatio || 1;
     if (cv.width !== Math.round(W * dpr) || cv.height !== Math.round(H * dpr)) {
       cv.width = Math.round(W * dpr);
@@ -187,7 +191,7 @@
   }
 
   const defaultHudText = () =>
-    window.matchMedia && window.matchMedia('(pointer: coarse)').matches
+    window.matchMedia && window.matchMedia('(any-pointer: coarse)').matches
       ? '点按或拖动查看局部切向'
       : '移入查看局部切向';
   const hudEl = document.getElementById('figHud');
@@ -202,12 +206,14 @@
     drawCanvas();
   }
   cv.addEventListener('pointerdown', e => {
-    if (cv.setPointerCapture) {
+    if (!e.isPrimary) return;
+    if (e.pointerType === 'mouse' && cv.setPointerCapture) {
       try { cv.setPointerCapture(e.pointerId); } catch (_) {}
     }
     updateProbeFromClient(e.clientX, e.clientY);
   });
   cv.addEventListener('pointermove', e => {
+    if (!e.isPrimary) return;
     if (e.pointerType === 'mouse' || e.buttons > 0 || e.pressure > 0) {
       updateProbeFromClient(e.clientX, e.clientY);
     }
@@ -238,6 +244,10 @@
     window.v3Hooks.onMode.push((_m, r) => { if (r >= 2) requestAnimationFrame(updateFig); });
     window.v3Hooks.onFold.push((fold, open) => { if (fold.id === 'figFold' && open) requestAnimationFrame(updateFig); });
   }
-  window.addEventListener('resize', drawCanvas);
+  window.addEventListener('resize', () => {
+    if (window.visualViewport && window.visualViewport.scale > 1.02) return;
+    if (cv.clientWidth === lastW && cv.clientHeight === lastH) return;
+    drawCanvas();
+  }, { passive: true });
   updateFig();
 })();
