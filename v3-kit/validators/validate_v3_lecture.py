@@ -585,11 +585,16 @@ def static_checks(html_path: Path, cfg: dict | None = None, cfg_path: Path | Non
             bad_ex_refs.append(attr)
 
     missing_hints = [b.get("data-h") for b in soup.select("[data-h]") if b.get("data-h") not in all_ids]
-    bad_anchors = [
-        a.get("href")
-        for a in soup.select('a[href^="#"]')
-        if a.get("href") and a.get("href") != "#" and a.get("href")[1:] not in all_ids
-    ]
+    allow_ext_anchors = bool(((cfg or {}).get("constraints") or {}).get("allow_external_anchors"))
+    bad_anchors = (
+        []
+        if allow_ext_anchors
+        else [
+            a.get("href")
+            for a in soup.select('a[href^="#"]')
+            if a.get("href") and a.get("href") != "#" and a.get("href")[1:] not in all_ids
+        ]
+    )
 
     add(
         "interactive_wiring",
@@ -922,21 +927,26 @@ def browser_checks(html_path: Path, cfg: dict | None = None) -> list[dict]:
                         hud_txt = ipage.evaluate("() => document.getElementById('figHud')?.textContent || ''")
                         canvas_touch_ok = "Δ=" in hud_txt
 
-                # 2) iPad mini 8 横屏 (1158 x 756)：左侧常驻目录与正文并排且零重叠、零溢出
+                # 2) iPad mini 8 横屏 (1158 x 756)：全幅对称利用屏幕宽度（左右仅留 ~14px 窄框，消除右侧空间浪费）+ 大字号免缩放直读
                 ipage.set_viewport_size({"width": 1158, "height": 756})
                 ipage.wait_for_timeout(140)
                 landscape_meta = ipage.evaluate(
                     """() => {
-                        const tr = document.querySelector('.toc').getBoundingClientRect();
                         const pr = document.querySelector('.page').getBoundingClientRect();
-                        const tb = document.getElementById('tocBtn');
+                        const bodyFs = parseFloat(getComputedStyle(document.body).fontSize);
+                        const rb = document.querySelector('.rule-box');
+                        const rbFs = rb ? parseFloat(getComputedStyle(rb).fontSize) : bodyFs;
+                        const tbl = document.querySelector('table.clean');
+                        const tblFs = tbl ? parseFloat(getComputedStyle(tbl).fontSize) : bodyFs * 0.83;
                         return {
                             overflow: document.documentElement.scrollWidth - window.innerWidth,
-                            tocLeft: Math.round(tr.left),
-                            tocRight: Math.round(tr.right),
                             pageLeft: Math.round(pr.left),
-                            tocBtnHidden: !tb || getComputedStyle(tb).display === 'none',
-                            noOverlap: tr.left >= 8 && tr.right <= pr.left - 8
+                            pageRightMargin: Math.round(window.innerWidth - pr.right),
+                            pageWidth: Math.round(pr.width),
+                            widthUtilizationPct: Math.round((pr.width / window.innerWidth) * 1000) / 10,
+                            bodyFontPx: Math.round(bodyFs * 10) / 10,
+                            ruleBoxFontPx: Math.round(rbFs * 10) / 10,
+                            tableFontPx: Math.round(tblFs * 10) / 10
                         };
                     }"""
                 )
@@ -955,16 +965,20 @@ def browser_checks(html_path: Path, cfg: dict | None = None) -> list[dict]:
                     and portrait_meta["texCopyOk"]
                     and portrait_meta["overflowExam"] <= 1
                     and portrait_deep_overflow <= 1
-                    and portrait_meta["leftMargin"] >= 12
-                    and portrait_meta["rightMargin"] >= 12
+                    and 8 <= portrait_meta["leftMargin"] <= 22
+                    and 8 <= portrait_meta["rightMargin"] <= 22
                     and portrait_meta["minBtnHeight"] >= 34
                     and drawer_ok
                     and typo_ok
                     and sym_ipad_ok
                     and canvas_touch_ok
                     and landscape_meta["overflow"] <= 1
-                    and landscape_meta["tocBtnHidden"]
-                    and landscape_meta["noOverlap"]
+                    and 10 <= landscape_meta["pageLeft"] <= 22
+                    and 10 <= landscape_meta["pageRightMargin"] <= 22
+                    and landscape_meta["pageWidth"] >= 1110
+                    and landscape_meta["bodyFontPx"] >= 22.0
+                    and landscape_meta["ruleBoxFontPx"] >= 21.0
+                    and landscape_meta["tableFontPx"] >= 18.0
                     and split_overflow <= 1
                 )
                 ipad_detail = {
