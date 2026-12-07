@@ -1,11 +1,11 @@
 <div class="meta-ch">偏微分方程 · 第 1 章</div>
 <h1>第 1 章 方程导出、定解问题与分类</h1>
 <p class="ch-intro">
-  本章重心明确：<strong>1.1—1.2 节</strong>建立全书通用的方程与边界语言（期末极少单独出大题，平时作业考边界条件书写）；<strong>1.3 节“分类与化标准型”</strong>是小测与期末每卷必考 15—20 分计算大题，默认优先展开这一节的解题动作与真题，物理推导和理论细节按需折叠。
+  <strong>1.1—1.2 节</strong>建全书通用的<strong>方程与边界语言</strong>（作业常考书写）；<strong>1.3 节</strong>为小测与期末<strong>必考计算大题</strong>（15—20 分），默认直展动作与真题，推导与拓展按需折叠。
 </p>
 
 <div class="notation-bar">
-  <strong>全章记号约定：</strong>下标表示偏导数 $u_t=\dfrac{\partial u}{\partial t}$、$u_{xx}=\dfrac{\partial^2 u}{\partial x^2}$、$u_{xy}=\dfrac{\partial^2 u}{\partial x\partial y}$；Laplace 算子 $\Delta=\nabla^2=\sum_i\dfrac{\partial^2}{\partial x_i^2}$；$\mathbf{n}$ 为区域边界 $\partial\Omega$ 的<strong>单位外法向量</strong>，外法向导数 $\dfrac{\partial u}{\partial n}=\nabla u\cdot\mathbf{n}$。
+  <strong>全章记号：</strong>下标表偏导 $u_t=\dfrac{\partial u}{\partial t}$、$u_{xx}=\dfrac{\partial^2 u}{\partial x^2}$、$u_{xy}=\dfrac{\partial^2 u}{\partial x\partial y}$；$\Delta=\sum_i\dfrac{\partial^2}{\partial x_i^2}$；<span class="sym" data-s="n_vec">n</span> 为边界 $\partial\Omega$ 单位外法向量，$\dfrac{\partial u}{\partial n}=\nabla u\cdot\mathbf{n}$；<span class="sym" data-s="sigma">σ</span>$=h/k$ 为相对散热系数（悬停虚线符号看释义）。
 </div>
 
 <!-- ================================================================
@@ -14,13 +14,30 @@
 <section id="sec-1-1">
   <h2>1.1 典型方程与基本概念 <span class="sec-badge">基础识记</span></h2>
 
-  <p>全书围绕三个二阶线性原型方程展开。先记住它们各自的<strong>时间阶数与物理画面</strong>：波动方程来自牛顿第二定律（加速度 $u_{tt}$），所以对时间是二阶；热传导来自热量守恒（温度变化率 $u_t$ 等于空间弯曲度 $u_{xx}$ 带来的温差抹平），对时间是一阶；而系统达到稳态不再随时间变（$u_t\equiv 0$）时，就退化为不含时间的 Laplace / Poisson 方程：</p>
+  <div class="logic-chain" id="chain-1-1">
+    <div class="lc-step" data-step="concrete">
+      <span class="lc-tag">物理画面</span>
+      <div class="lc-body">拉紧细弦受力产生<strong>横向加速度</strong> $u_{tt}$，导热体由<strong>空间弯曲</strong> $\Delta u$ 驱动升温率 $u_t$。</div>
+    </div>
+    <div class="lc-step" data-step="motive">
+      <span class="lc-tag">微元取极限</span>
+      <div class="lc-body">对微元或控制体列<strong>守恒与本构定律</strong>，再除以尺度取极限。<div class="lc-sub">把离散物理平衡压缩为<strong>局部偏微分方程</strong>。</div></div>
+    </div>
+    <div class="lc-step" data-step="bridge">
+      <span class="lc-tag">时间阶定型</span>
+      <div class="lc-body">时间二阶对应波速 $a=\sqrt{T_0/\rho}$，得<strong>弦振动方程</strong> <span class="eq-pill">$u_{tt}=a^2u_{xx}$</span>；<div class="lc-sub">时间一阶对应热扩散，得<strong>热传导方程</strong> <span class="eq-pill">$u_t=a^2\Delta u$</span>。</div></div>
+    </div>
+    <div class="lc-step" data-step="conclusion">
+      <span class="lc-tag">稳态退化</span>
+      <div class="lc-body">系统进入<strong>定常稳态</strong>（$u_t\equiv 0$）时时间导数归零，<div class="lc-sub">退化为<strong>无源 Laplace 方程</strong> <span class="eq-pill">$\Delta u=0$</span> 与<strong>有源 Poisson 方程</strong>。</div></div>
+    </div>
+  </div>
 
   <table class="clean">
     <thead>
       <tr>
-        <th style="width:20%">原型方程</th>
-        <th style="width:36%">标准形式</th>
+        <th style="width:21%">原型方程</th>
+        <th style="width:35%">标准形式</th>
         <th style="width:22%">物理参数</th>
         <th>常见变形</th>
       </tr>
@@ -30,53 +47,44 @@
         <td><strong>波动方程</strong></td>
         <td>$u_{tt} = a^2 u_{xx} + f(x,t)$</td>
         <td>波速 $a=\sqrt{T_0/\rho}$，$f=F/\rho$</td>
-        <td>电报方程 $u_{tt}+2\delta u_t+c^2 u = a^2 u_{xx}$；薄板四阶振动 $u_{tt}+a^2\Delta^2 u=f$</td>
+        <td>电报方程 $u_{tt}+2\delta u_t+c^2 u=a^2 u_{xx}$；薄板 $u_{tt}+a^2\Delta^2 u=f$</td>
       </tr>
       <tr>
         <td><strong>热传导方程</strong><br/><span style="font-size:12px;color:var(--muted);">（扩散方程）</span></td>
         <td>$u_t = a^2 \Delta u + f(x,y,z,t)$</td>
-        <td>热扩散系数 $a^2=\dfrac{k}{c\rho}$，$f=\dfrac{F}{c\rho}$</td>
+        <td>扩散率 $a^2=\dfrac{k}{c\rho}$，$f=\dfrac{F}{c\rho}$</td>
         <td>粒子扩散 $u_t = D\Delta u$（Fick 定律同构）</td>
       </tr>
       <tr>
-        <td><strong>Laplace / Poisson 方程</strong></td>
+        <td><strong>Laplace / Poisson</strong></td>
         <td>$\Delta u = 0$ / $-\Delta u = \dfrac{F}{k}$</td>
-        <td>稳态条件 $u_t \equiv 0$；静电场 $\Delta u = -\dfrac{\rho_e}{\varepsilon_0}$</td>
+        <td>稳态 $u_t\equiv 0$；静电场 $\Delta u=-\dfrac{\rho_e}{\varepsilon_0}$</td>
         <td>满足 $\Delta u=0$ 的 $C^2$ 函数称为<strong>调和函数</strong></td>
       </tr>
     </tbody>
   </table>
 
-  <div class="eg-box">
-    <div class="eg-title">举个例子 · 同一根 1 m 金属丝 / 铜棒上的三类方程</div>
-    <ul>
-      <li><strong>波动（有波速）：</strong>把长 $1\text{ m}$ 吉他弦拉紧（张力 $T_0=40\text{ N}$、线密度 $\rho=0.01\text{ kg/m}$），波速 $a=\sqrt{40/0.01}\approx 63.2\text{ m/s}$，拨弦后横向位移满足 $u_{tt}=4000\,u_{xx}$。</li>
-      <li><strong>热传导（随时间抹平）：</strong>把长 $1\text{ m}$ 铜棒（热扩散率 $a^2\approx 1.1\times 10^{-4}\text{ m}^2/\text{s}$）左端贴近 $100^\circ\mathrm{C}$ 沸水，棒内温度逐步扩散满足 $u_t=a^2 u_{xx}$。</li>
-      <li><strong>Laplace 稳态（时间停住）：</strong>等很久后温度不再随时间变（$u_t=0$），若左端恒 $100^\circ\mathrm{C}$、右端恒 $0^\circ\mathrm{C}$，则 $u_{xx}=0\implies u(x)=100(1-x)$，是一条最简单的线性调和分布。</li>
-    </ul>
-  </div>
-
   <div class="rule-box">
     <div class="rule-title">定义 1 · 偏微分方程的阶与线性分类</div>
-    <p>方程中最高阶偏导数的阶数称为<strong>阶</strong>。按未知函数 $u$ 及各阶偏导数的组合方式分为四类：</p>
-    <p><strong>1. 线性：</strong>$u$ 与所有偏导数均只以一次幂出现且互不相乘，系数仅依赖自变量（自由项 $g\equiv 0$ 为<strong>齐次线性</strong>，否则非齐次）。</p>
-    <p><strong>2. 半线性：</strong>最高阶导数线性且系数仅依赖自变量，低阶项或 $u$ 可非线性（如 $u_{tt}-a^2 u_{xx}+\sin u=0$）。</p>
-    <p><strong>3. 拟线性：</strong>最高阶导数以一次幂出现，但系数可依赖 $u$ 或低阶导数（如无粘 Burgers 方程 $u_t+u u_x=0$）。</p>
+    <p>最高阶偏导数的阶数称为<strong>方程的阶</strong>；按 $u$ 与偏导数的幂次分四类：</p>
+    <p><strong>1. 线性：</strong>$u$ 与各偏导仅一次且互不相乘，系数仅含自变量（自由项 $g\equiv 0$ 为<strong>齐次线性</strong>）。</p>
+    <p><strong>2. 半线性：</strong>最高阶导数线性且系数仅含自变量，低阶项可非线性（如 $u_{tt}-a^2u_{xx}+\sin u=0$）。</p>
+    <p><strong>3. 拟线性：</strong>最高阶导数一次，但系数可含 $u$ 或低阶导数（如 Burgers 方程 $u_t+u u_x=0$）。</p>
     <p><strong>4. 完全非线性：</strong>最高阶导数自身非线性（如 $u_{xx}u_{yy}-u_{xy}^2=f$ 或 $u_x^2+u_y^2=1$）。</p>
   </div>
 
   <div class="eg-box">
-    <div class="eg-title">举个例子 · 四个具体方程一眼辨四类</div>
+    <div class="eg-title">例 · 四式速辨线性与拟线性</div>
     <ul>
-      <li>$x^2 u_{xx}+y\,u_{yy}=e^x$：虽有 $x^2, y, e^x$，但未知量 $u$ 与偏导全是一次且互不相乘 → <strong>二阶非齐次线性</strong>；</li>
-      <li>$u_{tt}-u_{xx}+u^3=0$：主部 $u_{tt}-u_{xx}$ 线性，仅低阶项 $u^3$ 非线性 → <strong>二阶半线性</strong>；</li>
-      <li>$u_t+u\,u_x=0$：最高阶导数 $u_x$ 前的系数正是未知波高 $u$（高波峰比低波谷跑得快，最终追尾成激波）→ <strong>一阶拟线性</strong>；</li>
-      <li>$(u_x)^2+(u_y)^2=1$：最高阶导数直接平方 → <strong>一阶完全非线性</strong>。</li>
+      <li>$x^2 u_{xx}+y\,u_{yy}=e^x$：$u$ 与偏导全一次 → <strong>二阶非齐次线性</strong>；</li>
+      <li>$u_{tt}-u_{xx}+u^3=0$：仅低阶项非线性 → <strong>二阶半线性</strong>；</li>
+      <li>$u_t+u\,u_x=0$：最高阶 $u_x$ 系数含 $u$ → <strong>一阶拟线性</strong>；</li>
+      <li>$u_x^2+u_y^2=1$：最高阶直接平方 → <strong>一阶完全非线性</strong>。</li>
     </ul>
   </div>
 
   <div class="pitfall">
-    <strong>易错：</strong>判断线性只看<strong>未知函数 $u$ 及其导数</strong>，不看自变量 $x,y,r$ 的次数。例如 $y u_{xx}+u_{yy}=0$ 与 $r^2 u_{rr}+r u_r+u_{\theta\theta}=0$ 仍是二阶<strong>齐次线性</strong>方程；含 $u u_x$ 才是拟线性，不再适用叠加原理。
+    <strong>易错：</strong>判线性只看<strong>$u$ 及其导数</strong>，不看自变量 $x,y,r$ 次数。如 $y u_{xx}+u_{yy}=0$ 与 $r^2 u_{rr}+r u_r+u_{\theta\theta}=0$ 仍是二阶<strong>齐次线性</strong>方程；含 $u u_x$ 才是拟线性，不再适用叠加原理。
   </div>
 
   <div class="drill">
@@ -84,24 +92,35 @@
     <div>下列方程中属于<strong>二阶齐次线性</strong>偏微分方程的是：</div>
     <div class="opts">
       <button class="opt" data-q="q11" data-ok="0" data-msg="含 u·u<sub>x</sub> 乘积，是一阶拟线性方程。">$u_t + u\,u_x = 0$</button>
-      <button class="opt" data-q="q11" data-ok="1" data-msg="正确。虽然系数含自变量 y，但未知函数 u 及其导数均只以一次幂出现且自由项为零，属于二阶齐次线性方程。">$y\,u_{xx} + u_{yy} = 0$</button>
+      <button class="opt" data-q="q11" data-ok="1" data-msg="正确。系数含自变量 y 不影响线性性，u 及其导数均一次且无自由项，为二阶齐次线性方程。">$y\,u_{xx} + u_{yy} = 0$</button>
       <button class="opt" data-q="q11" data-ok="0" data-msg="含超越项 sin u，属于半线性而非线性方程。">$u_{tt} - a^2 u_{xx} + \sin u = 0$</button>
     </div>
     <div class="fb" id="q11-fb"></div>
   </div>
 
   <div class="fold" data-min="std">
+    <button class="fold-btn" type="button"><span class="arr">▸</span> 物理画面：同一根 1 m 细弦 / 铜棒上的三类原型算例</button>
+    <div class="fold-body">
+      <ul>
+        <li><strong>波动：</strong>长 $1\text{ m}$ 吉他弦（$T_0=40\text{ N},\ \rho=0.01\text{ kg/m}$），波速 $a=\sqrt{40/0.01}\approx 63.2\text{ m/s}$，位移满足 $u_{tt}=4000\,u_{xx}$。</li>
+        <li><strong>热传导：</strong>长 $1\text{ m}$ 铜棒（$a^2\approx 1.1\times 10^{-4}\text{ m}^2/\text{s}$）左端贴 $100^\circ\mathrm{C}$ 沸水，温度扩散满足 $u_t=a^2 u_{xx}$。</li>
+        <li><strong>Laplace 稳态：</strong>足够久后 $u_t=0$，若左端恒 $100^\circ\mathrm{C}$、右端恒 $0^\circ\mathrm{C}$，则 $u_{xx}=0\implies u(x)=100(1-x)$。</li>
+      </ul>
+    </div>
+  </div>
+
+  <div class="fold" data-min="std">
     <button class="fold-btn" type="button"><span class="arr">▸</span> 物理推导：微元建模五步法与弦横振动方程（含微元受力图）</button>
     <div class="fold-body">
-      <p><strong>通用建模五步法：</strong>① 选微元 $[x,x+\Delta x]$ 或控制体 $V\subset\mathbb{R}^n$；② 写理想化假设；③ 用本构定律写通量/受力；④ 列守恒或牛顿第二定律；⑤ 除以尺度取极限（三维用 Gauss 散度定理消积分号）。</p>
-      <p><strong>弦振动四条理想化假设：</strong>纯平面横向振动、微小振动（$|u_x|\ll 1\implies\cos\alpha\approx 1,\ \sin\alpha\approx u_x$）、完全柔软无弯矩、外力仅沿横向 $F(x,t)$。</p>
+      <p><strong>五步法：</strong>① 取微元 $[x,x+\Delta x]$ 或控制体 $V$；② 设<strong>理想化假设</strong>；③ 用本构定律写通量/受力；④ 列<strong>守恒或牛顿第二定律</strong>；⑤ 除尺度取极限（三维用 Gauss 散度定理消积分）。</p>
+      <p><strong>弦振动假设：</strong>纯平面横向微幅振动（$|u_x|\ll 1\implies\cos\alpha\approx 1,\ \sin\alpha\approx u_x$）、<strong>完全柔软无弯矩</strong>、仅受横向外力 $F(x,t)$。</p>
       <figure class="pic">
         <img src="资源/偏微原图/ch1-string-element.svg" alt="微元段张力斜率差与横向外力平衡导出弦振动方程" />
         <figcaption>微元段 $[x, x+\Delta x]$ 上的张力斜率差与横向外力平衡导出弦振动方程（点击可放大）</figcaption>
       </figure>
-      <p>由水平平衡得张力恒为 $T_0$，竖直方向应用牛顿第二定律：</p>
+      <p>水平平衡得张力恒为 $T_0$，竖直向用牛顿第二定律：</p>
       $$\rho\,\Delta x\,u_{tt}(x+\theta\Delta x,t) \approx T_0\big[u_x(x+\Delta x,t)-u_x(x,t)\big] + F(x,t)\,\Delta x.$$
-      <p>同除 $\rho\Delta x$ 并令 $\Delta x\to 0$，即得 $u_{tt}=a^2 u_{xx}+f(x,t)$（$a=\sqrt{T_0/\rho},\ f=F/\rho$）。细棒纵振动满足同构方程（$a=\sqrt{E/\rho}$）。</p>
+      <p>同除 $\rho\Delta x$ 令 $\Delta x\to 0$ 得<strong>弦波动方程</strong> $u_{tt}=a^2 u_{xx}+f(x,t)$（$a=\sqrt{T_0/\rho},\ f=F/\rho$）。细棒纵振动同构（$a=\sqrt{E/\rho}$）。</p>
     </div>
   </div>
 
@@ -112,9 +131,10 @@
         <img src="资源/偏微原图/ch1-heat-body.png" alt="三维导热体控制子域热流推导热传导方程" />
         <figcaption>三维导热体内控制子域（图中 $D,S$ 对应正文 $V,\partial V$）的能量平衡</figcaption>
       </figure>
-      <p>由 Fourier 定律 $\mathbf{q}=-k\nabla u$，在时段 $[t,t+\Delta t]$ 内，控制体 $V$ 内热能增量等于经边界 $\partial V$ 流入热量与内热源产热之和。除以 $\Delta t$ 取极限并对边界通量用 Gauss 散度定理 $\iint_{\partial V} k\nabla u\cdot\mathbf{n}\,\mathrm{d}S=\iiint_V\nabla\cdot(k\nabla u)\,\mathrm{d}V$，得：</p>
+      <p>由 <strong>Fourier 导热定律</strong> $\mathbf{q}=-k\nabla u$，时段 $[t,t+\Delta t]$ 内控制体 $V$ 的热能增量等于经 $\partial V$ 流入热量与内热源产热之和。</p>
+      <p>除以 $\Delta t$ 取极限并对边界通量用 <strong>Gauss 散度定理</strong> $\iint_{\partial V} k\nabla u\cdot\mathbf{n}\,\mathrm{d}S=\iiint_V\nabla\cdot(k\nabla u)\,\mathrm{d}V$，得：</p>
       $$\iiint_V \big[c\rho u_t - \nabla\cdot(k\nabla u) - F\big]\mathrm{d}V = 0.$$
-      <p>由 $V$ 的任意性及介质均匀条件，令 $a^2=k/(c\rho)$ 即得 $u_t = a^2\Delta u + f$。当系统进入定常稳态（$u_t\equiv 0$），无源退化为 Laplace 方程 $\Delta u=0$，有源退化为 Poisson 方程 $-\Delta u=F/k$。</p>
+      <p>由 $V$ 任意性与<strong>均匀介质条件</strong>，令 $a^2=k/(c\rho)$ 得 $u_t = a^2\Delta u + f$；稳态 $u_t\equiv 0$ 时无源为 <strong>Laplace 方程</strong> $\Delta u=0$，有源为 Poisson 方程 $-\Delta u=F/k$。</p>
     </div>
   </div>
 
@@ -126,32 +146,32 @@
           <div class="p-title">习题 1 · 球坐标与柱坐标导热体边界条件书写</div>
           <div class="p-meta">教材习题一 5、6</div>
         </div>
-        <p><strong>(1)</strong> 半径为 $R$ 的球形导热体，上半球面绝热，下半球面保持温度 $u=u_0\sin\omega t$，用球坐标写出边界条件。</p>
-        <p><strong>(2)</strong> 圆柱体侧面绝热，一端温度为 $0^\circ\mathrm{C}$，另一端温度与端面半径成反比（比例系数 $\lambda$），写出边界条件。</p>
+        <p><strong>(1)</strong> 半径 $R$ 的球形导热体，<strong>上半球面绝热</strong>，下半球面保持温度 $u=u_0\sin\omega t$，用球坐标写边界条件。</p>
+        <p><strong>(2)</strong> 圆柱体<strong>侧面绝热</strong>，一端温度为 $0^\circ\mathrm{C}$，另一端温度与端面半径成反比（比例系数 $\lambda$），写边界条件。</p>
         <details>
           <summary>提示</summary>
           <div class="det-body">
-            <p>1. 球坐标 $(r,\theta,\varphi)$ 约定余纬度 $\theta\in[0,\pi]$（$z=r\cos\theta$），上半球面 $0\le\theta<\frac{\pi}{2}$，下半球面 $\frac{\pi}{2}<\theta\le\pi$，球面外法向即 $+r$ 方向。</p>
-            <p>2. 柱坐标 $(r,\theta,z)$ 区分端面半径常数 $R$ 与径向变量 $r$（轴心 $r=0$ 处成反比无意义）。</p>
+            <p>1. 球坐标 $(r,\theta,\varphi)$ 取<strong>余纬度</strong> $\theta\in[0,\pi]$（$z=r\cos\theta$），上半球 $0\le\theta<\frac{\pi}{2}$，下半球 $\frac{\pi}{2}<\theta\le\pi$，<strong>球面外法向</strong>即 $+r$。</p>
+            <p>2. 柱坐标 $(r,\theta,z)$ 须区分<strong>端面半径常数 $R$</strong> 与径向变量 $r$（轴心 $r=0$ 处成反比无意义）。</p>
           </div>
         </details>
         <details>
           <summary>解析</summary>
           <div class="det-body">
-            <p><strong>(1) 球形导热体</strong>（$0\le r\le R,\ 0\le\theta\le\pi,\ 0\le\varphi<2\pi$，外法向 $\mathbf{n}=\mathbf{e}_r$）：</p>
+            <p><strong>(1) 球形导热体</strong>（$0\le r\le R,\ 0\le\theta\le\pi,\ 0\le\varphi<2\pi$，外法向 $\mathbf{e}_r$）：</p>
             <ul>
               <li>上半球面绝热：$\left.\dfrac{\partial u}{\partial r}\right|_{r=R}=0 \quad (0\le\theta<\frac{\pi}{2},\ 0\le\varphi<2\pi,\ t>0)$；</li>
               <li>下半球面给定温度：$\left.u\right|_{r=R}=u_0\sin\omega t \quad (\frac{\pi}{2}<\theta\le\pi,\ 0\le\varphi<2\pi,\ t>0)$。</li>
             </ul>
-            <p><strong>(2) 圆柱体</strong>（底面半径 $R$、高 $l$，侧面外法向 $\mathbf{e}_r$）：</p>
+            <p><strong>(2) 圆柱体</strong>（半径 $R$、高 $l$，侧面外法向 $\mathbf{e}_r$）：</p>
             <ul>
               <li>侧面绝热：$\left.\dfrac{\partial u}{\partial r}\right|_{r=R}=0 \quad (0<z<l,\ 0\le\theta<2\pi,\ t>0)$；</li>
-              <li>底面零温：$\left.u\right|_{z=0}=0$；顶面给定温度：$\left.u\right|_{z=l}=\dfrac{\lambda}{R}$（$0\le r<R,\ 0\le\theta<2\pi,\ t>0$）。</li>
+              <li>底面 $\left.u\right|_{z=0}=0$；顶面 $\left.u\right|_{z=l}=\dfrac{\lambda}{R}$（$0\le r<R,\ 0\le\theta<2\pi,\ t>0$）。</li>
             </ul>
           </div>
         </details>
       </div>
-      <p style="font-size:14.5px;color:var(--ink-2);"><strong>附 · 习题一 2（阻尼与恢复力弦振动）：</strong>单位长度受阻尼 $-k u_t$ 与恢复力 $-p u$，牛顿第二定律除以 $\rho\Delta x$ 取极限得 $u_{tt}=a^2 u_{xx}-\frac{k}{\rho}u_t-\frac{p}{\rho}u$（部分旧版参考答案等号右端误印为 $u_{tt}$ 且正负号错误，注意甄别）。</p>
+      <p style="font-size:14.5px;color:var(--ink-2);"><strong>附 · 习题一 2（阻尼与恢复力）：</strong>单位长度受阻尼 $-k u_t$ 与恢复力 $-p u$，得 $u_{tt}=a^2 u_{xx}-\frac{k}{\rho}u_t-\frac{p}{\rho}u$（注意<strong>旧版答案有误</strong>：右端误印为 $u_{tt}$ 且正负号错）。</p>
     </div>
   </div>
 </section>
@@ -162,35 +182,33 @@
 <section id="sec-1-2">
   <h2>1.2 定解条件、适定性与线性叠加 <span class="sec-badge">全书通用工具</span></h2>
 
-  <p>偏微分方程的通解含任意函数，必须配齐<strong>初始条件</strong>与<strong>边界条件</strong>才能确定唯一解：</p>
-  <ul>
-    <li><strong>初始条件个数</strong> = 方程对时间 $t$ 的最高阶数：就像中学抛体运动（二阶方程）必须同时给“初位置 + 初速度”才定得住轨迹，波动方程（$u_{tt}$）需 2 个初值 $u|_{t=0}=\varphi(x),\ u_t|_{t=0}=\psi(x)$；热传导（$u_t$ 一阶）只需 1 个初始温度 $u|_{t=0}=\varphi(x)$；Laplace/Poisson 不含时间，不需要初始条件。</li>
-  </ul>
+  <p>偏微分方程通解含任意函数，须配<strong>定解条件</strong>（初值 + 边值）：<strong>初值个数等于对时间最高阶</strong>——波动（$u_{tt}$）给 $u,u_t$ 两项，热传导（$u_t$）给 $u$ 一项，Laplace/Poisson 无需初值。</p>
 
-  <div class="logic-box">
-    <div class="logic-title">来龙去脉 · 先从一根一维铁棒看懂三类边界（尤其是第三类为什么左端带负号）</div>
-    <p>先别急着背高维公式，想象一根放在 $x\in[0,l]$ 的一维热铁棒，看左端点 $x=0$ 怎么与外界接触：</p>
-    <ol>
-      <li><strong>直接钉死温度（第一类 Dirichlet）：</strong>左端浸在 $0^\circ\mathrm{C}$ 冰水里，直接写 $u(0,t)=0$。</li>
-      <li><strong>包死绝热（第二类 Neumann）：</strong>按 <strong>Fourier 导热定律</strong>，向右的热流密度为 $q=-k u_x$（热量从高温流向低温，故带负号，$k>0$ 为导热系数）。左端裹厚石棉不漏热即热流 $q=0$，所以 $u_x(0,t)=0$。</li>
-      <li><strong>暴露在空气里散热（第三类 Robin）：</strong>核心物理平衡只有一句话——<strong>从杆内传到端面的热流 = 端面散到空气里的热量</strong>。
-        在<strong>左端 $x=0$</strong>（杆内热往<strong>左</strong> $-x$ 方向流出），流出热流是 $-q=+k u_x(0,t)$；而按 <strong>Newton 冷却定律</strong>，向环境温度 $u_0$ 散出的热流正比于温差 $h[u(0,t)-u_0]$（$h>0$）。两者相等得 $k u_x(0,t)=h[u(0,t)-u_0]$，两边除以 $k$ 并记相对散热系数 $\sigma=h/k>0$，移项即得：
-        $$-u_x(0,t) + \sigma\big[u(0,t) - u_0\big] = 0 \qquad (\text{左端 } x=0).$$
-        同理在<strong>右端 $x=l$</strong>，杆内热往<strong>右</strong> $+x$ 方向流出，流出热流是 $+q=-k u_x(l,t)$，令它等于 $h[u(l,t)-u_0]$ 即得：
-        $$+u_x(l,t) + \sigma\big[u(l,t) - u_0\big] = 0 \qquad (\text{右端 } x=l).$$
-        <strong>抽象统一到高维：</strong>记边界指向区域外部的单位向量为<strong>外法向量 $\mathbf{n}$</strong>，外法向导数 $\dfrac{\partial u}{\partial n}=\nabla u\cdot\mathbf{n}$。在一维区间 $[0,l]$ 上，左端朝左（$\mathbf{n}=-\mathbf{e}_x$，故 $\frac{\partial u}{\partial n}=-u_x$），右端朝右（$\mathbf{n}=+\mathbf{e}_x$，故 $\frac{\partial u}{\partial n}=+u_x$）——于是上面两个式子恰好统一写成同一条高维公式：$\left.\left(\dfrac{\partial u}{\partial n}+\sigma u\right)\right|_{\partial\Omega}=\sigma u_0$！
-      </li>
-    </ol>
+  <div class="logic-chain" id="chain-1-2">
+    <div class="lc-step" data-step="concrete">
+      <span class="lc-tag">一维铁棒</span>
+      <div class="lc-body">铁棒 $x\in[0,l]$ 端点控温得 <strong>Dirichlet 温度边界</strong> <span class="eq-pill">$u=g$</span>；<div class="lc-sub">由 Fourier 导热定律 <span class="eq-pill">$q=-ku_x$</span>，端面绝热得 <strong>Neumann 绝热边界</strong> $u_x=0$。</div></div>
+    </div>
+    <div class="lc-step" data-step="motive">
+      <span class="lc-tag">端面热平衡</span>
+      <div class="lc-body">端面向环境 $u_0$ <strong>对流散热</strong>时，传到端面的热流必等于 Newton 冷却散热量。<div class="lc-sub">即流出热流等于 $h(u-u_0)$，记<strong>相对散热系数</strong> <span class="sym" data-s="sigma">σ</span>$=h/k>0$。</div></div>
+    </div>
+    <div class="lc-step" data-step="bridge">
+      <span class="lc-tag">左右端符号</span>
+      <div class="lc-body">左端向 $-x$ 流出 $-q=+ku_x(0,t)$，化出<strong>左端负号式</strong> <span class="eq-pill">$-u_x(0,t)+\sigma(u-u_0)=0$</span>；<div class="lc-sub">右端向 $+x$ 流出 $+q=-ku_x(l,t)$，化出<strong>右端正号式</strong> <span class="eq-pill">$+u_x(l,t)+\sigma(u-u_0)=0$</span>。</div></div>
+    </div>
+    <div class="lc-step" data-step="conclusion">
+      <span class="lc-tag">外法向统一</span>
+      <div class="lc-body">引入边界<strong>单位外法向</strong> <span class="sym" data-s="n_vec">n</span>（左朝 $-x$、右朝 $+x$），<div class="lc-sub">两式统一为高维 <strong>Robin 散热边界</strong> <span class="eq-pill">$\left(\dfrac{\partial u}{\partial n}+\sigma u\right)\Big|_{\partial\Omega}=\sigma u_0$</span>。</div></div>
+    </div>
   </div>
-
-  <p>把上面三种情形汇总成全书通用的<strong>三类线性边界条件</strong>（定义 2，$\mathbf{n}$ 为边界单位外法向量）：</p>
 
   <table class="clean">
     <thead>
       <tr>
-        <th style="width:22%">边界类型</th>
-        <th style="width:28%">高维统一数学式</th>
-        <th style="width:25%">弦振动意义</th>
+        <th style="width:22%">三类边界条件</th>
+        <th style="width:30%">高维统一式（定义 2）</th>
+        <th style="width:24%">弦振动意义</th>
         <th>热传导意义</th>
       </tr>
     </thead>
@@ -198,52 +216,55 @@
       <tr>
         <td><strong>第一类（Dirichlet）</strong></td>
         <td>$\left.u\right|_{\partial\Omega}=g$</td>
-        <td>给定端点位移（$g=0$ 固定端）</td>
-        <td>给定边界温度（$g=0$ 零温浴）</td>
+        <td>给定端点位移（$g=0$ 固定）</td>
+        <td>给定边界温度（$g=0$ 零温）</td>
       </tr>
       <tr>
         <td><strong>第二类（Neumann）</strong></td>
         <td>$\left.\dfrac{\partial u}{\partial n}\right|_{\partial\Omega}=g$</td>
-        <td>给定横向外力（$g=0$ 自由端）</td>
+        <td>给定横向外力（$g=0$ 自由）</td>
         <td>给定热流密度（$g=0$ 绝热）</td>
       </tr>
       <tr>
         <td><strong>第三类（Robin）</strong></td>
         <td>$\left.\left(\dfrac{\partial u}{\partial n}+\sigma u\right)\right|_{\partial\Omega}=g\ (\sigma>0)$</td>
         <td>弹性支撑 $F=-k(u-u_0)$</td>
-        <td>Newton 冷却定律对流散热（$\sigma=h/k$）</td>
+        <td>Newton 冷却对流散热（$\sigma=h/k$）</td>
       </tr>
     </tbody>
   </table>
 
   <div class="eg-box">
-    <div class="eg-title">举个例子 · 代入具体温度数值验证左端 Robin 符号</div>
-    <p>一根长 $1\text{ m}$ 铁棒左端 $x=0$ 裸露在 $u_0=20^\circ\mathrm{C}$ 空气中（$\sigma=2\text{ m}^{-1}$）。若此刻左端面 $u(0,t)=80^\circ\mathrm{C}$，热量向左散出，所以往右深入棒内温度更高（温度斜率 $u_x>0$）。代入左端式 $-u_x(0,t)+2(80-20)=0$，立得 $u_x(0,t)=+120^\circ\mathrm{C/m}>0$——符号立刻自洽！若错写成 $+u_x+\sigma(u-20)=0$ 就会算出荒谬的 $u_x=-120<0$。</p>
+    <div class="eg-title">例 · 数值验证左端 Robin 符号</div>
+    <p>铁棒左端 $x=0$ 暴露在 $u_0=20^\circ\mathrm{C}$ 空气中（$\sigma=2\text{ m}^{-1}$）。若 $u(0,t)=80^\circ\mathrm{C}$，热向左散出故<strong>棒内温度更高</strong>（$u_x>0$）；代入 $-u_x(0,t)+2(80-20)=0$ 得 <strong>$u_x=+120>0$ 自洽</strong>，错写 $+u_x$ 会得荒谬负值。</p>
   </div>
 
   <div class="pitfall">
-    <strong>考场速查（一维 $[0,l]$ 外法向口诀）：</strong>左端 $x=0$ 外法向朝左，必用 <strong>$-u_x(0,t)$</strong>；右端 $x=l$ 外法向朝右，必用 <strong>$+u_x(l,t)$</strong>。不确定正负号时，心里代一遍“内部比空气热（$u>u_0$），热往外跑”3 秒即可复核。
+    <strong>一维 $[0,l]$ 外法向口诀：</strong>左端 $x=0$ 朝左必用 <strong>$-u_x(0,t)$</strong>；右端 $x=l$ 朝右必用 <strong>$+u_x(l,t)$</strong>。不确定符号时，代“内部比空气热（$u>u_0$），热向外流”3 秒复核。
   </div>
 
   <div class="rule-box">
     <div class="rule-title">结论 1 · 线性叠加原理（非齐次问题拆解）</div>
-    <p>当方程算子 $L$ 与边界算子 $B_j$ 均为线性时，若 $u_k$ 分别满足各自子问题的源项、边值与初值，则有限和 $u=\sum c_k u_k$（及一致收敛的无穷级数和）满足组合数据源的定解问题。<strong>实战用法：</strong>同时出现非齐次方程、非齐次边界与非齐次初值时，拆成 2—3 个“每次只留一项非齐次”的子问题分别求解再相加。</p>
-  </div>
-
-  <div class="eg-box">
-    <div class="eg-title">举个例子 · 3 行看懂如何用线性叠加拆解混合非齐次问题</div>
-    <p>面对 $u_t-u_{xx}=\sin x$（$0<x<\pi$），配非齐次边界 $u(0,t)=u(\pi,t)=1$ 与初值 $u(x,0)=1+3\sin x$：直接拆为 $u=u_1+u_2$，让稳态常数 <strong>$u_1\equiv 1$</strong> 吃掉边界值 $1$ 与初值里的 $1$，剩给 $u_2$ 的就是零边界 $u_2(0,t)=u_2(\pi,t)=0$ 配热源 $\sin x$ 与初值 $3\sin x$（单模态即得 $u_2=(1+2e^{-t})\sin x$，合起来 $u=1+(1+2e^{-t})\sin x$）。</p>
+    <p>方程算子 $L$ 与边界算子 $B_j$ 均线性时，子问题解的<strong>线性组合</strong> $u=\sum c_k u_k$（及一致收敛级数）满足组合源项、边值与初值。实战中把多源非齐次拆成 <strong>2—3 个单非齐次子问题</strong>分求再相加。</p>
   </div>
 
   <div class="drill">
     <div class="drill-head">5 秒确认 · 左端点第三类边界符号</div>
-    <div>均匀细杆 $x\in[0,l]$ 的左端点 $x=0$ 与零温环境进行对流散热（散热系数 $\sigma>0$），该端边界条件应写为：</div>
+    <div>均匀细杆 $x\in[0,l]$ 的左端点 $x=0$ 与零温环境对流散热（<span class="sym" data-s="sigma">σ</span>$>0$），该端边界条件为：</div>
     <div class="opts">
-      <button class="opt" data-q="q12" data-ok="0" data-msg="符号反了！x = 0 处单位外法向朝左，∂u/∂n = −u<sub>x</sub>，直接写 +u<sub>x</sub> + σu = 0 对应的是右端点 x = l。">$u_x(0,t) + \sigma u(0,t) = 0$</button>
+      <button class="opt" data-q="q12" data-ok="0" data-msg="符号反了！x = 0 外法向朝左，∂u/∂n = −u<sub>x</sub>；+u<sub>x</sub> + σu = 0 是右端点 x = l。">$u_x(0,t) + \sigma u(0,t) = 0$</button>
       <button class="opt" data-q="q12" data-ok="1" data-msg="正确。x = 0 处 ∂u/∂n = −u<sub>x</sub>，代入 ∂u/∂n + σu = 0 得 −u<sub>x</sub> + σu = 0，即 u<sub>x</sub> − σu = 0。">$u_x(0,t) - \sigma u(0,t) = 0$</button>
       <button class="opt" data-q="q12" data-ok="0" data-msg="这是绝热（第二类齐次 Neumann）边界，不是对流散热（第三类 Robin）。">$u_x(0,t) = 0$</button>
     </div>
     <div class="fb" id="q12-fb"></div>
+  </div>
+
+  <div class="fold" data-min="std">
+    <button class="fold-btn" type="button"><span class="arr">▸</span> 拆解算例：3 行看懂线性叠加处理混合非齐次问题</button>
+    <div class="fold-body">
+      <p>解 $u_t-u_{xx}=\sin x$（$0<x<\pi$），配 $u(0,t)=u(\pi,t)=1$ 与 $u(x,0)=1+3\sin x$：拆为 $u=u_1+u_2$，令稳态 <strong>$u_1\equiv 1$ 吃掉非齐次边值</strong>与初值常数 $1$。</p>
+      <p>余下 $u_2$ 满足<strong>零边界条件</strong> $u_2(0,t)=u_2(\pi,t)=0$、热源 $\sin x$ 与初值 $3\sin x$，单模态得 $u_2=(1+2e^{-t})\sin x$，合得 $u=1+(1+2e^{-t})\sin x$。</p>
+    </div>
   </div>
 
   <div class="fold" data-min="std">
@@ -253,9 +274,9 @@
         <img src="资源/偏微原图/ch1-plucked-string.png" alt="尖物拨动两端固定细弦的初始折线构型" />
         <figcaption>初始折线构型在拨点处满足位移连续等衔接条件</figcaption>
       </figure>
-      <p><strong>定义 3 · Hadamard 适定性：</strong>定解问题同时满足<strong>存在性、唯一性、稳定性</strong>（数据微小扰动只引起解的微小变化）时称适定，否则称不适定。</p>
-      <p><strong>经典反例（Laplace 方程 Cauchy 问题不适定）：</strong>考虑半平面 $y>0$ 上的 $u_{xx}+u_{yy}=0$ 配初值 $u(x,0)=0,\ u_y(x,0)=\dfrac{\sin nx}{n}$，其精确解为 $u_n(x,y)=\dfrac{\sin nx\sinh ny}{n^2}$。当 $n\to\infty$ 时初始扰动 $1/n\to 0$，但对任意 $y>0$ 振幅 $\sim\dfrac{e^{ny}}{2n^2}\to+\infty$。因此椭圆方程必须给封闭边界上的边值问题，不能给初值问题。</p>
-      <p><strong>同理（逆热传导不适定）：</strong>热传导反演时间 $\tau=-t$ 得 $u_\tau=-a^2 u_{xx}$，微幅高频噪声 $\frac{1}{n}\sin(nx)$ 的反演解为 $\frac{1}{n}e^{a^2 n^2\tau}\sin(nx)$，随 $n$ 指数爆炸。</p>
+      <p><strong>定义 3 · Hadamard 适定性：</strong>定解问题同时满足<strong>存在性、唯一性、稳定性</strong>（数据微扰只引起解微变）称适定，否则不适定。</p>
+      <p><strong>反例 1（Laplace Cauchy 不适定）：</strong>半平面 $y>0$ 上 $u_{xx}+u_{yy}=0$ 配 $u(x,0)=0,\ u_y(x,0)=\dfrac{\sin nx}{n}$，解 $u_n=\dfrac{\sin nx\sinh ny}{n^2}$ 在 $n\to\infty$ 时初值扰动趋零，但振幅 $\sim\dfrac{e^{ny}}{2n^2}$ <strong>指数爆炸</strong>；故<strong>椭圆方程须提边值</strong>。</p>
+      <p><strong>反例 2（逆热传导不适定）：</strong>令 $\tau=-t$ 得 $u_\tau=-a^2 u_{xx}$，高频微扰 $\frac{1}{n}\sin nx$ 的解 $\frac{1}{n}e^{a^2 n^2\tau}\sin nx$ 随 $n$ <strong>指数放大</strong>。</p>
     </div>
   </div>
 
@@ -263,14 +284,14 @@
     <button class="fold-btn" type="button"><span class="arr">▸</span> 更多课本习题 · 习题一第 1、3、4、7、8、9、10、12 题速查</button>
     <div class="fold-body">
       <ul>
-        <li><strong>习题一 1（计重力弦振动）：</strong>外力加 $-\rho g\Delta x$，得 $u_{tt}=a^2 u_{xx}-g$。</li>
-        <li><strong>习题一 3（二维稳态温度）：</strong>$u_t=0, F=0$ 且与 $z$ 无关，得 $u_{xx}+u_{yy}=0$。</li>
-        <li><strong>习题一 4（一维细杆导热）：</strong>无源 $u_t=a^2 u_{xx}$，有源 $u_t=a^2 u_{xx}+F/(c\rho)$。</li>
-        <li><strong>习题一 7（两端恒定热流 $q_0>0$ 进入杆内）：</strong>左端流入沿 $+x$ 故 $-k u_x(0,t)=q_0\implies u_x|_{x=0}=-q_0/k$；右端流入沿 $-x$ 故 $+k u_x(l,t)=q_0\implies u_x|_{x=l}=+q_0/k$（部分教材答案符号印反）。</li>
-        <li><strong>习题一 8（化为 Helmholtz 方程）：</strong>波动代 $u=e^{\mathrm{i}kt}v$、热传导代 $u=e^{-k^2 t}v$，约去指数因子均得 $\Delta v+k^2 v=0$。</li>
-        <li><strong>习题一 9（验证 d'Alembert 通解）：</strong>记 $\eta=x+at,\ \xi=x-at$，链式法则立得 $u_{tt}=a^2[F''(\eta)+G''(\xi)]=a^2 u_{xx}$。</li>
-        <li><strong>习题一 10（单变量行波试探 $u=f(\lambda x+y)$）：</strong>代入 $u_{xx}-4u_{xy}+3u_{yy}=0$ 得 $(\lambda^2-4\lambda+3)f''=0\implies \lambda=1,3$。</li>
-        <li><strong>习题一 12（线性叠加证明）：</strong>将非齐次端值 $(\varphi_1,\varphi_2)$ 与非齐次初值 $(\psi_1,\psi_2)$ 拆成两子问题 $u_1,u_2$，由算子线性性逐项相加即证。</li>
+        <li><strong>习题一 1（计重力弦）：</strong>外力加 $-\rho g\Delta x$，得 $u_{tt}=a^2 u_{xx}-g$。</li>
+        <li><strong>习题一 3（二维稳态）：</strong>$u_t=0, F=0$ 且与 $z$ 无关，得 $u_{xx}+u_{yy}=0$。</li>
+        <li><strong>习题一 4（细杆导热）：</strong>无源 $u_t=a^2 u_{xx}$，有源 $u_t=a^2 u_{xx}+F/(c\rho)$。</li>
+        <li><strong>习题一 7（两端恒定热流流入）：</strong>$q_0>0$ 流入，左端沿 $+x$ 得 $u_x|_{x=0}=-q_0/k$，右端沿 $-x$ 得 $u_x|_{x=l}=+q_0/k$（<strong>左负右正</strong>，部分教材印反）。</li>
+        <li><strong>习题一 8（化 Helmholtz）：</strong>波动代 $u=e^{\mathrm{i}kt}v$、热传导代 $u=e^{-k^2 t}v$，约去指数均得 $\Delta v+k^2 v=0$。</li>
+        <li><strong>习题一 9（验 d'Alembert）：</strong>记 $\eta=x+at,\ \xi=x-at$，链式法则得 $u_{tt}=a^2[F''(\eta)+G''(\xi)]=a^2 u_{xx}$。</li>
+        <li><strong>习题一 10（行波试探 $u=f(\lambda x+y)$）：</strong>代入 $u_{xx}-4u_{xy}+3u_{yy}=0$ 得 $(\lambda^2-4\lambda+3)f''=0\implies \lambda=1,3$。</li>
+        <li><strong>习题一 12（叠加证明）：</strong>将非齐次边值与初值拆成两子问题 $u_1,u_2$，由线性性逐项相加即证。</li>
       </ul>
     </div>
   </div>
@@ -283,8 +304,6 @@
   <h2>1.3 二阶线性偏微分方程的分类与标准型 <span class="sec-badge hot">小测 / 期末必考大题</span></h2>
 
   <div id="sec-1-3-rules">
-    <p>面对两个自变量 $(x,y)$ 的一般二阶线性偏微分方程：</p>
-
     <div class="eq-box">
       <span class="sym ca" data-s="a">a</span> u<sub>xx</sub>
       + <span class="sym cb" data-s="twob">2b</span> u<sub>xy</sub>
@@ -292,29 +311,28 @@
       <span class="dim" title="低阶项不影响方程类型">+ d u<sub>x</sub> + e u<sub>y</sub> + f u = g</span>
     </div>
 
-    <div class="logic-box">
-      <div class="logic-title">来龙去脉 · 特征方程、$-2b$ 负号与 $\Delta=b^2-ac$ 究竟是怎么推出来的？</div>
-      <ol>
-        <li><strong>核心动机（新坐标是我们主动设计的工具）：</strong>原方程里 $u_{xx}, u_{xy}, u_{yy}$ 混在一起没法直接积分。注意：新坐标 $\xi=\xi(x,y),\ \eta=\eta(x,y)$ <strong>不是题目给死的已知量，而是我们自己主动设计的坐标系</strong>——我们就是为了把讨厌的二阶项消成 $0$，才反过来把“让新系数等于 $0$”当成挑选 $\xi,\eta$ 的条件！变换要可逆（不能把二维平面压扁成一条线，保证以后能解回 $x,y$），要求<strong>雅可比行列式</strong>（$2\times 2$ 行列式“主对角乘积减副对角乘积”）非零：
-          $$J = \frac{\partial(\xi,\eta)}{\partial(x,y)} = \det\begin{pmatrix}\xi_x & \xi_y \\ \eta_x & \eta_y\end{pmatrix} = \xi_x\eta_y - \xi_y\eta_x \neq 0.$$
-        </li>
-        <li><strong>链式法则换元与新主部系数：</strong>把 $u$ 视作 $(\xi,\eta)$ 的复合函数，由多元链式法则有 $u_x = u_\xi\xi_x + u_\eta\eta_x,\ u_y = u_\xi\xi_y + u_\eta\eta_y$；再求一次偏导代入原方程并按 $u_{\xi\xi}, u_{\xi\eta}, u_{\eta\eta}$ 归类（一阶项 $d u_x+e u_y$ 展开后只产生新的一阶项，<strong>绝不混入新二阶系数</strong>，因此分类只看主部 $a,2b,c$），得到新二阶系数：
-          $$a_1 = a\xi_x^2 + 2b\xi_x\xi_y + c\xi_y^2,\qquad b_1 = a\xi_x\eta_x + b(\xi_x\eta_y+\xi_y\eta_x) + c\xi_y\eta_y,\qquad c_1 = a\eta_x^2 + 2b\eta_x\eta_y + c\eta_y^2.$$
-        </li>
-        <li><strong>符号过渡（为什么突然出现 $\phi(x,y)=C$ 与负号 $-2b$？）：</strong>如果能同时让 $a_1=0$ 和 $c_1=0$，方程主部就只剩最容易两次积分的 $u_{\xi\eta}$！对比上面 $a_1$ 和 $c_1$ 的式子：<strong>它们结构长得一模一样</strong>（只是字母 $\xi$ 换成了 $\eta$）。为了省事不写两遍，我们用同一个记号 <strong>$\phi(x,y)$</strong> 统称它们（求出两个独立解就分别取作 $\xi=\phi_1$、$\eta=\phi_2$）：
-          $$a\phi_x^2 + 2b\phi_x\phi_y + c\phi_y^2 = 0.$$
-          接着沿着等值线 $\phi(x,y)=C$（即曲线上 $\phi$ 保持常数）取全微分：$\phi_x\,\mathrm{d}x + \phi_y\,\mathrm{d}y = 0$，移项得比值 <strong>$\dfrac{\phi_x}{\phi_y} = -\dfrac{\mathrm{d}y}{\mathrm{d}x}$</strong>（<strong>交叉项的负号正是从这里来的！</strong>）。把方程两边同除 $\phi_y^2$ 再代入这个负比值，就立得关于曲线斜率的<strong>特征方程</strong>：
-          $$a\left(-\frac{\mathrm{d}y}{\mathrm{d}x}\right)^2 + 2b\left(-\frac{\mathrm{d}y}{\mathrm{d}x}\right) + c = 0 \quad\Longleftrightarrow\quad a(\mathrm{d}y)^2 - 2b\,\mathrm{d}x\,\mathrm{d}y + c(\mathrm{d}x)^2 = 0.$$
-          当 $a\neq 0$ 时这是关于 $\frac{\mathrm{d}y}{\mathrm{d}x}$ 的一元二次方程，套求根公式得 $\dfrac{\mathrm{d}y}{\mathrm{d}x}=\dfrac{b\pm\sqrt{b^2-ac}}{a}$——于是<strong>判别式 $\Delta=b^2-ac$</strong> 自然把方程分成三类：$\Delta>0$ 有两族实解（够配 $\xi=\phi_1,\ \eta=\phi_2$）；$\Delta=0$ 只有一族重解（只够定 $\xi=\phi_1$，另补任一独立函数 $\eta$ 使 $J\neq 0$）；$\Delta<0$ 为一对共轭复解（取实虚部避免复坐标）。
-        </li>
-        <li><strong>为什么换坐标系不会改变类型（定理 1：$\Delta_1=J^2\Delta$）？</strong>把第 2 步的 $a_1, b_1, c_1$ 写成 $2\times 2$ 矩阵乘积（这里 $P^T$ 是把矩阵 $P$ 的行和列互换得到的<strong>转置矩阵</strong>）：
-          $$A_1 = \begin{pmatrix} a_1 & b_1 \\ b_1 & c_1 \end{pmatrix} = \underbrace{\begin{pmatrix} \xi_x & \xi_y \\ \eta_x & \eta_y \end{pmatrix}}_{P} \begin{pmatrix} a & b \\ b & c \end{pmatrix} \underbrace{\begin{pmatrix} \xi_x & \eta_x \\ \xi_y & \eta_y \end{pmatrix}}_{P^T}.$$
-          （按“行乘列”手乘验证：左上角恰为 $(a\xi_x+b\xi_y)\xi_x+(b\xi_x+c\xi_y)\xi_y = a\xi_x^2+2b\xi_x\xi_y+c\xi_y^2 = a_1$。）两边取行列式，用到线代性质 $\det(P A P^T)=(\det P)(\det A)(\det P^T)$ 与转置不改行列式 $\det(P^T)=\det P=J$，得 $a_1 c_1 - b_1^2 = J^2(ac-b^2)$，同乘 $-1$ 即证 <strong>$\Delta_1 = J^2\Delta$</strong>。因为 $J^2>0$，类型在任意可逆换元下永不改变。
-        </li>
-      </ol>
+    <div class="logic-chain" id="chain-1-3">
+      <div class="lc-step" data-step="concrete">
+        <span class="lc-tag">看二阶主部</span>
+        <div class="lc-body">原方程 $u_{xx},u_{xy},u_{yy}$ <strong>耦合难积分</strong>，且一阶项换元后绝不混入新二阶系数。<div class="lc-sub">因此方程分类<strong>只由主部系数</strong> $(a,2b,c)$ 决定。</div></div>
+      </div>
+      <div class="lc-step" data-step="motive">
+        <span class="lc-tag">设可逆新坐标</span>
+        <div class="lc-body">新坐标 $(\xi,\eta)$ 是我们<strong>主动设计</strong>来消去二阶项的工具；<div class="lc-sub">要求变换<strong>局部可逆</strong>，须满足雅可比行列式 <span class="eq-pill"><span class="sym" data-s="J">J</span> $= \xi_x\eta_y - \xi_y\eta_x \neq 0$</span>。</div></div>
+      </div>
+      <div class="lc-step" data-step="bridge">
+        <span class="lc-tag">特征负号来源</span>
+        <div class="lc-body">令 $a_1=c_1=0$ <strong>结构同形</strong>，统记 <span class="sym" data-s="phi_char">φ</span> 满足 <span class="eq-pill">$a\phi_x^2+2b\phi_x\phi_y+c\phi_y^2=0$</span>；<div class="lc-sub">沿 $\phi=C$ 取全微分得<strong>比值带负号</strong> <span class="eq-pill">$\dfrac{\phi_x}{\phi_y}=-\dfrac{\mathrm{d}y}{\mathrm{d}x}$</span>，代入得<strong>特征方程</strong> <span class="eq-pill">$a(\mathrm{d}y)^2-2b\,\mathrm{d}x\mathrm{d}y+c(\mathrm{d}x)^2=0$</span>。</div></div>
+      </div>
+      <div class="lc-step" data-step="invariance">
+        <span class="lc-tag">合同保判别式</span>
+        <div class="lc-body">新旧主部矩阵满足<strong>合同关系</strong> <span class="eq-pill">$A_1 = P A P^T$</span>（$P^T$ 为 $P$ 的转置）；<div class="lc-sub">两边取行列式并由 $\det P^T=\det P=J$ 得 <span class="eq-pill">$\Delta_1 = J^2\Delta$</span>，故<strong>类型换元不变</strong>。</div></div>
+      </div>
+      <div class="lc-step" data-step="conclusion">
+        <span class="lc-tag">三型配坐标</span>
+        <div class="lc-body">由<strong>判别式</strong> <span class="eq-pill"><span class="sym" data-s="delta">Δ</span> $= b^2 - ac$</span> 分三类：$>0$ 取<strong>两实特征族</strong>配 $(\xi,\eta)$；<div class="lc-sub">$=0$ 取一重特征族再<strong>另补独立坐标</strong> $\eta$；$<0$ 对共轭复解<strong>取实虚部</strong>。</div></div>
+      </div>
     </div>
-
-    <p>打通上面的逻辑后，考场所有分类、化标准型与曲线初值大题，统一按下面四步推进：</p>
 
     <div class="flow">
       <div class="flow-item"><strong>1. 定型</strong>只看主部 (<em>a, 2b, c</em>)，算 Δ = <em>b</em>² − <em>ac</em>。</div>
@@ -322,10 +340,6 @@
       <div class="flow-item"><strong>3. 换元化简</strong>设新坐标 (ξ, η)，消尽旧变量 (<em>x, y</em>)。</div>
       <div class="flow-item"><strong>4. 定解验算</strong>积分求通解、代初值，并回代快检。</div>
     </div>
-
-    <p>
-      速查主部<strong>判别式</strong> <span class="sym" data-s="delta">Δ</span> = <span class="sym cb" data-s="b">b</span>² − <span class="sym ca" data-s="a">a</span><span class="sym cc" data-s="c">c</span> 与<strong>特征方程</strong>（定义 4）：
-    </p>
 
     <div class="eq-box">
       <span class="sym ca" data-s="a">a</span> (d<em>y</em>)² − <span class="sym cb" data-s="twob">2b</span> d<em>x</em> d<em>y</em> + <span class="sym cc" data-s="c">c</span> (d<em>x</em>)² = 0
@@ -338,8 +352,8 @@
       <thead>
         <tr>
           <th style="width:19%">类型与判别式</th>
-          <th style="width:27%">特征积分结果</th>
-          <th style="width:30%">新坐标设法（要求 $J\neq 0$）</th>
+          <th style="width:27%">特征线积分（定义 4）</th>
+          <th style="width:30%">新坐标设法（要求 <span class="sym" data-s="J">J</span>$\neq 0$）</th>
           <th>目标标准型</th>
         </tr>
       </thead>
@@ -347,13 +361,13 @@
         <tr>
           <td><strong style="color:var(--cxi)">双曲型</strong>（$\Delta>0$）</td>
           <td>两族相异实特征线 $\phi_1=C_1,\ \phi_2=C_2$</td>
-          <td>$\xi=\phi_1,\ \eta=\phi_2$<br/><span style="font-size:12px;color:var(--muted);">第二型再令 $s=\frac{\xi+\eta}{2},\ t=\frac{\xi-\eta}{2}$</span></td>
+          <td>$\xi=\phi_1,\ \eta=\phi_2$<br/><span style="font-size:12px;color:var(--muted);">第二型令 $s=\frac{\xi+\eta}{2},\ t=\frac{\xi-\eta}{2}$</span></td>
           <td><strong>$u_{\xi\eta}=H_1$</strong><br/><span style="font-size:12px;color:var(--muted);">或 $u_{ss}-u_{tt}=H_2$</span></td>
         </tr>
         <tr>
           <td><strong style="color:var(--cb)">抛物型</strong>（$\Delta=0$）</td>
           <td>一族重实特征线 $\phi_1=C$</td>
-          <td>$\xi=\phi_1$，另任选独立简单函数 $\eta$（常取 $x$ 或 $y$）</td>
+          <td>$\xi=\phi_1$，另补独立简单函数 $\eta$（常取 $x$ 或 $y$）</td>
           <td><strong>$u_{\eta\eta}=H_3$</strong></td>
         </tr>
         <tr>
@@ -366,31 +380,30 @@
     </table>
 
     <div class="eg-box">
-      <div class="eg-title">举个例子 · 三个 10 秒迷你定型（覆盖常规、$a=0$ 与椭圆实虚部）</div>
+      <div class="eg-title">例 · 三个 10 秒迷你定型（常规 / $a=0$ / 椭圆）</div>
       <ul>
-        <li><strong>常规双曲：</strong>$u_{xx}+6u_{xy}+5u_{yy}=0$ → $2b=6\implies b=3$，$\Delta=9-5=4>0$，特征斜率 $\frac{\mathrm{d}y}{\mathrm{d}x}=3\pm 2=5$ 或 $1$，取 $\xi=y-5x,\ \eta=y-x$；</li>
-        <li><strong>$a=0$ 缺项：</strong>$2u_{xy}+u_{yy}=0$ → 切勿除以 $a=0$，直接写对称式 $-2\,\mathrm{d}x\mathrm{d}y+(\mathrm{d}x)^2=\mathrm{d}x(\mathrm{d}x-2\mathrm{d}y)=0$，立得 $\xi=x,\ \eta=x-2y$（直接化为 $-4u_{\xi\eta}=0$）；</li>
-        <li><strong>椭圆取实虚部：</strong>$u_{xx}+2u_{xy}+2u_{yy}=0$ → $\Delta=1-2=-1<0$，$\frac{\mathrm{d}y}{\mathrm{d}x}=1\pm\mathrm{i}\implies (y-x)\mp\mathrm{i}x=C$，取实虚部 $s=y-x,\ r=x$。</li>
+        <li><strong>常规双曲：</strong>$u_{xx}+6u_{xy}+5u_{yy}=0$，$b=3,\ \Delta=4$，$\frac{\mathrm{d}y}{\mathrm{d}x}=5,1\implies\xi=y-5x,\ \eta=y-x$；</li>
+        <li><strong>$a=0$ 缺项：</strong>$2u_{xy}+u_{yy}=0$，勿除 $a$，对称式 $\mathrm{d}x(\mathrm{d}x-2\mathrm{d}y)=0\implies\xi=x,\ \eta=x-2y$；</li>
+        <li><strong>椭圆实虚部：</strong>$u_{xx}+2u_{xy}+2u_{yy}=0$，$\Delta=-1$，$\frac{\mathrm{d}y}{\mathrm{d}x}=1\pm\mathrm{i}\implies s=y-x,\ r=x$。</li>
       </ul>
     </div>
 
     <div class="pitfall">
-      <strong>三个高频失分点：</strong>
-      ① 算 $b$ 前务必把 $u_{xy}$ 系数<strong>除以 2</strong>（如 $5u_{xy}\implies b=\frac{5}{2}$）；
-      ② 特征方程交叉项为<strong>负号 $-2b$</strong>，求根分子为 <strong>$+b\pm\sqrt{\Delta}$</strong>；
-      ③ 若 $a=0$，勿除以 $a$，直接从对称式 $a(\mathrm{d}y)^2-2b\,\mathrm{d}x\mathrm{d}y+c(\mathrm{d}x)^2=0$ 提公因式；标准型结果中不可残留旧变量 $x,y$。
+      <strong>三个高频失分点：</strong>① 算 $b$ 前先将 $u_{xy}$ 系数<strong>除以 2</strong>（$5u_{xy}\implies b=\frac{5}{2}$）；② 特征方程交叉项为<strong>$-2b$</strong>，求根分子为 <strong>$+b\pm\sqrt{\Delta}$</strong>；③ $a=0$ 直接从对称式提公因式，且标准型不可残留旧变量 $x,y$。
     </div>
 
     <div class="fold" data-min="std">
-      <button class="fold-btn" type="button"><span class="arr">▸</span> 展开细节：二阶偏导 $u_{xx}, u_{xy}, u_{yy}$ 完整链式求导公式（供手算核对）</button>
+      <button class="fold-btn" type="button"><span class="arr">▸</span> 展开细节：二阶偏导完整链式求导与矩阵 $A_1=PAP^T$ 验证</button>
       <div class="fold-body">
-        <p>由一阶链式法则 $u_x = u_\xi\xi_x + u_\eta\eta_x$ 与 $u_y = u_\xi\xi_y + u_\eta\eta_y$，继续对 $x, y$ 求偏导（切勿漏掉二阶导数副产物 $\xi_{xx}u_\xi$ 等，变系数方程中它们常与原方程一阶项精准抵消）：</p>
+        <p>由 $u_x = u_\xi\xi_x + u_\eta\eta_x,\ u_y = u_\xi\xi_y + u_\eta\eta_y$ 再求偏导（<strong>勿漏二阶副产物</strong> $\xi_{xx}u_\xi$ 等，变系数题常与原一阶项抵消）：</p>
         $$\begin{aligned}
         u_{xx} &= u_{\xi\xi}\xi_x^2 + 2u_{\xi\eta}\xi_x\eta_x + u_{\eta\eta}\eta_x^2 + u_\xi\xi_{xx} + u_\eta\eta_{xx},\\
         u_{xy} &= u_{\xi\xi}\xi_x\xi_y + u_{\xi\eta}(\xi_x\eta_y + \xi_y\eta_x) + u_{\eta\eta}\eta_x\eta_y + u_\xi\xi_{xy} + u_\eta\eta_{xy},\\
         u_{yy} &= u_{\xi\xi}\xi_y^2 + 2u_{\xi\eta}\xi_y\eta_y + u_{\eta\eta}\eta_y^2 + u_\xi\xi_{yy} + u_\eta\eta_{yy}.
         \end{aligned}$$
-        <p>将三式代入 $a u_{xx}+2b u_{xy}+c u_{yy}+d u_x+e u_y+f u=g$，按 $u_{\xi\xi},u_{\xi\eta},u_{\eta\eta}$ 合并系数即逐项得到上文矩阵公式 $A_1=PAP^T$ 中的 $a_1, b_1, c_1$；新的一阶项系数则为 $d_1=a\xi_{xx}+2b\xi_{xy}+c\xi_{yy}+d\xi_x+e\xi_y$（$e_1$ 同理，将 $\xi$ 换作 $\eta$）。</p>
+        <p>代入原方程按新二阶导归类，得 $a_1=a\xi_x^2+2b\xi_x\xi_y+c\xi_y^2$、$b_1=a\xi_x\eta_x+b(\xi_x\eta_y+\xi_y\eta_x)+c\xi_y\eta_y$、$c_1=a\eta_x^2+2b\eta_x\eta_y+c\eta_y^2$，即<strong>合同矩阵形式</strong>（定理 1）：</p>
+        $$A_1 = \begin{pmatrix} a_1 & b_1 \\ b_1 & c_1 \end{pmatrix} = \underbrace{\begin{pmatrix} \xi_x & \xi_y \\ \eta_x & \eta_y \end{pmatrix}}_{P} \begin{pmatrix} a & b \\ b & c \end{pmatrix} \underbrace{\begin{pmatrix} \xi_x & \eta_x \\ \xi_y & \eta_y \end{pmatrix}}_{P^T}.$$
+        <p><strong>行乘列验左上角：</strong>$(a\xi_x+b\xi_y)\xi_x+(b\xi_x+c\xi_y)\xi_y=a_1$；取行列式得 $a_1c_1-b_1^2=J^2(ac-b^2)\implies\Delta_1=J^2\Delta$。<strong>新一阶项系数</strong>为 $d_1=a\xi_{xx}+2b\xi_{xy}+c\xi_{yy}+d\xi_x+e\xi_y$（$e_1$ 同理换 $\eta$）。</p>
       </div>
     </div>
 
@@ -430,11 +443,15 @@
     <div class="fold" data-min="deep">
       <button class="fold-btn" type="button"><span class="arr">▸</span> 拓展：弱间断、结论 2 Beltrami 方程组与结论 3 $n$ 维惯性分类</button>
       <div class="fold-body">
-        <p><strong>弱间断含义：</strong>沿曲线 $\Gamma$ 给定 $(u,u_x,u_y)$ 反解 $(u_{xx},u_{xy},u_{yy})$ 的系数行列式比例于 $a(\mathrm{d}y)^2-2b\,\mathrm{d}x\mathrm{d}y+c(\mathrm{d}x)^2$，故二阶导数跳跃的弱间断（波前）只能沿特征线传播。</p>
-        <p><strong>结论 2 · Beltrami 方程组（椭圆型实数化简）：</strong>当 $\Delta<0$ 且系数不便复解析延拓时，将复特征条件分实虚部得：</p>
+        <p><strong>弱间断：</strong>沿曲线 $\Gamma$ 给定 $(u,u_x,u_y)$ 反解二阶导的系数行列式比例于 $a(\mathrm{d}y)^2-2b\,\mathrm{d}x\mathrm{d}y+c(\mathrm{d}x)^2$，故二阶导跳跃（波前）<strong>只能沿特征线传播</strong>。</p>
+        <p><strong>结论 2 · Beltrami 方程组（椭圆型实化简）：</strong>$\Delta<0$ 不便复解析延拓时，将复特征分实虚部得：</p>
         $$\begin{cases} a\xi_x + b\xi_y = -\sqrt{-\Delta}\,\eta_y,\\ b\xi_x + c\xi_y = \sqrt{-\Delta}\,\eta_x. \end{cases}$$
-        <p>实数域上常先试取 $\xi=x$ 直接积分求出 $\eta$。例如 $5u_{xx}+6u_{xy}+7u_{yy}=0$（$\Delta=-26$），取 $\xi=x$ 得 $\eta_y=-5/\sqrt{26},\ \eta_x=3/\sqrt{26}\implies \eta=(3x-5y)/\sqrt{26}$，立得标准型 $\bar u_{\xi\xi}+\bar u_{\eta\eta}=0$。</p>
-        <p><strong>结论 3 · $n$ 维二阶方程分类：</strong>在固定点 $p_0$ 将对称主部矩阵 $A(p_0)$ 正交对角化 $\sum_{i,j} a_{ij}u_{x_i x_j}=\sum_{i=1}^n \lambda_i\bar u_{\xi_i\xi_i}$。按惯性定理：特征值全同号为<strong>椭圆型</strong>；全非零且恰有 1 个异号为<strong>双曲型</strong>；恰有 1 个零特征值其余同号为<strong>抛物型</strong>；$n\ge 4$ 且正负特征值均不少于 2 个为<strong>超双曲型</strong>。</p>
+        <p>常试取 $\xi=x$ 积分求 $\eta$。如 $5u_{xx}+6u_{xy}+7u_{yy}=0$（$\Delta=-26$），取 $\xi=x$ 得 $\eta=(3x-5y)/\sqrt{26}$，立得 $\bar u_{\xi\xi}+\bar u_{\eta\eta}=0$。</p>
+        <p><strong>结论 3 · $n$ 维惯性分类：</strong>固定点将对称主部矩阵正交对角化 $\sum\lambda_i\bar u_{\xi_i\xi_i}$，按特征值符号定型：</p>
+        <ul>
+          <li><strong>椭圆型</strong>：全同号；<strong>双曲型</strong>：全非零且恰 1 异号；</li>
+          <li><strong>抛物型</strong>：恰 1 零特征值其余同号；<strong>超双曲型</strong>：$n\ge 4$ 且正负各不少于 2 个。</li>
+        </ul>
       </div>
     </div>
   </div>
@@ -444,53 +461,51 @@
 
   <div class="ex" id="ex1">
     <div class="ex-head">
-      <div class="ex-title">例 1 · 抛物型变系数方程化标准型与通解<span class="ex-src">讲稿 1 练习 2</span></div>
+      <div class="ex-title">例 1 · 抛物型变系数化标准型与通解<span class="ex-src">讲稿 1 练习 2</span></div>
       <div class="ex-mode">
         <button type="button" data-em="ex1:step">分步自做</button>
         <button type="button" class="active" data-em="ex1:all">查看全解</button>
       </div>
     </div>
-    <p style="margin:4px 0 8px;">求方程 $x^2 u_{xx}+2xy\,u_{xy}+y^2 u_{yy}=0$ 在 $y\neq 0$ 处的标准型并写出通解。</p>
+    <p style="margin:4px 0 8px;">求 $x^2 u_{xx}+2xy\,u_{xy}+y^2 u_{yy}=0$ 在 $y\neq 0$ 的标准型与通解。</p>
     <div class="step" data-st="1">
       <div class="step-h">1. 定型与特征线</div>
-      <div class="step-gate">读系数算 $\Delta$ 并解特征方程。<div class="step-actions"><button class="btn-go" data-open="ex1:1" type="button">核对第 1 步</button></div></div>
+      <div class="step-gate">算 $\Delta$ 并解特征方程。<div class="step-actions"><button class="btn-go" data-open="ex1:1" type="button">核对第 1 步</button></div></div>
       <div class="step-b">
-        <p>$a=x^2,\ b=xy,\ c=y^2\implies\Delta=0$（<strong>抛物型</strong>）。特征方程 $(x\,\mathrm{d}y-y\,\mathrm{d}x)^2=0\implies\dfrac{\mathrm{d}y}{\mathrm{d}x}=\dfrac{y}{x}$，积分得唯一特征族 $\dfrac{y}{x}=C$。</p>
+        <p>$a=x^2,\ b=xy,\ c=y^2\implies\Delta=0$（<strong>抛物型</strong>）。$(x\,\mathrm{d}y-y\,\mathrm{d}x)^2=0\implies\dfrac{\mathrm{d}y}{\mathrm{d}x}=\dfrac{y}{x}$，得特征族 $\dfrac{y}{x}=C$。</p>
       </div>
     </div>
     <div class="step" data-st="2">
-      <div class="step-h">2. 补选第二坐标并化简求通解</div>
-      <div class="step-gate">令 $\xi=y/x$，另配简单函数 $\eta$ 使 $J\neq 0$。<div class="step-actions"><button class="btn-go" data-open="ex1:2" type="button">核对最终解</button></div></div>
+      <div class="step-h">2. 补第二坐标并求通解</div>
+      <div class="step-gate">令 $\xi=y/x$，补 $\eta$ 使 $J\neq 0$。<div class="step-actions"><button class="btn-go" data-open="ex1:2" type="button">核对最终解</button></div></div>
       <div class="step-b">
-        <p>令 $\xi=\dfrac{y}{x},\ \eta=y$（$J=-\dfrac{y}{x^2}\neq 0$，取 $\eta=x$ 亦可）。代入得 $c_1=y^2$，其余二阶与一阶系数全为零，化为 $y^2 u_{\eta\eta}=0\implies \mathbf{u_{\eta\eta}=0}$。</p>
-        <p>关于 $\eta$ 积分两次得通解：$u = y\,f_1\!\left(\dfrac{y}{x}\right)+f_2\!\left(\dfrac{y}{x}\right)$（$f_1,f_2\in C^2$ 任意）。</p>
+        <p>取 $\xi=\dfrac{y}{x},\ \eta=y$（$J=-\dfrac{y}{x^2}\neq 0$），代入得 $y^2 u_{\eta\eta}=0\implies\mathbf{u_{\eta\eta}=0}$，两次积分得 $u=y\,f_1\!\left(\dfrac{y}{x}\right)+f_2\!\left(\dfrac{y}{x}\right)$。</p>
       </div>
     </div>
   </div>
 
   <div class="ex" id="ex2">
     <div class="ex-head">
-      <div class="ex-title">例 2 · 常系数双曲型化标准型与特解快检<span class="ex-src">常系数典型题</span></div>
+      <div class="ex-title">例 2 · 常系数双曲型与特解快检<span class="ex-src">常系数典型题</span></div>
       <div class="ex-mode">
         <button type="button" data-em="ex2:step">分步自做</button>
         <button type="button" class="active" data-em="ex2:all">查看全解</button>
       </div>
     </div>
-    <p style="margin:4px 0 8px;">将方程 $4u_{xx}+5u_{xy}+u_{yy}+u_x+u_y=\dfrac{4}{9}$ 化为第一标准型。</p>
+    <p style="margin:4px 0 8px;">将 $4u_{xx}+5u_{xy}+u_{yy}+u_x+u_y=\dfrac{4}{9}$ 化为第一标准型。</p>
     <div class="step" data-st="1">
       <div class="step-h">1. 定型与特征坐标</div>
-      <div class="step-gate">注意 $2b=5\implies b=\frac{5}{2}$，求特征斜率。<div class="step-actions"><button class="btn-go" data-open="ex2:1" type="button">核对第 1 步</button></div></div>
+      <div class="step-gate">注意 $b=\frac{5}{2}$，求特征斜率。<div class="step-actions"><button class="btn-go" data-open="ex2:1" type="button">核对第 1 步</button></div></div>
       <div class="step-b">
-        <p>$a=4,\ b=\dfrac{5}{2},\ c=1\implies\Delta=\dfrac{9}{4}>0$（双曲型）。特征方程 $\dfrac{\mathrm{d}y}{\mathrm{d}x}=\dfrac{\frac{5}{2}\pm\frac{3}{2}}{4}=1$ 或 $\dfrac{1}{4}$，取 $\xi=y-x,\ \eta=y-\dfrac{1}{4}x$（$J=-\dfrac{3}{4}$）。</p>
+        <p>$a=4,\ b=\dfrac{5}{2},\ c=1\implies\Delta=\dfrac{9}{4}>0$（<strong>双曲型</strong>）。$\dfrac{\mathrm{d}y}{\mathrm{d}x}=1$ 或 $\dfrac{1}{4}$，取 $\xi=y-x,\ \eta=y-\dfrac{1}{4}x$（$J=-\dfrac{3}{4}$）。</p>
       </div>
     </div>
     <div class="step" data-st="2">
-      <div class="step-h">2. 代入化简与特解复核</div>
-      <div class="step-gate">常系数线性变换无二阶副产物，直接算 $2b_1, d_1, e_1$。<div class="step-actions"><button class="btn-go" data-open="ex2:2" type="button">核对最终解</button></div></div>
+      <div class="step-h">2. 化简与特解复核</div>
+      <div class="step-gate">算 $2b_1,d_1,e_1$ 并化首一。<div class="step-actions"><button class="btn-go" data-open="ex2:2" type="button">核对最终解</button></div></div>
       <div class="step-b">
-        <p>算得 $2b_1=-\dfrac{9}{4},\ d_1=0,\ e_1=\dfrac{3}{4}$，方程化为 $-\dfrac{9}{4}u_{\xi\eta}+\dfrac{3}{4}u_\eta=\dfrac{4}{9}$，同除 $-\dfrac{9}{4}$ 得：</p>
-        $$u_{\xi\eta}=\frac{1}{3}u_\eta-\frac{16}{81}.$$
-        <p style="font-size:14.5px;color:var(--ink-2);"><strong>特解快检：</strong>令 $u=k\eta$ 代入标准型得 $k=\frac{16}{27}$；反代 $u=\frac{16}{27}(y-\frac{x}{4})$ 回原方程左端得 $u_x+u_y=\frac{16}{27}\cdot\frac{3}{4}=\frac{4}{9}$，可当场避开老教材把 $-\frac{16}{81}$ 误印为 $-1$ 的倒数笔误。</p>
+        <p>$2b_1=-\dfrac{9}{4},\ d_1=0,\ e_1=\dfrac{3}{4}$，同除 $-\dfrac{9}{4}$ 得 $u_{\xi\eta}=\dfrac{1}{3}u_\eta-\dfrac{16}{81}$。</p>
+        <p style="font-size:14.5px;color:var(--ink-2);"><strong>快检：</strong>$u=\frac{16}{27}\eta=\frac{16}{27}(y-\frac{x}{4})$ 回代原式得 $u_x+u_y=\frac{4}{9}$，避开旧教材 $-\frac{16}{81}$ 误印为 $-1$ 的笔误。</p>
       </div>
     </div>
   </div>
@@ -504,12 +519,12 @@
       </div>
     </div>
     $$\begin{cases} u_{xx} + 4x\,u_{xy} + (4x^2-1)u_{yy} + 2u_y = x^2 - y & (-\infty<x,y<\infty),\\ u|_{y=x^2} = 0,\qquad u_y|_{y=x^2} = e^x & (-\infty<x<\infty). \end{cases}$$
-    <p style="margin:2px 0 8px;font-family:var(--sans);font-size:13.5px;color:var(--ink-2);">(i) 判断方程类型；(ii) 求唯一解 $u(x,y)$。（核对现场原图右端确为 $x^2-y$。）</p>
+    <p style="margin:2px 0 8px;font-family:var(--sans);font-size:13.5px;color:var(--ink-2);">(i) 判类型；(ii) 求唯一解 $u(x,y)$。（原卷右端为 $x^2-y$。）</p>
 
     <div class="step wait" data-st="1">
       <div class="step-h">1. 定型</div>
       <div class="step-gate">
-        读出 $(a,b,c)$ 并算 $\Delta=b^2-ac$。
+        读出 $(a,b,c)$ 算 $\Delta=b^2-ac$。
         <div class="step-actions">
           <button class="btn-go" data-open="ex3:1" type="button">核对第 1 步</button>
           <button class="btn-h" data-h="e3h1" type="button">提示</button>
@@ -517,96 +532,93 @@
         <div class="hint" id="e3h1">2b = 4x ⇒ b = 2x。</div>
       </div>
       <div class="step-b">
-        <p>$a=1,\ b=2x,\ c=4x^2-1\implies\Delta=(2x)^2-(4x^2-1)\equiv 1>0$，全平面恒为<strong>双曲型</strong>。</p>
+        <p>$a=1,\ b=2x,\ c=4x^2-1\implies\Delta=4x^2-(4x^2-1)\equiv 1>0$，全平面恒为<strong>双曲型</strong>。</p>
       </div>
     </div>
 
     <div class="step hide" data-st="2">
-      <div class="step-h">2. 找特征坐标</div>
+      <div class="step-h">2. 特征坐标</div>
       <div class="step-gate">
-        解 $\dfrac{\mathrm{d}y}{\mathrm{d}x}=2x\pm 1$ 得两族特征线，并留意初值曲线 $y=x^2$ 上的 $(\xi,\eta)$。
+        解 $\dfrac{\mathrm{d}y}{\mathrm{d}x}=2x\pm 1$，看 $y=x^2$ 上的 $(\xi,\eta)$。
         <div class="step-actions">
           <button class="btn-go" data-open="ex3:2" type="button">核对第 2 步</button>
           <button class="btn-h" data-h="e3h2" type="button">提示</button>
         </div>
-        <div class="hint" id="e3h2">两族特征线为 y − x² − x = C₁ 与 y − x² + x = C₂。</div>
+        <div class="hint" id="e3h2">特征线 y − x² − x = C₁ 与 y − x² + x = C₂。</div>
       </div>
       <div class="step-b">
-        <p>取 $\xi=y-x^2-x,\ \eta=y-x^2+x$（$J=-2\neq 0$）。</p>
-        <p>注意 $\xi+\eta=2(y-x^2)$（右端 $x^2-y=-\dfrac{\xi+\eta}{2}$），且在 $y=x^2$ 上恰有 $\xi=-x,\ \eta=x$。</p>
+        <p>取 $\xi=y-x^2-x,\ \eta=y-x^2+x$（$J=-2$），则 $x^2-y=-\dfrac{\xi+\eta}{2}$，且在 $y=x^2$ 上 $\xi=-x,\ \eta=x$。</p>
       </div>
     </div>
 
     <div class="step hide" data-st="3">
-      <div class="step-h">3. 换元化标准型并积分出通解</div>
+      <div class="step-h">3. 化标准型并求通解</div>
       <div class="step-gate">
-        代入链式求导化简，两次积分写出通解。
+        代入链式求导化简，两次积分。
         <div class="step-actions">
           <button class="btn-go" data-open="ex3:3" type="button">核对第 3 步</button>
           <button class="btn-h" data-h="e3h3" type="button">提示</button>
         </div>
-        <div class="hint" id="e3h3">$u_{xx}$ 中 $\xi_{xx}=\eta_{xx}=-2$ 产生的 $-2(u_\xi+u_\eta)$ 与原方程 $+2u_y$ 抵消。</div>
+        <div class="hint" id="e3h3">$\xi_{xx}=\eta_{xx}=-2$ 产生 $-2(u_\xi+u_\eta)$ 与 $+2u_y$ 抵消。</div>
       </div>
       <div class="step-b">
-        <p>所有平方项与一阶项精准抵消，化为 $-4u_{\xi\eta}=-\dfrac{\xi+\eta}{2}\implies u_{\xi\eta}=\dfrac{1}{8}(\xi+\eta)$。积分两次得通解：</p>
+        <p>平方项与一阶项全消，得 $-4u_{\xi\eta}=-\dfrac{\xi+\eta}{2}\implies u_{\xi\eta}=\dfrac{1}{8}(\xi+\eta)$，积分两次得：</p>
         $$u(\xi,\eta)=\frac{1}{16}\xi\eta(\xi+\eta)+F(\xi)+G(\eta).$$
         <div class="fold" data-min="deep" style="margin:6px 0 0;">
           <button class="fold-btn" type="button"><span class="arr">▸</span> 展开链式求导与抵消明细</button>
           <div class="fold-body">
-            $u_x=-(2x+1)u_\xi-(2x-1)u_\eta,\ u_y=u_\xi+u_\eta$；因 $\xi_{xx}=\eta_{xx}=-2$，$u_{xx}$ 产生 $-2(u_\xi+u_\eta)$ 与 $+2u_y$ 相消；交叉系数 $2b_1=2[(4x^2-1)-8x^2+(4x^2-1)]=-4$。
+            $u_x=-(2x+1)u_\xi-(2x-1)u_\eta,\ u_y=u_\xi+u_\eta$；因 $\xi_{xx}=\eta_{xx}=-2$，$u_{xx}$ 产生 $-2(u_\xi+u_\eta)$ 与 $+2u_y$ 相消；$2b_1=2[(4x^2-1)-8x^2+(4x^2-1)]=-4$。
           </div>
         </div>
       </div>
     </div>
 
     <div class="step hide" data-st="4">
-      <div class="step-h">4. 沿 $y=x^2$ 代初值定解与快检</div>
+      <div class="step-h">4. 沿 $y=x^2$ 定解与快检</div>
       <div class="step-gate">
-        利用 $y=x^2$ 上 $\xi=-x,\ \eta=x$ 与特解归零联立求出 $F,G$。
+        用 $y=x^2$ 上 $\xi=-x,\ \eta=x$ 联立求 $F,G$。
         <div class="step-actions">
           <button class="btn-go" data-open="ex3:4" type="button">核对最终解</button>
           <button class="btn-h" data-h="e3h4" type="button">提示</button>
         </div>
-        <div class="hint" id="e3h4">先对 $F(-x)+G(x)=0$ 求导得 $F'(-x)=G'(x)$，再代进 $u_y$ 条件解出 $G'(x)$。</div>
+        <div class="hint" id="e3h4">对 $F(-x)+G(x)=0$ 求导得 $F'(-x)=G'(x)$，再代入 $u_y$ 条件。</div>
       </div>
       <div class="step-b">
-        <p>特解 $u_p=\dfrac{1}{8}(y-x^2)[(y-x^2)^2-x^2]$ 在 $y=x^2$ 上为零：</p>
-        <p>① 由 $u|_{y=x^2}=0\implies F(-x)+G(x)=0\implies F'(-x)=G'(x)$；</p>
-        <p>② $u_y|_{y=x^2}=-\dfrac{1}{8}x^2+2G'(x)=e^x\implies G(x)=\dfrac{1}{2}e^x+\dfrac{1}{48}x^3+C$，$F(\xi)=-\dfrac{1}{2}e^{-\xi}+\dfrac{1}{48}\xi^3-C$。</p>
-        <p>合并 $u_h+u_p$ 凑出立方公式 $\dfrac{1}{48}(\xi+\eta)^3=\dfrac{1}{6}(y-x^2)^3$，得全平面唯一解：</p>
+        <p><strong>特解归零：</strong>$u_p=\dfrac{1}{8}(y-x^2)[(y-x^2)^2-x^2]$ 在 $y=x^2$ 上为零。由 $u|_{y=x^2}=0$ 求导得 $F'(-x)=G'(x)$。</p>
+        <p><strong>联立定 $F,G$：</strong>由 $u_y|_{y=x^2}=-\dfrac{1}{8}x^2+2G'(x)=e^x$ 解得 $G(x)=\dfrac{1}{2}e^x+\dfrac{1}{48}x^3+C$、$F(\xi)=-\dfrac{1}{2}e^{-\xi}+\dfrac{1}{48}\xi^3-C$，合并凑立方得：</p>
         $$u(x,y) = e^x\sinh(y-x^2) + \frac{1}{6}(y-x^2)^3.$$
-        <p style="font-size:14.5px;color:var(--ink-2);margin-bottom:0;"><strong>快检：</strong>代 $y=x^2$ 得 $u=0$；求 $u_y$ 后代 $y=x^2$ 得 $e^x\cosh 0+0=e^x$，完全吻合。</p>
+        <p style="font-size:14.5px;color:var(--ink-2);margin-bottom:0;"><strong>快检：</strong>$y=x^2$ 时 $u=0,\ u_y=e^x\cosh 0=e^x$，吻合。</p>
       </div>
     </div>
   </div>
 
   <div class="ex" id="ex4">
     <div class="ex-head">
-      <div class="ex-title">例 4 · Tricomi 混合型方程分区域化标准型<span class="ex-src">讲稿 1 练习 5 / 教材例 3、习题一 11(4)</span></div>
+      <div class="ex-title">例 4 · Tricomi 混合型分区域化标准型<span class="ex-src">讲稿 1 练习 5 / 教材例 3、习题一 11(4)</span></div>
       <div class="ex-mode">
         <button type="button" data-em="ex4:step">分步自做</button>
         <button type="button" class="active" data-em="ex4:all">查看全解</button>
       </div>
     </div>
-    <p style="margin:4px 0 8px;">判别 Tricomi 方程 $y u_{xx}+u_{yy}=0$ 在不同区域的类型，并在 $y>0$ 与 $y<0$ 两区域分别化为标准型。</p>
+    <p style="margin:4px 0 8px;">判别 $y u_{xx}+u_{yy}=0$ 各区域类型，并在 $y>0$ 与 $y<0$ 分别化标准型。</p>
     <div class="step" data-st="1">
-      <div class="step-h">1. 按 $y$ 符号划区并观察退化线（附特征线图）</div>
-      <div class="step-gate">计算 $\Delta=b^2-ac$，确定椭圆区、抛物退化线与双曲区。<div class="step-actions"><button class="btn-go" data-open="ex4:1" type="button">核对第 1 步</button></div></div>
+      <div class="step-h">1. 划区与退化线（附特征线图）</div>
+      <div class="step-gate">算 $\Delta=-y$ 定三区。<div class="step-actions"><button class="btn-go" data-open="ex4:1" type="button">核对第 1 步</button></div></div>
       <div class="step-b">
-        <p>$a=y,\ b=0,\ c=1\implies\Delta=-y$：上半平面 $y>0$ 为<strong>椭圆型</strong>，$y=0$ 为<strong>抛物退化线</strong>，下半平面 $y<0$ 为<strong>双曲型</strong>。</p>
+        <p>$\Delta=-y$：$y>0$ <strong>椭圆型</strong>，$y=0$ <strong>抛物退化线</strong>，$y<0$ <strong>双曲型</strong>。</p>
         <figure class="pic">
           <img src="资源/偏微原图/ch1-tricomi-regions.svg" alt="Tricomi 方程分型平面与特征线族" />
-          <figcaption>Tricomi 方程分型平面：下半平面半立方抛物线在 $y=0$ 处形成尖点</figcaption>
+          <figcaption>Tricomi 分型平面：下半平面半立方抛物线在 $y=0$ 形成尖点</figcaption>
         </figure>
       </div>
     </div>
     <div class="step" data-st="2">
-      <div class="step-h">2. 在 $y>0$（椭圆）与 $y<0$（双曲）分别化为标准型</div>
-      <div class="step-gate">先解特征方程取复积分实虚部（$y>0$）及半立方抛物线特征坐标（$y<0$），注意彻底消去旧变量 $y$。<div class="step-actions"><button class="btn-go" data-open="ex4:2" type="button">核对最终解</button></div></div>
+      <div class="step-h">2. 两区域化标准型</div>
+      <div class="step-gate">消尽旧变量 $y$。<div class="step-actions"><button class="btn-go" data-open="ex4:2" type="button">核对最终解</button></div></div>
       <div class="step-b">
-        <p><strong>(1) $y>0$（椭圆型）：</strong>特征方程 $\dfrac{\mathrm{d}x}{\mathrm{d}y}=\pm\mathrm{i}\sqrt{y}$，取复积分实虚部 $\xi=x,\ \eta=\dfrac{2}{3}y^{3/2}$（$J=\sqrt{y}$），代入得 $y(u_{\xi\xi}+u_{\eta\eta})+\dfrac{1}{2\sqrt{y}}u_\eta=0$，用 $\dfrac{1}{2y^{3/2}}=\dfrac{1}{3\eta}$ 消去旧变量得：</p>
+        <p><strong>(1) $y>0$（椭圆）：</strong>$\dfrac{\mathrm{d}x}{\mathrm{d}y}=\pm\mathrm{i}\sqrt{y}$，取实虚部 $\xi=x,\ \eta=\dfrac{2}{3}y^{3/2}$（$J=\sqrt{y}$），用 $\dfrac{1}{2y^{3/2}}=\dfrac{1}{3\eta}$ 消 $y$ 得：</p>
         $$u_{\xi\xi}+u_{\eta\eta}+\frac{1}{3\eta}u_\eta=0 \qquad (\eta>0).$$
-        <p><strong>(2) $y<0$（双曲型）：</strong>$\mathrm{d}x=\pm\sqrt{-y}\,\mathrm{d}y$ 积分得两族半立方抛物线 $\xi=x+\dfrac{2}{3}(-y)^{3/2},\ \eta=x-\dfrac{2}{3}(-y)^{3/2}$（$J=2\sqrt{-y}$）。注意对 $-y$ 求导带负号，代入得 $4y u_{\xi\eta}+\dfrac{1}{2\sqrt{-y}}(u_\xi-u_\eta)=0$，由 $\xi-\eta=\dfrac{4}{3}(-y)^{3/2}$ 消旧变量得：</p>
+        <p><strong>(2) $y<0$（双曲）：</strong>$\xi=x+\dfrac{2}{3}(-y)^{3/2},\ \eta=x-\dfrac{2}{3}(-y)^{3/2}$（$J=2\sqrt{-y}$），由 $\xi-\eta=\dfrac{4}{3}(-y)^{3/2}$ 消 $y$ 得：</p>
         $$u_{\xi\eta}=\frac{1}{6(\xi-\eta)}(u_\xi-u_\eta) \qquad (\text{第二标准型 } u_{ss}-u_{tt}-\frac{1}{3t}u_t=0).$$
       </div>
     </div>
@@ -615,26 +627,25 @@
   <div class="fold" data-min="std" id="ex5">
     <button class="fold-btn" type="button"><span class="arr">▸</span> 例 5 · 变系数双曲第二标准型与椭圆型 Beltrami 化简（讲稿 1 练习 1、4）</button>
     <div class="fold-body">
-      <p><strong>(1) $y^2 u_{xx}-x^2 u_{yy}=0\ (x>0,y>0)$：</strong>$\Delta=x^2y^2>0$（双曲型），特征线 $y^2-x^2=C_1,\ y^2+x^2=C_2$。为得最简第二标准型，直接取 $s=y^2,\ t=x^2$（$J=-4xy$），代入得 $y^2(4x^2 u_{tt}+2u_t)-x^2(4y^2 u_{ss}+2u_s)=0$，同除 $-4st$ 得：</p>
+      <p><strong>(1) $y^2 u_{xx}-x^2 u_{yy}=0\ (x>0,y>0)$：</strong>$\Delta=x^2y^2>0$，特征线 $y^2\mp x^2=C$。取 <strong>$s=y^2,\ t=x^2$</strong>（$J=-4xy$），同除 $-4st$ 得：</p>
       $$u_{ss}-u_{tt}+\frac{1}{2s}u_s-\frac{1}{2t}u_t=0.$$
-      <p><strong>(2) $u_{xx}+2x u_{xy}+(x^2+1)u_{yy}=0$：</strong>$\Delta=x^2-(x^2+1)=-1<0$（全平面椭圆型）。复特征积分 $y-\frac{x^2}{2}\mp\mathrm{i}x=C$（或用 Beltrami 试取 $\xi=x$），取 $s=x,\ r=y-\dfrac{x^2}{2}$（$J=1$），交叉项与 $x^2 u_{rr}$ 完全抵消，化为常系数椭圆标准型 $u_{ss}+u_{rr}-u_r=0$。</p>
+      <p><strong>(2) $u_{xx}+2x u_{xy}+(x^2+1)u_{yy}=0$：</strong>$\Delta=-1<0$（<strong>椭圆型</strong>）。复特征 $y-\frac{x^2}{2}\mp\mathrm{i}x=C$，取 $s=x,\ r=y-\dfrac{x^2}{2}$（$J=1$），化为 $u_{ss}+u_{rr}-u_r=0$。</p>
     </div>
   </div>
 
   <!-- ==================== 真题强化练习（习题 2–习题 6） ==================== -->
-  <h3 id="sec-1-3-practice">真题强化练习（按考频精选，先独立做再点开提示与解析）</h3>
+  <h3 id="sec-1-3-practice">真题强化练习（先独立做再点开提示与解析）</h3>
 
   <div class="practice" id="practice-2">
     <div class="p-head">
-      <div class="p-title">习题 2 · 含三角变系数双曲方程与曲线初值</div>
+      <div class="p-title">习题 2 · 三角变系数双曲方程与曲线初值</div>
       <div class="p-meta">2022—2023 冬李奇睿班小测 · 问题 1（20 分）· 18 min</div>
     </div>
-    <p>考虑偏微分方程 $u_{xx}+2\cos x\,u_{xy}-\sin^2 x\,u_{yy}-\sin x\,u_y=1$（$-\infty<x,y<\infty$）：</p>
-    <p>(i)（10 分）判断方程类型并求标准型；(ii)（10 分）在条件 $u|_{y=\sin x}=x+x^2,\ u_y|_{y=\sin x}=0$ 下求 $u(x,y)$。</p>
+    <p>方程 $u_{xx}+2\cos x\,u_{xy}-\sin^2 x\,u_{yy}-\sin x\,u_y=1$（$x,y\in\mathbb{R}$）：(i) 判型并求标准型；(ii) 在 $u|_{y=\sin x}=x+x^2,\ u_y|_{y=\sin x}=0$ 下求 $u(x,y)$。</p>
 
     <div class="opts" style="margin-bottom:4px;">
       <button class="opt" data-q="q13" data-ok="0" data-msg="注意 c = −sin²x，故 Δ = cos²x − (−sin²x) = 1。">起手快检：Δ = cos 2x</button>
-      <button class="opt" data-q="q13" data-ok="1" data-msg="起手正确！Δ ≡ 1 恒双曲，dy/dx = cos x ± 1，下面可独立完成积分与代入。">起手快检：Δ ≡ 1，dy/dx = cos x ± 1</button>
+      <button class="opt" data-q="q13" data-ok="1" data-msg="起手正确！Δ ≡ 1 恒双曲，dy/dx = cos x ± 1。">起手快检：Δ ≡ 1，dy/dx = cos x ± 1</button>
       <button class="opt" data-q="q13" data-ok="0" data-msg="交叉项为 −2b，求根分子为 +b ± √Δ = cos x ± 1。">起手快检：Δ ≡ 1，dy/dx = −cos x ± 1</button>
     </div>
     <div class="fb" id="q13-fb"></div>
@@ -642,116 +653,115 @@
     <details>
       <summary>提示</summary>
       <div class="det-body">
-        判别式 $\Delta=\cos^2 x+\sin^2 x=1>0$；特征方程 $\dfrac{\mathrm{d}y}{\mathrm{d}x}=\cos x\pm 1$ 给出 $\xi=y-\sin x-x,\ \eta=y-\sin x+x$。变换时 $\xi_{xx}=\eta_{xx}=\sin x$ 恰好与原方程中的 $-\sin x\,u_y$ 抵消；在曲线 $y=\sin x$ 上同样有 $\xi=-x,\ \eta=x$。
+        $\Delta=\cos^2 x+\sin^2 x=1>0$；$\dfrac{\mathrm{d}y}{\mathrm{d}x}=\cos x\pm 1$ 得 $\xi=y-\sin x-x,\ \eta=y-\sin x+x$。$\xi_{xx}=\eta_{xx}=\sin x$ 与 $-\sin x\,u_y$ 抵消；在 $y=\sin x$ 上 $\xi=-x,\ \eta=x$。
       </div>
     </details>
     <details>
       <summary>解析</summary>
       <div class="det-body">
-        <p><strong>(i)</strong> $a=1,\ b=\cos x,\ c=-\sin^2 x\implies\Delta=1>0$（双曲型）。取特征坐标 $\xi=y-\sin x-x,\ \eta=y-\sin x+x$（$J=-2$），算得 $u_x=-(\cos x+1)u_\xi-(\cos x-1)u_\eta,\ u_y=u_\xi+u_\eta$，二阶项产生的 $\sin x(u_\xi+u_\eta)$ 与 $-\sin x\,u_y$ 抵消，得第一标准型：</p>
+        <p><strong>(i) 化标准型：</strong>$a=1,\ b=\cos x,\ c=-\sin^2 x\implies\Delta=1>0$（双曲）。取 $\xi=y-\sin x-x,\ \eta=y-\sin x+x$（$J=-2$），一阶项抵消，得：</p>
         $$-4u_{\xi\eta}=1 \quad \Longleftrightarrow \quad u_{\xi\eta}=-\frac{1}{4}.$$
-        <p><strong>(ii)</strong> 两次积分得 $u(\xi,\eta)=-\dfrac{1}{4}\xi\eta+F(\xi)+G(\eta)$。沿 $y=\sin x$（$\xi=-x,\ \eta=x$）代入初值：</p>
+        <p><strong>(ii) 沿 $y=\sin x$ 定解：</strong>积分得 $u=-\dfrac{1}{4}\xi\eta+F(\xi)+G(\eta)$。沿 $y=\sin x$（$\xi=-x,\ \eta=x$）代入初值：</p>
         $$\begin{cases} F(-x)+G(x)=x+\dfrac{3}{4}x^2,\\ F'(-x)+G'(x)=0. \end{cases}$$
-        <p>第一式求导得 $-F'(-x)+G'(x)=1+\dfrac{3}{2}x$，与第二式相加得 $2G'(x)=1+\dfrac{3}{2}x\implies G(x)=\dfrac{1}{2}x+\dfrac{3}{8}x^2+C$，$F(z)=-\dfrac{1}{2}z+\dfrac{3}{8}z^2-C$。代回原变量整理得：</p>
+        <p>首式求导与次式相加得 $2G'(x)=1+\dfrac{3}{2}x\implies G(x)=\dfrac{1}{2}x+\dfrac{3}{8}x^2+C$，$F(z)=-\dfrac{1}{2}z+\dfrac{3}{8}z^2-C$。回代整理得：</p>
         $$u(x,y) = x + x^2 + \frac{1}{2}(y-\sin x)^2.$$
-        <div class="score-note"><strong>得分步骤（(i)(ii) 各 10 分）：</strong>(i) 算对 $\Delta=1$ 判双曲、求特征坐标、化出 $u_{\xi\eta}=-1/4$；(ii) 写通解、沿 $y=\sin x$ 联立求 $F,G$ 并回代化简。</div>
+        <div class="score-note"><strong>得分点：</strong>(i) 算 $\Delta=1$、求特征坐标、化 $u_{\xi\eta}=-1/4$；(ii) 通解、沿 $y=\sin x$ 定 $F,G$ 并回代。</div>
       </div>
     </details>
   </div>
 
   <div class="practice" id="practice-3">
     <div class="p-head">
-      <div class="p-title">习题 3 · 常系数双曲方程判型、特征化简与通解（含积分因子）</div>
+      <div class="p-title">习题 3 · 常系数双曲方程与积分因子通解</div>
       <div class="p-meta">2024—2025 冬期末 · 一(2)（15 分）· 12 min</div>
     </div>
-    <p>判断偏微分方程 $u_{xx}+u_{xy}-2u_{yy}+u_x-u_y=0$ 的类型，化为标准型并求出通解。</p>
+    <p>判断 $u_{xx}+u_{xy}-2u_{yy}+u_x-u_y=0$ 的类型，化标准型并求通解。</p>
     <details>
       <summary>提示</summary>
       <div class="det-body">
-        判别式 $\Delta=\left(\frac{1}{2}\right)^2-1\cdot(-2)=\frac{9}{4}>0$，特征斜率 $\frac{\mathrm{d}y}{\mathrm{d}x}=2$ 或 $-1$，取特征坐标 $\xi=y-2x,\ \eta=y+x$ 后一阶项只留 $u_\xi$，方程化为关于 $u_\xi$ 的一阶线性常微分方程 $u_{\xi\eta}+\frac{1}{3}u_\xi=0$。
+        $\Delta=\frac{9}{4}>0$，$\frac{\mathrm{d}y}{\mathrm{d}x}=2,-1$，取 $\xi=y-2x,\ \eta=y+x$ 后方程化为关于 $u_\xi$ 的一阶线性 ODE：$u_{\xi\eta}+\frac{1}{3}u_\xi=0$。
       </div>
     </details>
     <details>
       <summary>解析</summary>
       <div class="det-body">
-        <p>$a=1,\ b=\dfrac{1}{2},\ c=-2\implies\Delta=\dfrac{9}{4}>0$（双曲型）。特征斜率 $\dfrac{\mathrm{d}y}{\mathrm{d}x}=2$ 或 $-1$，取 $\xi=y-2x,\ \eta=y+x$（$J=-3$）。</p>
-        <p>算得 $u_x=-2u_\xi+u_\eta,\ u_y=u_\xi+u_\eta\implies u_x-u_y=-3u_\xi$，主部 $2b_1=-9$，方程化为：</p>
+        <p>$a=1,\ b=\dfrac{1}{2},\ c=-2\implies\Delta=\dfrac{9}{4}>0$（<strong>双曲型</strong>）。取 $\xi=y-2x,\ \eta=y+x$（$J=-3$），算得 $u_x-u_y=-3u_\xi,\ 2b_1=-9$，化为：</p>
         $$-9u_{\xi\eta}-3u_\xi=0 \quad \Longleftrightarrow \quad u_{\xi\eta}+\frac{1}{3}u_\xi=0.$$
-        <p>同乘积分因子 $e^{\eta/3}$ 得 $\dfrac{\partial}{\partial\eta}(u_\xi e^{\eta/3})=0\implies u_\xi=f(\xi)e^{-\eta/3}$，再对 $\xi$ 积分并回代得通解：</p>
+        <p>乘<strong>积分因子</strong> $e^{\eta/3}$ 得 $\dfrac{\partial}{\partial\eta}(u_\xi e^{\eta/3})=0\implies u_\xi=f(\xi)e^{-\eta/3}$，对 $\xi$ 积分并回代得：</p>
         $$u(x,y) = F(y-2x)e^{-(x+y)/3} + G(y+x).$$
-        <div class="score-note"><strong>得分步骤（15 分）：</strong>① 判双曲型；② 求特征坐标并化出 $u_{\xi\eta}+\frac{1}{3}u_\xi=0$；③ 用积分因子逐次积分写出通解并回代 $(x,y)$。</div>
+        <div class="score-note"><strong>得分点：</strong>① 判双曲；② 化 $u_{\xi\eta}+\frac{1}{3}u_\xi=0$；③ 积分因子求解并回代 $(x,y)$。</div>
       </div>
     </details>
   </div>
 
   <div class="practice" id="practice-4">
     <div class="p-head">
-      <div class="p-title">习题 4 · 抛物型变系数方程化简与初值特解</div>
+      <div class="p-title">习题 4 · 抛物型变系数化简与初值特解</div>
       <div class="p-meta">2015—2016 冬期末 · 一(1)（15 分）· 12 min</div>
     </div>
-    <p>在区域 $\{t>1,\ -\infty<x<+\infty\}$ 内指出方程 $t^2 u_{tt}+2tx\,u_{tx}+x^2 u_{xx}=0$ 的类型；作变换 $\xi=\dfrac{x}{t},\ \eta=x$，求标准型、通解，以及满足 $u(1,x)=x^2,\ u_t(1,x)=0$ 的特解。</p>
+    <p>在 $\{t>1,\ x\in\mathbb{R}\}$ 判 $t^2 u_{tt}+2tx\,u_{tx}+x^2 u_{xx}=0$ 类型；作 $\xi=\dfrac{x}{t},\ \eta=x$ 求标准型、通解及 $u(1,x)=x^2,\ u_t(1,x)=0$ 的特解。</p>
     <details>
       <summary>提示</summary>
       <div class="det-body">
-        判别式 $\Delta=(tx)^2-t^2 x^2=0$（抛物型）；代换后化为 $u_{\eta\eta}=0$，通解为 $u(t,x)=xf(x/t)+g(x/t)$。在 $t=1$ 上由 $xf(x)+g(x)=x^2$ 与 $u_t(1,x)=-x^2 f'(x)-x g'(x)=0$ 联立，把第一式对 $x$ 求导再与第二式约去 $x$ 联立即可瞬间求出 $f(x)$。
+        $\Delta=0$（抛物）；化为 $u_{\eta\eta}=0$ 得 $u=xf(x/t)+g(x/t)$。将 $t=1$ 处 $xf(x)+g(x)=x^2$ 对 $x$ 求导，与 $u_t(1,x)=0$ 联立消 $g'(x)$。
       </div>
     </details>
     <details>
       <summary>解析</summary>
       <div class="det-body">
-        <p>$a=t^2,\ b=tx,\ c=x^2\implies\Delta=0$（抛物型）。变换 $\xi=\dfrac{x}{t},\ \eta=x$（$J=-x/t^2$）代入得 $x^2 u_{\eta\eta}=0\implies u_{\eta\eta}=0$，两次积分得通解：</p>
+        <p>$a=t^2,\ b=tx,\ c=x^2\implies\Delta=0$（<strong>抛物型</strong>）。变换 $\xi=\dfrac{x}{t},\ \eta=x$（$J=-x/t^2$）代入得 $x^2 u_{\eta\eta}=0\implies u_{\eta\eta}=0$，通解：</p>
         $$u(t,x) = x\,f\!\left(\frac{x}{t}\right) + g\!\left(\frac{x}{t}\right).$$
-        <p>代入 $t=1$ 处初值：由 $x f(x)+g(x)=x^2$ 与 $u_t(1,x)=-x[x f'(x)+g'(x)]=0\implies x f'(x)+g'(x)=0$。将第一式求导得 $f(x)+xf'(x)+g'(x)=2x$，相减立得 $f(x)=2x,\ g(x)=-x^2$。故唯一特解为：</p>
+        <p><strong>求导消 $g'$：</strong>$t=1$ 时 $x f(x)+g(x)=x^2$ 且 $u_t(1,x)=-x[x f'(x)+g'(x)]=0\implies x f'(x)+g'(x)=0$。首式求导相减得 $f(x)=2x,\ g(x)=-x^2$，故：</p>
         $$u(t,x) = \frac{2x^2}{t} - \frac{x^2}{t^2}.$$
-        <div class="score-note"><strong>得分步骤（15 分）：</strong>① 判抛物型；② 化出 $u_{\eta\eta}=0$ 与通解；③ 联立求导消去 $g'(x)$ 得 $f,g$ 并回代检验 $u(1,x)=x^2,\ u_t(1,x)=0$。</div>
+        <div class="score-note"><strong>得分点：</strong>① 判抛物；② 化 $u_{\eta\eta}=0$ 与通解；③ 求导消 $g'$ 并回代验初值。</div>
       </div>
     </details>
   </div>
 
   <div class="practice" id="practice-5">
     <div class="p-head">
-      <div class="p-title">习题 5 · 抛物型变系数标准型与零解充要条件证明</div>
+      <div class="p-title">习题 5 · 抛物型标准型与零解充要条件证明</div>
       <div class="p-meta">2008—2009 冬期末 · 一(6)（15 分）· 15 min</div>
     </div>
-    <p>判别方程 $x^2 u_{xx}+2xy\,u_{xy}+y^2 u_{yy}=0$ 在 $\Omega=\{(x,y)\mid y>1\}$ 内的类型并化为标准型；再证明：$u\equiv 0$ 于 $\Omega$ 的充要条件是存在常数 $a>b\ge 1$ 使得 $u(x,a)=u(x,b)=0$（$-\infty<x<+\infty$）。</p>
+    <p>判 $x^2 u_{xx}+2xy\,u_{xy}+y^2 u_{yy}=0$ 在 $\Omega=\{y>1\}$ <strong>类型并化标准型</strong>；证：$u\equiv 0$ 于 $\Omega$ <strong>充要条件</strong>为存在 $a>b\ge 1$ 使 $u(x,a)=u(x,b)=0$。</p>
     <details>
       <summary>提示</summary>
       <div class="det-body">
-        在 $y>1$ 上取 $\xi=x/y,\ \eta=y$（$J=1/y>0$）化为 $u_{\eta\eta}=0\implies u=y f(x/y)+g(x/y)$。证明充分性时，对任给 $s\in\mathbb{R}$，分别取 $x=as$ 与 $x=bs$ 使自变量 $x/y$ 同取 $s$。
+        取 $\xi=x/y,\ \eta=y$（$J=1/y>0$）化为 $u_{\eta\eta}=0\implies u=y f(x/y)+g(x/y)$。证充分性时，对任给 $s\in\mathbb{R}$ 分别取 $x=as$ 与 $x=bs$。
       </div>
     </details>
     <details>
       <summary>解析</summary>
       <div class="det-body">
-        <p><strong>(1)</strong> $\Delta=(xy)^2-x^2y^2=0$（抛物型）。取 $\xi=\dfrac{x}{y},\ \eta=y$（$J=1/y>0$），原方程化为 $y^2 u_{\eta\eta}=0\implies u_{\eta\eta}=0$，通解为 $u(x,y)=y\,f\!\left(\dfrac{x}{y}\right)+g\!\left(\dfrac{x}{y}\right)$。</p>
-        <p><strong>(2) 必要性</strong>显然。<strong>充分性：</strong>对任意 $s\in\mathbb{R}$，分别取 $x=as$ 代入 $y=a$ 及 $x=bs$ 代入 $y=b$，得：</p>
+        <p><strong>(1) 化标准型：</strong>$\Delta=(xy)^2-x^2y^2=0$（抛物）。取 $\xi=\dfrac{x}{y},\ \eta=y$（$J=1/y>0$）化为 $y^2 u_{\eta\eta}=0\implies u_{\eta\eta}=0$，通解 $u(x,y)=y\,f\!\left(\dfrac{x}{y}\right)+g\!\left(\dfrac{x}{y}\right)$。</p>
+        <p><strong>(2) 必要性：</strong>若 $u\equiv 0$，任取 $a>b\ge 1$ 皆有 $u(x,a)=u(x,b)=0$。<strong>充分性：</strong>对任意 $s\in\mathbb{R}$，取 $x=as$ 代入 $y=a$ 及 $x=bs$ 代入 $y=b$ 得：</p>
         $$\begin{cases} a f(s)+g(s)=0,\\ b f(s)+g(s)=0. \end{cases}$$
-        <p>相减得 $(a-b)f(s)=0$；因 $a>b$，故 $f(s)=0,\ g(s)=0$。由 $s$ 任意性知 $f\equiv g\equiv 0$，从而 $u\equiv 0$。证毕。</p>
-        <div class="score-note"><strong>得分步骤（15 分）：</strong>① 判抛物型并取全域非奇异坐标 $\xi=x/y,\ \eta=y$；② 化出标准型与通解；③ 构造 $x=as, x=bs$ 证 $f=g=0$。</div>
+        <p>相减得 $(a-b)f(s)=0$，因 $a>b$ 故 $f(s)=g(s)=0$。由 $s$ 任意性知 $f\equiv g\equiv 0$，即 $u\equiv 0$。证毕。</p>
+        <div class="score-note"><strong>得分点：</strong>① 全域非奇异坐标 $\xi=x/y,\ \eta=y$；② 标准型与通解；③ 构造 $x=as,bs$ 证 $f=g=0$。</div>
       </div>
     </details>
   </div>
 
   <div class="practice" id="practice-6">
     <div class="p-head">
-      <div class="p-title">习题 6 · 三角变系数非齐次双曲方程曲线初值求解</div>
+      <div class="p-title">习题 6 · 三角变系数非齐次双曲曲线初值</div>
       <div class="p-meta">2024—2025 冬王伟班小测 · 一（10 分）· 15 min</div>
     </div>
     $$\begin{cases} u_{xx} + 2\sin x\,u_{xy} - \cos^2 x\,u_{yy} + \cos x\,u_y = 12x^2 & (x,y\in\mathbb{R}),\\ \left.u\right|_{y=-\cos x} = x,\qquad \left.u_y\right|_{y=-\cos x} = 0 & (x\in\mathbb{R}). \end{cases}$$
     <details>
       <summary>提示</summary>
       <div class="det-body">
-        判别式 $\Delta=\sin^2 x+\cos^2 x=1>0$；特征方程 $\frac{\mathrm{d}y}{\mathrm{d}x}=\sin x\pm 1$ 给出 $\xi=x-\cos x-y,\ \eta=x+\cos x+y$，恰有 $\xi+\eta=2x$ 且在初值曲线 $y=-\cos x$ 上 $\xi=\eta=x$；化简后方程为 $u_{\xi\eta}=\frac{3}{4}(\xi+\eta)^2$。
+        $\Delta=1>0$；$\frac{\mathrm{d}y}{\mathrm{d}x}=\sin x\pm 1$ 得 $\xi=x-\cos x-y,\ \eta=x+\cos x+y$，恰有 $\xi+\eta=2x$ 且在 $y=-\cos x$ 上 $\xi=\eta=x$；方程化为 $u_{\xi\eta}=\frac{3}{4}(\xi+\eta)^2$。
       </div>
     </details>
     <details>
       <summary>解析</summary>
       <div class="det-body">
-        <p>$a=1,\ b=\sin x,\ c=-\cos^2 x\implies\Delta=1>0$（双曲型）。取特征坐标 $\xi=x-\cos x-y,\ \eta=x+\cos x+y$（$J=2$）。二阶项产生的 $\cos x(u_\xi-u_\eta)$ 与 $+\cos x\,u_y=-\cos x(u_\xi-u_\eta)$ 抵消，且 $2b_1=4,\ 12x^2=3(\xi+\eta)^2$，故：</p>
+        <p><strong>特征化简：</strong>$a=1,\ b=\sin x,\ c=-\cos^2 x\implies\Delta=1>0$（双曲）。取 $\xi=x-\cos x-y,\ \eta=x+\cos x+y$（$J=2$），一阶项抵消且 $2b_1=4,\ 12x^2=3(\xi+\eta)^2$，故：</p>
         $$u_{\xi\eta}=\frac{3}{4}(\xi^2+2\xi\eta+\eta^2) \implies u=\frac{1}{4}\xi^3\eta+\frac{3}{8}\xi^2\eta^2+\frac{1}{4}\xi\eta^3+F(\xi)+G(\eta).$$
-        <p>在 $y=-\cos x$ 上 $\xi=\eta=x$，此时 $u_p=\frac{7}{8}x^4$ 且 $(u_p)_y=0$，代入初值得 $F(x)+G(x)=x-\frac{7}{8}x^4,\ -F'(x)+G'(x)=0\implies F(z)=G(z)=\frac{1}{2}z-\frac{7}{16}z^4$。回代并按 $y+\cos x$ 配方整理得：</p>
+        <p><strong>沿初值线定 $F,G$：</strong>$y=-\cos x$ 上 $\xi=\eta=x$，$u_p=\frac{7}{8}x^4,\ (u_p)_y=0$，代入得 $F(x)+G(x)=x-\frac{7}{8}x^4,\ -F'(x)+G'(x)=0\implies F(z)=G(z)=\frac{1}{2}z-\frac{7}{16}z^4$。回代配方得：</p>
         $$u(x,y) = x - (y+\cos x)^2\big[6x^2 + (y+\cos x)^2\big].$$
-        <div class="score-note"><strong>得分步骤（10 分）：</strong>① 算 $\Delta=1$ 与特征坐标；② 验证一阶项相消并求通解；③ 沿 $y=-\cos x$ 定 $F,G$ 并化简。</div>
+        <div class="score-note"><strong>得分点：</strong>① 算 $\Delta=1$ 与特征坐标；② 验一阶项相消求通解；③ 沿 $y=-\cos x$ 定 $F,G$ 并化简。</div>
       </div>
     </details>
   </div>
@@ -759,7 +769,8 @@
   <div class="fold" data-min="deep">
     <button class="fold-btn" type="button"><span class="arr">▸</span> 更多真题 · 2013—2014 冬期末 一(5)（20 分）</button>
     <div class="fold-body">
-      <p>求 $u_{tt}+2\cos t\,u_{tx}-\sin^2 t\,u_{xx}-\sin t\,u_x=x-\sin t$ 的标准型并解 $u|_{t=0}=-\frac{1}{8}x^3,\ u_t|_{t=0}=-\frac{3}{8}x^3$。要点：双曲型（$\Delta=1$），特征坐标 $\xi=x-\sin t-t,\ \eta=x-\sin t+t$ 化为 $u_{\xi\eta}=-\frac{1}{8}(\xi+\eta)$；利用 $t=0$ 时 $\xi=\eta=x$ 与 $\xi_t=-2,\ \eta_t=0$ 定出 $F(z)=\frac{1}{16}z^3+\frac{3}{64}z^4=-G(z)$，记 $A=x-\sin t$ 得 $u=-\frac{1}{8}\big[(1+3t)A^3+3tA^2-t^2 A+(3A+1)t^3\big]$。</p>
+      <p><strong>题干：</strong>求 $u_{tt}+2\cos t\,u_{tx}-\sin^2 t\,u_{xx}-\sin t\,u_x=x-\sin t$ 的标准型并解 $u|_{t=0}=-\frac{1}{8}x^3,\ u_t|_{t=0}=-\frac{3}{8}x^3$。</p>
+      <p><strong>要点：</strong>双曲（$\Delta=1$），特征坐标 $\xi=x-\sin t-t,\ \eta=x-\sin t+t$ 化为 $u_{\xi\eta}=-\frac{1}{8}(\xi+\eta)$；由 $t=0$ 处 $\xi=\eta=x$ 与 $\xi_t=-2,\ \eta_t=0$ 定出 $F(z)=\frac{1}{16}z^3+\frac{3}{64}z^4=-G(z)$，记 $A=x-\sin t$ 得 $u=-\frac{1}{8}\big[(1+3t)A^3+3tA^2-t^2 A+(3A+1)t^3\big]$。</p>
     </div>
   </div>
 
@@ -777,8 +788,8 @@
   <div class="fold" data-min="deep">
     <button class="fold-btn" type="button"><span class="arr">▸</span> 思考题 · 跨过退化线与单纯化标准型的命题习惯</button>
     <div class="fold-body">
-      <p><strong>1. 混合型方程为何难？</strong>双曲侧信息沿两条实特征线传播并在 $y=0$ 聚集形成尖点弱间断，而椭圆侧无实特征线且解在内部光滑，跨退化线需将两侧定解数据光滑拼接。</p>
-      <p><strong>2. 为什么考试很少只问“化为某个标准型”？</strong>因为抛物型的 $\eta$ 与椭圆型的 $(s,r)$ 选法不唯一，标准型答案不唯一；考题通常以此为第一步，继续考求通解或代入初边值确定唯一解。</p>
+      <p><strong>1. 混合型为何难？</strong>双曲侧信息沿两实特征线传播并在 $y=0$ 聚成<strong>尖点弱间断</strong>，椭圆侧无实特征线且内部光滑，跨退化线须将两侧数据<strong>光滑拼接</strong>。</p>
+      <p><strong>2. 为何很少只问化标准型？</strong>抛物型 $\eta$ 与椭圆型 $(s,r)$ 选法不唯一导致<strong>标准型不唯一</strong>；考题通常以此起手，继而求通解或代初边值定唯一解。</p>
     </div>
   </div>
 </section>

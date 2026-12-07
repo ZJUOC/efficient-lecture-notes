@@ -32,7 +32,13 @@ def find_root(start: Path) -> Path:
     return start.parent.parent
 
 
-def find_template(root: Path) -> Path:
+def find_template(root: Path, custom_rel: str | None = None) -> Path:
+    if custom_rel:
+        for base in [root, SCRIPT_DIR.parent.parent]:
+            cand = (base / custom_rel).resolve()
+            if cand.exists():
+                return cand
+        raise FileNotFoundError(f"找不到指定模板: {custom_rel}")
     candidates = [
         root / "pipeline/templates/v3-shell.html",
         SCRIPT_DIR.parent / "templates/v3-shell.html",
@@ -228,7 +234,7 @@ def build_from_config(cfg_path: Path, out_override: Path | None = None) -> Path:
             js_p = (cfg_path.parent / js_rel).resolve()
         extra_scripts.append(f"<script>\n{js_p.read_text(encoding='utf-8').strip()}\n</script>")
 
-    tpl = find_template(root).read_text(encoding="utf-8")
+    tpl = find_template(root, cfg.get("template")).read_text(encoding="utf-8")
     toc_html = build_toc_html(body_html, cfg.get("toc"))
     symbols_json = json.dumps(cfg.get("symbols", {}), ensure_ascii=False)
     crumb_course = cfg.get("course", "")
@@ -261,6 +267,7 @@ def main():
     ap.add_argument("--title", help="单文件模式：页面标题")
     ap.add_argument("--course", default="", help="单文件模式：课程名")
     ap.add_argument("--current", default="", help="单文件模式：当前章/节名")
+    ap.add_argument("--template", help="可选：自定义 HTML 壳子模板相对路径")
     args = ap.parse_args()
 
     in_path = Path(args.input).resolve()
@@ -274,7 +281,7 @@ def main():
     out_path = Path(args.output).resolve()
     asset_prefix = resolve_asset_prefix(root, out_path, None)
     body_html = rewrite_asset_paths(in_path.read_text(encoding="utf-8"), asset_prefix)
-    tpl = find_template(root).read_text(encoding="utf-8")
+    tpl = find_template(root, args.template).read_text(encoding="utf-8")
     title = args.title or in_path.stem
     assembled = (
         tpl.replace("{{TITLE}}", title)

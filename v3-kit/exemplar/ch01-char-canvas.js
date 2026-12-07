@@ -186,15 +186,38 @@
     drawCanvas();
   }
 
-  cv.addEventListener('mousemove', e => {
+  const defaultHudText = () =>
+    window.matchMedia && window.matchMedia('(pointer: coarse)').matches
+      ? '点按或拖动查看局部切向'
+      : '移入查看局部切向';
+  const hudEl = document.getElementById('figHud');
+  if (hudEl) hudEl.textContent = defaultHudText();
+
+  function updateProbeFromClient(clientX, clientY) {
     const r = cv.getBoundingClientRect();
-    hpt = { x: -2.4 + ((e.clientX - r.left) / r.width) * 4.8, y: 1.5 - ((e.clientY - r.top) / r.height) * 3.0 };
+    if (!r.width || !r.height) return;
+    const cx = Math.max(0, Math.min(r.width, clientX - r.left));
+    const cy = Math.max(0, Math.min(r.height, clientY - r.top));
+    hpt = { x: -2.4 + (cx / r.width) * 4.8, y: 1.5 - (cy / r.height) * 3.0 };
     drawCanvas();
+  }
+  cv.addEventListener('pointerdown', e => {
+    if (cv.setPointerCapture) {
+      try { cv.setPointerCapture(e.pointerId); } catch (_) {}
+    }
+    updateProbeFromClient(e.clientX, e.clientY);
   });
-  cv.addEventListener('mouseleave', () => {
-    hpt = null;
-    document.getElementById('figHud').textContent = '移入查看局部切向';
-    drawCanvas();
+  cv.addEventListener('pointermove', e => {
+    if (e.pointerType === 'mouse' || e.buttons > 0 || e.pressure > 0) {
+      updateProbeFromClient(e.clientX, e.clientY);
+    }
+  });
+  cv.addEventListener('pointerleave', e => {
+    if (e.pointerType === 'mouse') {
+      hpt = null;
+      if (hudEl) hudEl.textContent = defaultHudText();
+      drawCanvas();
+    }
   });
   const root = document.getElementById('figFold') || document;
   root.querySelectorAll('.pbtn').forEach(b => b.addEventListener('click', () => {
