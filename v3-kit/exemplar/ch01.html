@@ -14,7 +14,7 @@
 <section id="sec-1-1">
   <h2>1.1 典型方程与基本概念 <span class="sec-badge">基础识记</span></h2>
 
-  <p>全书围绕三个二阶线性原型方程展开，记住各自标准形式与物理参数含义即可进入后续求解：</p>
+  <p>全书围绕三个二阶线性原型方程展开。先记住它们各自的<strong>时间阶数与物理画面</strong>：波动方程来自牛顿第二定律（加速度 $u_{tt}$），所以对时间是二阶；热传导来自热量守恒（温度变化率 $u_t$ 等于空间弯曲度 $u_{xx}$ 带来的温差抹平），对时间是一阶；而系统达到稳态不再随时间变（$u_t\equiv 0$）时，就退化为不含时间的 Laplace / Poisson 方程：</p>
 
   <table class="clean">
     <thead>
@@ -164,15 +164,32 @@
 
   <p>偏微分方程的通解含任意函数，必须配齐<strong>初始条件</strong>与<strong>边界条件</strong>才能确定唯一解：</p>
   <ul>
-    <li><strong>初始条件个数</strong> = 方程对时间 $t$ 的最高阶数：热传导（一阶）需 1 个 $u|_{t=0}=\varphi(x)$；波动（二阶）需 2 个 $u|_{t=0}=\varphi(x),\ u_t|_{t=0}=\psi(x)$；Laplace/Poisson 不含时间，不需要初始条件。</li>
-    <li><strong>常见三类线性边界条件</strong>（定义 2，$\mathbf{n}$ 为边界单位外法向量）：</li>
+    <li><strong>初始条件个数</strong> = 方程对时间 $t$ 的最高阶数：就像中学抛体运动（二阶方程）必须同时给“初位置 + 初速度”才定得住轨迹，波动方程（$u_{tt}$）需 2 个初值 $u|_{t=0}=\varphi(x),\ u_t|_{t=0}=\psi(x)$；热传导（$u_t$ 一阶）只需 1 个初始温度 $u|_{t=0}=\varphi(x)$；Laplace/Poisson 不含时间，不需要初始条件。</li>
   </ul>
+
+  <div class="logic-box">
+    <div class="logic-title">来龙去脉 · 先从一根一维铁棒看懂三类边界（尤其是第三类为什么左端带负号）</div>
+    <p>先别急着背高维公式，想象一根放在 $x\in[0,l]$ 的一维热铁棒，看左端点 $x=0$ 怎么与外界接触：</p>
+    <ol>
+      <li><strong>直接钉死温度（第一类 Dirichlet）：</strong>左端浸在 $0^\circ\mathrm{C}$ 冰水里，直接写 $u(0,t)=0$。</li>
+      <li><strong>包死绝热（第二类 Neumann）：</strong>按 <strong>Fourier 导热定律</strong>，向右的热流密度为 $q=-k u_x$（热量从高温流向低温，故带负号，$k>0$ 为导热系数）。左端裹厚石棉不漏热即热流 $q=0$，所以 $u_x(0,t)=0$。</li>
+      <li><strong>暴露在空气里散热（第三类 Robin）：</strong>核心物理平衡只有一句话——<strong>从杆内传到端面的热流 = 端面散到空气里的热量</strong>。
+        在<strong>左端 $x=0$</strong>（杆内热往<strong>左</strong> $-x$ 方向流出），流出热流是 $-q=+k u_x(0,t)$；而按 <strong>Newton 冷却定律</strong>，向环境温度 $u_0$ 散出的热流正比于温差 $h[u(0,t)-u_0]$（$h>0$）。两者相等得 $k u_x(0,t)=h[u(0,t)-u_0]$，两边除以 $k$ 并记相对散热系数 $\sigma=h/k>0$，移项即得：
+        $$-u_x(0,t) + \sigma\big[u(0,t) - u_0\big] = 0 \qquad (\text{左端 } x=0).$$
+        同理在<strong>右端 $x=l$</strong>，杆内热往<strong>右</strong> $+x$ 方向流出，流出热流是 $+q=-k u_x(l,t)$，令它等于 $h[u(l,t)-u_0]$ 即得：
+        $$+u_x(l,t) + \sigma\big[u(l,t) - u_0\big] = 0 \qquad (\text{右端 } x=l).$$
+        <strong>抽象统一到高维：</strong>记边界指向区域外部的单位向量为<strong>外法向量 $\mathbf{n}$</strong>，外法向导数 $\dfrac{\partial u}{\partial n}=\nabla u\cdot\mathbf{n}$。在一维区间 $[0,l]$ 上，左端朝左（$\mathbf{n}=-\mathbf{e}_x$，故 $\frac{\partial u}{\partial n}=-u_x$），右端朝右（$\mathbf{n}=+\mathbf{e}_x$，故 $\frac{\partial u}{\partial n}=+u_x$）——于是上面两个式子恰好统一写成同一条高维公式：$\left.\left(\dfrac{\partial u}{\partial n}+\sigma u\right)\right|_{\partial\Omega}=\sigma u_0$！
+      </li>
+    </ol>
+  </div>
+
+  <p>把上面三种情形汇总成全书通用的<strong>三类线性边界条件</strong>（定义 2，$\mathbf{n}$ 为边界单位外法向量）：</p>
 
   <table class="clean">
     <thead>
       <tr>
         <th style="width:22%">边界类型</th>
-        <th style="width:28%">标准数学式</th>
+        <th style="width:28%">高维统一数学式</th>
         <th style="width:25%">弦振动意义</th>
         <th>热传导意义</th>
       </tr>
@@ -194,25 +211,18 @@
         <td><strong>第三类（Robin）</strong></td>
         <td>$\left.\left(\dfrac{\partial u}{\partial n}+\sigma u\right)\right|_{\partial\Omega}=g\ (\sigma>0)$</td>
         <td>弹性支撑 $F=-k(u-u_0)$</td>
-        <td>Newton 冷却定律对流散热</td>
+        <td>Newton 冷却定律对流散热（$\sigma=h/k$）</td>
       </tr>
     </tbody>
   </table>
 
   <div class="eg-box">
-    <div class="eg-title">举个例子 · 一根长 1 m 铁棒左端 $x=0$ 在三种现实边界下的写法</div>
-    <ul>
-      <li>左端直接插进 $0^\circ\mathrm{C}$ 冰水混合物 → 温度钉死，写 <strong>$u(0,t)=0$</strong>（Dirichlet）；</li>
-      <li>左端包满厚石棉不漏热 → 端点温度斜率为零，写 <strong>$u_x(0,t)=0$</strong>（Neumann）；</li>
-      <li>左端裸露在 $20^\circ\mathrm{C}$ 空气中吹风散热（$\sigma=2\text{ m}^{-1}$）：若此刻端面 $80^\circ\mathrm{C}$，热量向左散出、棒内更热（$u_x>0$），由外法向 $-u_x(0,t)+2[u(0,t)-20]=0$ 立得 $u_x(0,t)=120^\circ\mathrm{C/m}>0$，符号完全吻合物理直觉。</li>
-    </ul>
+    <div class="eg-title">举个例子 · 代入具体温度数值验证左端 Robin 符号</div>
+    <p>一根长 $1\text{ m}$ 铁棒左端 $x=0$ 裸露在 $u_0=20^\circ\mathrm{C}$ 空气中（$\sigma=2\text{ m}^{-1}$）。若此刻左端面 $u(0,t)=80^\circ\mathrm{C}$，热量向左散出，所以往右深入棒内温度更高（温度斜率 $u_x>0$）。代入左端式 $-u_x(0,t)+2(80-20)=0$，立得 $u_x(0,t)=+120^\circ\mathrm{C/m}>0$——符号立刻自洽！若错写成 $+u_x+\sigma(u-20)=0$ 就会算出荒谬的 $u_x=-120<0$。</p>
   </div>
 
   <div class="pitfall">
-    <strong>头号边界符号坑（一维区间 $[0,l]$ 的外法向）：</strong>
-    左端点 $x=0$ 外法向量朝左（$\mathbf{n}=-\mathbf{e}_x$），故 $\left.\dfrac{\partial u}{\partial n}\right|_{x=0}=\mathbf{-u_x(0,t)}$，对流散热条件写作 <strong>$-u_x(0,t)+\sigma[u(0,t)-u_0]=0$</strong>（即 $u_x-\sigma u=-\sigma u_0$）；
-    右端点 $x=l$ 外法向朝右，$\left.\dfrac{\partial u}{\partial n}\right|_{x=l}=\mathbf{+u_x(l,t)}$，写作 <strong>$+u_x(l,t)+\sigma[u(l,t)-u_0]=0$</strong>。
-    <br/><em>口算检验：</em>内部比环境热（$u>u_0$）时热量往外散，左端 $x=0$ 向右升温故 $u_x>0$，正好满足 $u_x=\sigma(u-u_0)>0$。
+    <strong>考场速查（一维 $[0,l]$ 外法向口诀）：</strong>左端 $x=0$ 外法向朝左，必用 <strong>$-u_x(0,t)$</strong>；右端 $x=l$ 外法向朝右，必用 <strong>$+u_x(l,t)$</strong>。不确定正负号时，心里代一遍“内部比空气热（$u>u_0$），热往外跑”3 秒即可复核。
   </div>
 
   <div class="rule-box">
@@ -282,7 +292,29 @@
       <span class="dim" title="低阶项不影响方程类型">+ d u<sub>x</sub> + e u<sub>y</sub> + f u = g</span>
     </div>
 
-    <p>考场所有分类、化标准型与曲线初值大题，统一按下面四步推进：</p>
+    <div class="logic-box">
+      <div class="logic-title">来龙去脉 · 特征方程、$-2b$ 负号与 $\Delta=b^2-ac$ 究竟是怎么推出来的？</div>
+      <ol>
+        <li><strong>核心动机（新坐标是我们主动设计的工具）：</strong>原方程里 $u_{xx}, u_{xy}, u_{yy}$ 混在一起没法直接积分。注意：新坐标 $\xi=\xi(x,y),\ \eta=\eta(x,y)$ <strong>不是题目给死的已知量，而是我们自己主动设计的坐标系</strong>——我们就是为了把讨厌的二阶项消成 $0$，才反过来把“让新系数等于 $0$”当成挑选 $\xi,\eta$ 的条件！变换要可逆（不能把二维平面压扁成一条线，保证以后能解回 $x,y$），要求<strong>雅可比行列式</strong>（$2\times 2$ 行列式“主对角乘积减副对角乘积”）非零：
+          $$J = \frac{\partial(\xi,\eta)}{\partial(x,y)} = \det\begin{pmatrix}\xi_x & \xi_y \\ \eta_x & \eta_y\end{pmatrix} = \xi_x\eta_y - \xi_y\eta_x \neq 0.$$
+        </li>
+        <li><strong>链式法则换元与新主部系数：</strong>把 $u$ 视作 $(\xi,\eta)$ 的复合函数，由多元链式法则有 $u_x = u_\xi\xi_x + u_\eta\eta_x,\ u_y = u_\xi\xi_y + u_\eta\eta_y$；再求一次偏导代入原方程并按 $u_{\xi\xi}, u_{\xi\eta}, u_{\eta\eta}$ 归类（一阶项 $d u_x+e u_y$ 展开后只产生新的一阶项，<strong>绝不混入新二阶系数</strong>，因此分类只看主部 $a,2b,c$），得到新二阶系数：
+          $$a_1 = a\xi_x^2 + 2b\xi_x\xi_y + c\xi_y^2,\qquad b_1 = a\xi_x\eta_x + b(\xi_x\eta_y+\xi_y\eta_x) + c\xi_y\eta_y,\qquad c_1 = a\eta_x^2 + 2b\eta_x\eta_y + c\eta_y^2.$$
+        </li>
+        <li><strong>符号过渡（为什么突然出现 $\phi(x,y)=C$ 与负号 $-2b$？）：</strong>如果能同时让 $a_1=0$ 和 $c_1=0$，方程主部就只剩最容易两次积分的 $u_{\xi\eta}$！对比上面 $a_1$ 和 $c_1$ 的式子：<strong>它们结构长得一模一样</strong>（只是字母 $\xi$ 换成了 $\eta$）。为了省事不写两遍，我们用同一个记号 <strong>$\phi(x,y)$</strong> 统称它们（求出两个独立解就分别取作 $\xi=\phi_1$、$\eta=\phi_2$）：
+          $$a\phi_x^2 + 2b\phi_x\phi_y + c\phi_y^2 = 0.$$
+          接着沿着等值线 $\phi(x,y)=C$（即曲线上 $\phi$ 保持常数）取全微分：$\phi_x\,\mathrm{d}x + \phi_y\,\mathrm{d}y = 0$，移项得比值 <strong>$\dfrac{\phi_x}{\phi_y} = -\dfrac{\mathrm{d}y}{\mathrm{d}x}$</strong>（<strong>交叉项的负号正是从这里来的！</strong>）。把方程两边同除 $\phi_y^2$ 再代入这个负比值，就立得关于曲线斜率的<strong>特征方程</strong>：
+          $$a\left(-\frac{\mathrm{d}y}{\mathrm{d}x}\right)^2 + 2b\left(-\frac{\mathrm{d}y}{\mathrm{d}x}\right) + c = 0 \quad\Longleftrightarrow\quad a(\mathrm{d}y)^2 - 2b\,\mathrm{d}x\,\mathrm{d}y + c(\mathrm{d}x)^2 = 0.$$
+          当 $a\neq 0$ 时这是关于 $\frac{\mathrm{d}y}{\mathrm{d}x}$ 的一元二次方程，套求根公式得 $\dfrac{\mathrm{d}y}{\mathrm{d}x}=\dfrac{b\pm\sqrt{b^2-ac}}{a}$——于是<strong>判别式 $\Delta=b^2-ac$</strong> 自然把方程分成三类：$\Delta>0$ 有两族实解（够配 $\xi=\phi_1,\ \eta=\phi_2$）；$\Delta=0$ 只有一族重解（只够定 $\xi=\phi_1$，另补任一独立函数 $\eta$ 使 $J\neq 0$）；$\Delta<0$ 为一对共轭复解（取实虚部避免复坐标）。
+        </li>
+        <li><strong>为什么换坐标系不会改变类型（定理 1：$\Delta_1=J^2\Delta$）？</strong>把第 2 步的 $a_1, b_1, c_1$ 写成 $2\times 2$ 矩阵乘积（这里 $P^T$ 是把矩阵 $P$ 的行和列互换得到的<strong>转置矩阵</strong>）：
+          $$A_1 = \begin{pmatrix} a_1 & b_1 \\ b_1 & c_1 \end{pmatrix} = \underbrace{\begin{pmatrix} \xi_x & \xi_y \\ \eta_x & \eta_y \end{pmatrix}}_{P} \begin{pmatrix} a & b \\ b & c \end{pmatrix} \underbrace{\begin{pmatrix} \xi_x & \eta_x \\ \xi_y & \eta_y \end{pmatrix}}_{P^T}.$$
+          （按“行乘列”手乘验证：左上角恰为 $(a\xi_x+b\xi_y)\xi_x+(b\xi_x+c\xi_y)\xi_y = a\xi_x^2+2b\xi_x\xi_y+c\xi_y^2 = a_1$。）两边取行列式，用到线代性质 $\det(P A P^T)=(\det P)(\det A)(\det P^T)$ 与转置不改行列式 $\det(P^T)=\det P=J$，得 $a_1 c_1 - b_1^2 = J^2(ac-b^2)$，同乘 $-1$ 即证 <strong>$\Delta_1 = J^2\Delta$</strong>。因为 $J^2>0$，类型在任意可逆换元下永不改变。
+        </li>
+      </ol>
+    </div>
+
+    <p>打通上面的逻辑后，考场所有分类、化标准型与曲线初值大题，统一按下面四步推进：</p>
 
     <div class="flow">
       <div class="flow-item"><strong>1. 定型</strong>只看主部 (<em>a, 2b, c</em>)，算 Δ = <em>b</em>² − <em>ac</em>。</div>
@@ -292,7 +324,7 @@
     </div>
 
     <p>
-      低阶项不影响类型。记<strong>判别式</strong> <span class="sym" data-s="delta">Δ</span> = <span class="sym cb" data-s="b">b</span>² − <span class="sym ca" data-s="a">a</span><span class="sym cc" data-s="c">c</span>，对应<strong>特征方程</strong>（定义 4）为：
+      速查主部<strong>判别式</strong> <span class="sym" data-s="delta">Δ</span> = <span class="sym cb" data-s="b">b</span>² − <span class="sym ca" data-s="a">a</span><span class="sym cc" data-s="c">c</span> 与<strong>特征方程</strong>（定义 4）：
     </p>
 
     <div class="eq-box">
@@ -350,12 +382,15 @@
     </div>
 
     <div class="fold" data-min="std">
-      <button class="fold-btn" type="button"><span class="arr">▸</span> 原理：定理 1 判别式坐标不变性证明（$A_1=PAP^T$）与 $-2b$ 负号来源</button>
+      <button class="fold-btn" type="button"><span class="arr">▸</span> 展开细节：二阶偏导 $u_{xx}, u_{xy}, u_{yy}$ 完整链式求导公式（供手算核对）</button>
       <div class="fold-body">
-        <p><strong>1. 链式变换系数与定理 1（$\Delta_1=J^2\Delta$）：</strong>作 $C^2$ 可逆变换 $\xi=\xi(x,y),\ \eta=\eta(x,y)$，雅可比行列式 $J=\xi_x\eta_y-\xi_y\eta_x\neq 0$。链式法则展开 $u_{xx},u_{xy},u_{yy}$ 代入原方程，一阶项与零阶项不混入新二阶主部系数：</p>
-        $$A_1 = \begin{pmatrix} a_1 & b_1 \\ b_1 & c_1 \end{pmatrix} = P \begin{pmatrix} a & b \\ b & c \end{pmatrix} P^T, \qquad P = \begin{pmatrix} \xi_x & \xi_y \\ \eta_x & \eta_y \end{pmatrix},\quad \det P = J.$$
-        <p>两边取行列式得 $a_1 c_1 - b_1^2 = (\det P)^2(ac-b^2) = J^2(ac-b^2)$，同乘 $-1$ 即得 $\Delta_1 = J^2\Delta$。因 $J^2>0$，判别式正负零在任意可逆变换下不变。证毕。</p>
-        <p><strong>2. $-2b$ 的来源：</strong>消去 $u_{\xi\xi}$ 需令 $a_1 = a\phi_x^2+2b\phi_x\phi_y+c\phi_y^2=0$（此时为 $+2b$）。沿曲线族 $\phi(x,y)=C$ 有 $\phi_x\mathrm{d}x+\phi_y\mathrm{d}y=0$，代换比值 $\dfrac{\phi_x}{\phi_y}=-\dfrac{\mathrm{d}y}{\mathrm{d}x}$ 时产生负号，从而得到 $a(\mathrm{d}y)^2-2b\,\mathrm{d}x\mathrm{d}y+c(\mathrm{d}x)^2=0$。</p>
+        <p>由一阶链式法则 $u_x = u_\xi\xi_x + u_\eta\eta_x$ 与 $u_y = u_\xi\xi_y + u_\eta\eta_y$，继续对 $x, y$ 求偏导（切勿漏掉二阶导数副产物 $\xi_{xx}u_\xi$ 等，变系数方程中它们常与原方程一阶项精准抵消）：</p>
+        $$\begin{aligned}
+        u_{xx} &= u_{\xi\xi}\xi_x^2 + 2u_{\xi\eta}\xi_x\eta_x + u_{\eta\eta}\eta_x^2 + u_\xi\xi_{xx} + u_\eta\eta_{xx},\\
+        u_{xy} &= u_{\xi\xi}\xi_x\xi_y + u_{\xi\eta}(\xi_x\eta_y + \xi_y\eta_x) + u_{\eta\eta}\eta_x\eta_y + u_\xi\xi_{xy} + u_\eta\eta_{xy},\\
+        u_{yy} &= u_{\xi\xi}\xi_y^2 + 2u_{\xi\eta}\xi_y\eta_y + u_{\eta\eta}\eta_y^2 + u_\xi\xi_{yy} + u_\eta\eta_{yy}.
+        \end{aligned}$$
+        <p>将三式代入 $a u_{xx}+2b u_{xy}+c u_{yy}+d u_x+e u_y+f u=g$，按 $u_{\xi\xi},u_{\xi\eta},u_{\eta\eta}$ 合并系数即逐项得到上文矩阵公式 $A_1=PAP^T$ 中的 $a_1, b_1, c_1$；新的一阶项系数则为 $d_1=a\xi_{xx}+2b\xi_{xy}+c\xi_{yy}+d\xi_x+e\xi_y$（$e_1$ 同理，将 $\xi$ 换作 $\eta$）。</p>
       </div>
     </div>
 
