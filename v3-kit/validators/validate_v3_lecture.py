@@ -961,7 +961,12 @@ def browser_checks(html_path: Path, cfg: dict | None = None) -> list[dict]:
                     }"""
                 )
 
-                # 1b) 缩放纵向防滚动稳定性门禁：滚至文档中段，检验 (a) 顶栏跨章恒高不折行；(b) Aa 字号/行距缩放阅读锚点位移 <=3px；(c) 双指捏合根样式零污染
+                # 1b) 缩放纵向防滚动稳定性门禁（全链路真视口压测）：
+                #   (a) 顶栏跨章恒高不折行；
+                #   (b) Aa 字号/行距缩放阅读锚点位移 <= 3px；
+                #   (c) 浏览器页面缩放跨断点（756→605→504→756）与文本缩放（ResizeObserver）保持同一阅读行不跳回节首；
+                #   (d) 横竖屏翻转（756×1158 ↔ 1158×756）保持同一阅读行；
+                #   (e) 目录点击不残留粘性 #hash；双指捏合根样式零污染
                 zoom_stability = ipage.evaluate(
                     """() => {
                         const topbar = document.querySelector('.topbar');
@@ -972,28 +977,40 @@ def browser_checks(html_path: Path, cfg: dict | None = None) -> list[dict]:
                         if (typeof syncToc === 'function') syncToc();
                         const hMid = topbar ? Math.round(topbar.getBoundingClientRect().height) : 0;
 
-                        const hb = (topbar ? topbar.getBoundingClientRect().bottom : 50) + 8;
-                        const maxTop = hb + Math.max(220, window.innerHeight * 0.52);
-                        let anchor = null;
-                        for (const el of document.querySelectorAll('main h1, main h2, main h3, main p, main li, main .lc-step, main table.clean tr, main .pitfall, main .eq-display, main .eq-box, main figure.pic, main .fig-wrap')) {
-                            if (el.offsetParent === null) continue;
-                            if (el.closest('details:not([open]), .fold:not(.open), .step.hide, .step.wait .step-b')) continue;
-                            const r = el.getBoundingClientRect();
-                            if (r.height > 0 && r.bottom > hb + 2 && r.top >= hb - 36 && r.top <= maxTop) {
-                                anchor = el;
-                                break;
+                        const hb = Math.round(topbar ? topbar.getBoundingClientRect().bottom : 52);
+                        const pr = document.querySelector('main.page').getBoundingClientRect();
+                        const probeTop = () => {
+                            if (typeof captureReadingAnchor === 'function') {
+                                const a = captureReadingAnchor();
+                                if (a && a.kind === 'caret' && typeof getCaretRect === 'function') {
+                                    const cr = getCaretRect(a.caret);
+                                    if (cr) return { kind: 'caret', caret: a.caret, top: cr.top };
+                                }
+                                if (a && a.blockEl) return { kind: 'block', el: a.blockEl, top: a.blockEl.getBoundingClientRect().top };
                             }
-                        }
+                            const el = document.elementFromPoint(pr.left + pr.width * 0.35, hb + 18);
+                            const blk = el ? (el.closest('h1,h2,h3,p,li,.lc-step,tr,.pitfall,.eq-display,.eq-box,figure,.fig-wrap') || el) : null;
+                            return blk ? { kind: 'block', el: blk, top: blk.getBoundingClientRect().top } : null;
+                        };
+                        const ref = probeTop();
+                        const readRefTop = () => {
+                            if (!ref) return null;
+                            if (ref.kind === 'caret' && typeof getCaretRect === 'function') {
+                                const cr = getCaretRect(ref.caret);
+                                return cr ? cr.top : null;
+                            }
+                            return ref.el ? ref.el.getBoundingClientRect().top : null;
+                        };
                         let maxAnchorDrift = 0;
-                        if (anchor) {
-                            const t0 = anchor.getBoundingClientRect().top;
+                        if (ref) {
+                            const t0 = ref.top;
                             document.querySelector('[data-fsize-opt="xl"]')?.click();
-                            const tXl = anchor.getBoundingClientRect().top;
+                            const tXl = readRefTop();
                             document.querySelector('[data-crowd-opt="wide"]')?.click();
-                            const tWide = anchor.getBoundingClientRect().top;
+                            const tWide = readRefTop();
                             document.querySelector('[data-crowd-opt="normal"]')?.click();
                             document.querySelector('[data-fsize-opt="md"]')?.click();
-                            const tBack = anchor.getBoundingClientRect().top;
+                            const tBack = readRefTop();
                             maxAnchorDrift = Math.round(
                                 Math.max(Math.abs(tXl - t0), Math.abs(tWide - t0), Math.abs(tBack - t0)) * 10
                             ) / 10;
@@ -1007,10 +1024,10 @@ def browser_checks(html_path: Path, cfg: dict | None = None) -> list[dict]:
                         const vvBottomVar = document.documentElement.style.getPropertyValue('--vv-bottom');
                         const cv = document.querySelector('main .fig-canvas');
                         const canvasTouchAction = cv ? getComputedStyle(cv).touchAction : 'pan-y pinch-zoom';
-                        window.scrollTo(0, 0);
                         return {
                             topbarHeightDelta: Math.abs(hMid - h0),
                             maxAnchorDriftPx: maxAnchorDrift,
+                            noStickyHashAfterToc: !location.hash,
                             scrollBehaviorAuto: scrollBehavior === 'auto',
                             topbarNoTransform: topbarTransform === 'none',
                             noVvRootMutation: !vvBottomVar,
@@ -1018,6 +1035,51 @@ def browser_checks(html_path: Path, cfg: dict | None = None) -> list[dict]:
                         };
                     }"""
                 )
+
+                # 1b-2) 浏览器页面缩放跨断点（756→605→504→756）与横竖屏旋转（756↔1158）真实阅读行零漂移压测
+                ipage.evaluate("""() => {
+                    const maxS = Math.max(0, document.documentElement.scrollHeight - window.innerHeight);
+                    window.scrollTo(0, Math.min(9600, Math.floor(maxS * 0.35)));
+                }""")
+                ipage.wait_for_timeout(120)
+                zoom_anchor_probe = """() => {
+                    const topbar = document.querySelector('.topbar');
+                    const hb = Math.round(topbar ? topbar.getBoundingClientRect().bottom : 52);
+                    const pr = document.querySelector('main.page').getBoundingClientRect();
+                    const el = document.elementFromPoint(pr.left + pr.width * 0.35, hb + 36);
+                    const blk = el ? (el.closest('h1,h2,h3,p,li,.lc-step,tr,.pitfall,.eq-display,.eq-box,figure,.fig-wrap') || el) : null;
+                    return {
+                        txt: blk ? (blk.textContent || '').replace(/\\s+/g, ' ').trim().slice(0, 28) : '',
+                        top: blk ? Math.round(blk.getBoundingClientRect().top) : null,
+                        hb
+                    };
+                }"""
+                ref_probe = ipage.evaluate(zoom_anchor_probe)
+                ipage.set_viewport_size({"width": 605, "height": 926})
+                ipage.wait_for_timeout(120)
+                z125_probe = ipage.evaluate(zoom_anchor_probe)
+                ipage.set_viewport_size({"width": 504, "height": 772})
+                ipage.wait_for_timeout(120)
+                z150_probe = ipage.evaluate(zoom_anchor_probe)
+                ipage.set_viewport_size({"width": 1158, "height": 756})
+                ipage.wait_for_timeout(120)
+                rot_probe = ipage.evaluate(zoom_anchor_probe)
+                ipage.set_viewport_size({"width": 756, "height": 1158})
+                ipage.wait_for_timeout(120)
+                back_probe = ipage.evaluate(zoom_anchor_probe)
+                zoom_stability["pageZoomCrossBreakpointKeptLine"] = bool(
+                    ref_probe["txt"]
+                    and z125_probe["txt"] == ref_probe["txt"]
+                    and z150_probe["txt"] == ref_probe["txt"]
+                    and rot_probe["txt"] == ref_probe["txt"]
+                    and back_probe["txt"] == ref_probe["txt"]
+                )
+                zoom_stability["pageZoomReturnDriftPx"] = (
+                    abs((back_probe["top"] or 0) - (ref_probe["top"] or 0))
+                    if (ref_probe["top"] is not None and back_probe["top"] is not None)
+                    else 999
+                )
+                ipage.evaluate("() => window.scrollTo(0, 0)")
 
                 canvas_touch_ok = True
                 if ipage.locator("#charCanvas").count() == 1:
@@ -1079,6 +1141,9 @@ def browser_checks(html_path: Path, cfg: dict | None = None) -> list[dict]:
                 zoom_ok = (
                     zoom_stability["topbarHeightDelta"] <= 1
                     and zoom_stability["maxAnchorDriftPx"] <= 3.0
+                    and zoom_stability["noStickyHashAfterToc"]
+                    and zoom_stability["pageZoomCrossBreakpointKeptLine"]
+                    and zoom_stability["pageZoomReturnDriftPx"] <= 4
                     and zoom_stability["scrollBehaviorAuto"]
                     and zoom_stability["topbarNoTransform"]
                     and zoom_stability["noVvRootMutation"]

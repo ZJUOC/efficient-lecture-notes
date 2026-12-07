@@ -2247,48 +2247,196 @@ dialog#zoomDlg button {
 <script>
 window.v3Hooks = { onMode: [], onFold: [] };
 
-// 0. 阅读锚点同步锁（字号 Aa 缩放、行距切换、三档展开/收起时保持当前视口阅读行像素位置零跳动）与双指捏合静默锁
-const ANCHOR_LOCK_SEL = 'main h1, main h2, main h3, main p, main li, main .lc-step, main table.clean tr, main .pitfall, main .eq-display, main .eq-box, main figure.pic, main .fig-wrap';
-function findReadingAnchor() {
-  if (window.scrollY <= 12) return null;
-  const headerBottom = (document.querySelector('.topbar')?.getBoundingClientRect().bottom || 50) + 8;
-  const maxTop = headerBottom + Math.max(220, window.innerHeight * 0.52);
-  const nodes = document.querySelectorAll(ANCHOR_LOCK_SEL);
+// 0. 字符级 + 原子块级连续阅读锚点引擎（根治浏览器页面缩放、iPad Chrome 文本缩放、横竖屏旋转、Aa 字号与三档切换时的进度漂移与跳回节首）
+const ANCHOR_BLOCK_SEL = 'main h1, main h2, main h3, main p, main li, main .lc-step, main table.clean tr, main .pitfall, main .eq-display, main .eq-box, main figure.pic, main .fig-wrap';
+const mainPageEl = document.querySelector('main.page');
+let savedReadingAnchor = null;
+let lastProgrammaticY = null;
+let lastLocalToggleAt = 0;
+let lastMainW = mainPageEl ? Math.round(mainPageEl.getBoundingClientRect().width) : 0;
+let lastMainH = mainPageEl ? Math.round(mainPageEl.getBoundingClientRect().height) : 0;
+let lastWinW = window.innerWidth;
+let initialHashY = location.hash ? window.scrollY : null;
+
+function isAtProgrammaticY() {
+  return lastProgrammaticY !== null && Math.abs(window.scrollY - lastProgrammaticY) <= 4;
+}
+
+function isNodeVisibleInReadingFlow(el) {
+  if (!el || !el.isConnected || el.offsetParent === null) return false;
+  if (el.closest('details:not([open]), .fold:not(.open), .step.hide, .step.wait .step-b')) return false;
+  return true;
+}
+
+function getCaretAtPoint(x, y) {
+  try {
+    if (document.caretPositionFromPoint) {
+      const pos = document.caretPositionFromPoint(x, y);
+      if (pos && pos.offsetNode && pos.offsetNode.nodeType === 3) {
+        return { node: pos.offsetNode, offset: pos.offset };
+      }
+    }
+    if (document.caretRangeFromPoint) {
+      const rng = document.caretRangeFromPoint(x, y);
+      if (rng && rng.startContainer && rng.startContainer.nodeType === 3) {
+        return { node: rng.startContainer, offset: rng.startOffset };
+      }
+    }
+  } catch (_) {}
+  return null;
+}
+
+function normalizeCaretToGlyph(caret) {
+  if (!caret || !caret.node || !caret.node.isConnected) return null;
+  const txt = caret.node.nodeValue || '';
+  if (!txt.trim()) return null;
+  let off = Math.min(Math.max(0, caret.offset), txt.length - 1);
+  if (/\s/.test(txt[off])) {
+    let found = -1;
+    for (let d = 1; d < txt.length; d++) {
+      if (off + d < txt.length && /\S/.test(txt[off + d])) { found = off + d; break; }
+      if (off - d >= 0 && /\S/.test(txt[off - d])) { found = off - d; break; }
+    }
+    if (found < 0) return null;
+    off = found;
+  }
+  return { node: caret.node, offset: off };
+}
+
+function getCaretRect(caret) {
+  if (!caret || !caret.node || !caret.node.isConnected) return null;
+  const parent = caret.node.parentElement;
+  if (!isNodeVisibleInReadingFlow(parent)) return null;
+  const txt = caret.node.nodeValue || '';
+  if (caret.offset < 0 || caret.offset >= txt.length) return null;
+  try {
+    const rng = document.createRange();
+    rng.setStart(caret.node, caret.offset);
+    rng.setEnd(caret.node, caret.offset + 1);
+    const rect = rng.getBoundingClientRect();
+    if (rect && rect.height > 0 && rect.height < 220) return rect;
+  } catch (_) {}
+  return null;
+}
+
+function captureReadingAnchor() {
+  if (!mainPageEl || window.scrollY <= 12) return null;
+  const headerBottom = Math.round(document.querySelector('.topbar')?.getBoundingClientRect().bottom || 52);
+  const pr = mainPageEl.getBoundingClientRect();
+  const refY = headerBottom + 24;
+
+  // 优先级 1：直接探测阅读基准线处的可见字符（TextNode + charOffset），重排换行后精确锁回同一行同一字
+  const xs = [pr.left + pr.width * 0.30, pr.left + pr.width * 0.50, pr.left + pr.width * 0.16];
+  const ys = [headerBottom + 10, headerBottom + 28, headerBottom + 56, headerBottom + 92, headerBottom + 132];
+  for (const py of ys) {
+    if (py >= window.innerHeight - 24) break;
+    for (const px of xs) {
+      const hitEl = document.elementFromPoint(px, py);
+      if (!hitEl || !mainPageEl.contains(hitEl) || hitEl.closest('math')) continue;
+      const caret = normalizeCaretToGlyph(getCaretAtPoint(px, py));
+      const crect = getCaretRect(caret);
+      if (crect && crect.top >= headerBottom + 2 && crect.top <= headerBottom + 220) {
+        const blockEl = caret.node.parentElement.closest(ANCHOR_BLOCK_SEL) || caret.node.parentElement;
+        const br = blockEl.getBoundingClientRect();
+        const fallbackEl = blockEl.closest('.fold, details, .ex, .practice') || blockEl.parentElement;
+        return {
+          kind: 'caret',
+          caret,
+          savedTop: crect.top,
+          blockEl,
+          blockTop: br.top,
+          blockRatio: br.top < headerBottom + 2 ? (refY - br.top) / Math.max(1, br.height) : 0,
+          fallbackEl,
+          headerBottom,
+          refY
+        };
+      }
+    }
+  }
+
+  // 优先级 2：当基准线落在公式块、图片、画布或段间距上时，锁定顶栏下方首个可见原子块（绝不抓取被顶栏遮住的上方元素）
+  const maxTop = headerBottom + Math.max(240, window.innerHeight * 0.55);
+  const nodes = document.querySelectorAll(ANCHOR_BLOCK_SEL);
   let straddling = null;
   for (const el of nodes) {
-    if (el.offsetParent === null) continue;
-    if (el.closest('details:not([open]), .fold:not(.open), .step.hide, .step.wait .step-b')) continue;
+    if (!isNodeVisibleInReadingFlow(el)) continue;
     const r = el.getBoundingClientRect();
-    if (r.height <= 0 || r.bottom <= headerBottom + 2) continue;
+    if (r.height <= 0 || r.bottom <= headerBottom + 12) continue;
     const fallbackEl = el.closest('.fold, details, .ex, .practice') || el.parentElement;
-    if (r.top >= headerBottom - 36 && r.top <= maxTop) {
-      return { el, fallbackEl, top: r.top, headerBottom, offsetRatio: 0 };
+    if (r.top >= headerBottom + 2 && r.top <= maxTop) {
+      return { kind: 'block', blockEl: el, blockTop: r.top, blockRatio: 0, fallbackEl, headerBottom, refY };
     }
-    if (r.top < headerBottom - 36 && !straddling) {
-      straddling = { el, fallbackEl, top: r.top, headerBottom, offsetRatio: (headerBottom - r.top) / Math.max(1, r.height) };
+    if (r.top < headerBottom + 2 && !straddling) {
+      straddling = {
+        kind: 'block',
+        blockEl: el,
+        blockTop: r.top,
+        blockRatio: (refY - r.top) / Math.max(1, r.height),
+        fallbackEl,
+        headerBottom,
+        refY
+      };
     }
     if (r.top > maxTop) break;
   }
   return straddling;
 }
-function withScrollLock(mutateFn) {
-  const snap = findReadingAnchor();
-  mutateFn();
+
+function restoreReadingAnchor(snap) {
   if (!snap) return;
-  let target = (snap.el && snap.el.offsetParent !== null) ? snap.el : null;
-  let useRatio = snap.offsetRatio;
-  let refTop = snap.top;
-  if (!target && snap.fallbackEl && snap.fallbackEl.offsetParent !== null) {
-    target = snap.fallbackEl;
-    useRatio = 0;
-    refTop = snap.headerBottom + 6;
+  const curHeaderBottom = Math.round(document.querySelector('.topbar')?.getBoundingClientRect().bottom || snap.headerBottom || 52);
+  const headerShift = curHeaderBottom - (snap.headerBottom || curHeaderBottom);
+  let delta = null;
+
+  if (snap.kind === 'caret' && snap.caret) {
+    const crect = getCaretRect(snap.caret);
+    if (crect) {
+      delta = crect.top - (snap.savedTop + headerShift);
+    }
   }
-  if (!target) return;
-  const r2 = target.getBoundingClientRect();
-  const desiredTop = useRatio > 0 ? (snap.headerBottom - useRatio * r2.height) : refTop;
-  const delta = r2.top - desiredTop;
-  if (Math.abs(delta) > 0.5) {
-    window.scrollTo(0, Math.max(0, Math.round(window.scrollY + delta)));
+  if (delta === null && snap.blockEl && isNodeVisibleInReadingFlow(snap.blockEl)) {
+    const r2 = snap.blockEl.getBoundingClientRect();
+    if (r2.height > 0) {
+      const desiredTop = snap.blockRatio > 0
+        ? ((snap.refY + headerShift) - snap.blockRatio * r2.height)
+        : (snap.blockTop + headerShift);
+      delta = r2.top - desiredTop;
+    }
+  }
+  if (delta === null && snap.fallbackEl && isNodeVisibleInReadingFlow(snap.fallbackEl)) {
+    const rf = snap.fallbackEl.getBoundingClientRect();
+    delta = rf.top - (curHeaderBottom + 12);
+  }
+  if (delta !== null && Math.abs(delta) > 0.5) {
+    const nextY = Math.max(0, Math.round(window.scrollY + delta));
+    lastProgrammaticY = nextY;
+    window.scrollTo(0, nextY);
+  } else {
+    lastProgrammaticY = Math.round(window.scrollY);
+  }
+}
+
+function syncMainMetrics() {
+  if (!mainPageEl) return;
+  const r = mainPageEl.getBoundingClientRect();
+  lastMainW = Math.round(r.width);
+  lastMainH = Math.round(r.height);
+  lastWinW = window.innerWidth;
+}
+
+function withScrollLock(mutateFn) {
+  const snap = (savedReadingAnchor && isAtProgrammaticY())
+    ? savedReadingAnchor
+    : (captureReadingAnchor() || savedReadingAnchor);
+  if (snap) savedReadingAnchor = snap;
+  mutateFn();
+  restoreReadingAnchor(snap);
+  syncMainMetrics();
+}
+
+function clearStaleHash() {
+  if (location.hash && window.history && history.replaceState) {
+    try { history.replaceState(null, '', location.pathname + location.search); } catch (_) {}
   }
 }
 
@@ -2307,6 +2455,41 @@ window.addEventListener('touchend', e => {
   }
 }, { passive: true });
 window.addEventListener('touchcancel', () => { isPinching = false; }, { passive: true });
+window.addEventListener('wheel', () => { lastProgrammaticY = null; }, { passive: true });
+window.addEventListener('touchmove', e => {
+  if (!e.touches || e.touches.length < 2) lastProgrammaticY = null;
+}, { passive: true });
+if (mainPageEl) {
+  mainPageEl.addEventListener('click', e => {
+    if (e.target.closest('.fold-btn, summary, .btn-go, [data-em], [data-h], .opt')) {
+      lastLocalToggleAt = performance.now();
+    }
+  }, true);
+}
+if (mainPageEl && typeof ResizeObserver !== 'undefined') {
+  const mainRO = new ResizeObserver(() => {
+    if (isPinching || (window.visualViewport && window.visualViewport.scale > 1.02)) return;
+    const r = mainPageEl.getBoundingClientRect();
+    const curW = Math.round(r.width);
+    const curH = Math.round(r.height);
+    const curWinW = window.innerWidth;
+    const widthChanged = Math.abs(curW - lastMainW) >= 2 || Math.abs(curWinW - lastWinW) >= 2;
+    const heightChanged = Math.abs(curH - lastMainH) >= 4;
+    lastMainW = curW;
+    lastMainH = curH;
+    lastWinW = curWinW;
+    if (!widthChanged && !heightChanged) return;
+    if (!widthChanged && (performance.now() - lastLocalToggleAt < 450)) {
+      syncReadProg();
+      return;
+    }
+    if (savedReadingAnchor && window.scrollY > 12) {
+      restoreReadingAnchor(savedReadingAnchor);
+    }
+    syncReadProg();
+  });
+  mainRO.observe(mainPageEl);
+}
 
 // 1. 阅读档位：exam(考场速通) / std(标准) / deep(深入理解)
 const rank = { exam: 1, std: 2, deep: 3 };
@@ -2550,16 +2733,30 @@ window.addEventListener('scroll', () => {
     if (isPinching) return;
     if (!window.visualViewport || window.visualViewport.scale <= 1.02) {
       syncToc();
+      if (!isAtProgrammaticY()) {
+        lastProgrammaticY = null;
+        savedReadingAnchor = captureReadingAnchor();
+        if (initialHashY !== null && Math.abs(window.scrollY - initialHashY) > 120) {
+          clearStaleHash();
+          initialHashY = null;
+        }
+      }
     }
     syncReadProg();
   });
 }, { passive: true });
 window.addEventListener('resize', () => {
   if (isPinching || (window.visualViewport && window.visualViewport.scale > 1.02)) return;
+  if (savedReadingAnchor && window.scrollY > 12 && Math.abs(window.innerWidth - lastWinW) >= 2) {
+    restoreReadingAnchor(savedReadingAnchor);
+  }
+  syncMainMetrics();
   syncReadProg();
 }, { passive: true });
 syncToc();
 syncReadProg();
+syncMainMetrics();
+savedReadingAnchor = captureReadingAnchor();
 
 // 6b. 平板竖屏抽屉目录控制（iPad mini 8 竖屏 / 分屏一键滑出，选节自动收起）
 const tocBtn = document.getElementById('tocBtn');
@@ -2571,10 +2768,13 @@ function setTocDrawer(open) {
   if (tocBtn) tocBtn.setAttribute('aria-expanded', open ? 'true' : 'false');
 }
 function setTocPinned(pinned, persist = true) {
-  document.body.classList.toggle('toc-pinned', pinned);
-  if (tocPin) tocPin.textContent = pinned ? '收起侧栏' : '固定侧栏';
-  if (pinned) setTocDrawer(false);
-  if (persist) safeSetPref('v3_toc_pin', pinned ? '1' : '0');
+  const run = () => {
+    document.body.classList.toggle('toc-pinned', pinned);
+    if (tocPin) tocPin.textContent = pinned ? '收起侧栏' : '固定侧栏';
+    if (pinned) setTocDrawer(false);
+    if (persist) safeSetPref('v3_toc_pin', pinned ? '1' : '0');
+  };
+  if (persist) withScrollLock(run); else run();
 }
 if (tocBtn) tocBtn.addEventListener('click', () => {
   if (document.body.classList.contains('toc-pinned') && window.innerWidth >= 960) {
@@ -2587,25 +2787,54 @@ if (tocPin) tocPin.addEventListener('click', () => setTocPinned(!document.body.c
 if (tocClose) tocClose.addEventListener('click', () => setTocDrawer(false));
 if (tocMask) tocMask.addEventListener('click', () => setTocDrawer(false));
 
-// 7. 页内锚点跳转若落在折叠块内，自动展开所在折叠块
+// 7. 页内锚点跳转：展开所在折叠块、精准定位且不残留粘性 #hash（根治 iPadOS WebKit 缩放重排时回弹至节首）
 function revealHashTarget(hash) {
-  if (!hash || hash.length < 2) return;
+  if (!hash || hash.length < 2) return null;
   const target = document.getElementById(decodeURIComponent(hash.slice(1)));
-  if (!target) return;
+  if (!target) return null;
   let cur = target;
   while (cur && cur !== document.body) {
     if (cur.classList && cur.classList.contains('fold')) cur.classList.add('open');
     cur = cur.parentElement;
   }
+  return target;
+}
+function scrollToAnchorTarget(hash) {
+  const target = revealHashTarget(hash);
+  if (!target) return;
+  const topbarH = Math.round(document.querySelector('.topbar')?.getBoundingClientRect().height || 52);
+  const y = Math.max(0, Math.round(window.scrollY + target.getBoundingClientRect().top - topbarH - 12));
+  clearStaleHash();
+  initialHashY = null;
+  lastProgrammaticY = null;
+  window.scrollTo(0, y);
+  syncMainMetrics();
+  savedReadingAnchor = captureReadingAnchor();
+  syncToc();
+  syncReadProg();
 }
 document.querySelectorAll('a[href^="#"]').forEach(a => {
-  a.addEventListener('click', () => {
-    revealHashTarget(a.getAttribute('href'));
+  a.addEventListener('click', e => {
+    const href = a.getAttribute('href');
+    if (!href || href === '#') return;
+    const target = document.getElementById(decodeURIComponent(href.slice(1)));
+    if (!target) return;
+    e.preventDefault();
     if (a.closest('.toc')) setTocDrawer(false);
+    scrollToAnchorTarget(href);
   });
 });
-window.addEventListener('hashchange', () => revealHashTarget(location.hash));
-if (location.hash) revealHashTarget(location.hash);
+window.addEventListener('hashchange', () => {
+  revealHashTarget(location.hash);
+  initialHashY = location.hash ? window.scrollY : null;
+});
+if (location.hash) {
+  revealHashTarget(location.hash);
+  initialHashY = window.scrollY;
+  window.addEventListener('load', () => {
+    if (location.hash) initialHashY = window.scrollY;
+  }, { once: true });
+}
 
 // 8. 类 ADHD 阅读辅助：骨架锚点层次 + 个体化抗拥挤排版面板 (Aa) + 含邻句衔接窗的聚光导读
 function safeGetPref(k) { try { return localStorage.getItem(k); } catch (_) { return null; } }
