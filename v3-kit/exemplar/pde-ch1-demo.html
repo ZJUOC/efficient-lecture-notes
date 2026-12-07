@@ -2576,10 +2576,12 @@ function refreshSpotUnits() {
   document.querySelectorAll('.spot-unit').forEach(el => el.classList.remove('spot-unit', 'spot-cur', 'spot-near'));
   if (!spotOn) { spotUnits = []; return; }
   const raw = Array.from(document.querySelectorAll('main ' + SPOT_SELECTOR.split(',').join(', main ')));
-  // 仅保留叶子级可见微块（避免父子同挂 .spot-unit 产生透明度叠乘）
+  // 仅保留叶子级可见微块（显式过滤未展开的 details / fold / 分步隐藏块，避免现代浏览器 content-visibility: hidden 下 offsetParent 非空误纳入）
+  const isSpotVisible = el =>
+    el.offsetParent !== null && !el.closest('details:not([open]), .fold:not(.open), .step.hide, .step.wait .step-b');
   spotUnits = raw.filter(el => {
-    if (el.offsetParent === null) return false;
-    return !raw.some(other => other !== el && el.contains(other) && other.offsetParent !== null);
+    if (!isSpotVisible(el)) return false;
+    return !raw.some(other => other !== el && el.contains(other) && isSpotVisible(other));
   });
   spotUnits.forEach((el, i) => {
     el.classList.add('spot-unit');
