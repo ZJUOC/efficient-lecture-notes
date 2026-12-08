@@ -544,6 +544,18 @@ def enhance_body(draft_html: str) -> tuple[str, str, str]:
                 st["class"] = list(dict.fromkeys((st.get("class") or []) + ["step-tag", cls]))
                 break
 
+    # 4b. 修复 Pandoc MathML 在 Chromium/WebKit MathML Core 下的拉伸括号失配：
+    # 当 \big/\Big/\bigg/\Bigg 括号或求值竖线作为 <msubsup>/<msub>/<msup> 的裸底子元素时，
+    # MathML Core 规范要求 <mo stretchy="true" minsize="..."> 必须位于 <mrow> 内才会按 minsize 拉伸。
+    for script_tag in main.find_all(["msubsup", "msub", "msup"]):
+        el_children = [c for c in script_tag.children if getattr(c, "name", None)]
+        if not el_children:
+            continue
+        base = el_children[0]
+        if base.name == "mo" and (base.has_attr("minsize") or base.has_attr("maxsize")):
+            mrow = soup.new_tag("mrow")
+            base.wrap(mrow)
+
     # 5. 所有 table 包裹 .tbl-wrap 并赋 class="clean"
     for tbl in list(main.find_all("table")):
         if tbl.parent and "tbl-wrap" in (tbl.parent.get("class") or []):
