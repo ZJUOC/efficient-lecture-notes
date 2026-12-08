@@ -1139,23 +1139,103 @@ figure.pic figcaption {
 
 dialog#zoomDlg {
   border: 1px solid var(--line-2);
-  border-radius: 12px;
-  padding: 18px;
-  max-width: 92%;
-  max-height: 780px;
+  border-radius: 14px;
+  padding: 14px 16px 16px;
+  width: min(96vw, 1360px);
+  max-width: 96vw;
+  max-height: 94vh;
+  max-height: 94dvh;
   background: #fff;
-  box-shadow: 0 20px 60px rgba(0, 0, 0, 0.25);
+  box-shadow: 0 22px 64px rgba(0, 0, 0, 0.30);
+  overflow: hidden;
 }
-dialog#zoomDlg::backdrop { background: rgba(15, 20, 30, 0.55); }
-dialog#zoomDlg img { max-width: 100%; max-height: 620px; display: block; margin: 0 auto; }
+dialog#zoomDlg[open] {
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+}
+dialog#zoomDlg::backdrop { background: rgba(15, 20, 30, 0.62); }
+.zoom-bar {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+  flex-wrap: wrap;
+  font-family: var(--sans);
+  padding-bottom: 8px;
+  border-bottom: 1px solid var(--line);
+}
+.zoom-tools {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+}
+.zoom-pct {
+  font-family: var(--mono);
+  font-size: 12.5px;
+  color: var(--ink-2);
+  min-width: 44px;
+  text-align: center;
+}
+.zoom-stage {
+  flex: 1 1 auto;
+  min-height: 220px;
+  max-height: 74vh;
+  max-height: 74dvh;
+  overflow: auto;
+  -webkit-overflow-scrolling: touch;
+  overscroll-behavior: contain;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  background: #fafaf8;
+  border: 1px solid var(--line);
+  border-radius: 10px;
+  padding: 12px;
+  touch-action: pan-x pan-y pinch-zoom;
+}
+.zoom-stage.zoomed {
+  display: block;
+}
+dialog#zoomDlg img {
+  display: block;
+  margin: 0 auto;
+  width: 100%;
+  height: auto;
+  max-height: 70vh;
+  max-height: 70dvh;
+  object-fit: contain;
+  cursor: zoom-in;
+  transition: width 0.14s ease;
+}
+.zoom-stage.zoomed img {
+  max-height: none;
+  height: auto;
+  object-fit: initial;
+  cursor: zoom-out;
+}
 dialog#zoomDlg .zcap {
-  font-family: var(--sans); font-size: 13px; color: var(--ink-2);
-  text-align: center; margin-top: 10px;
+  font-family: var(--sans);
+  font-size: 13.5px;
+  color: var(--ink-2);
+  text-align: center;
+  line-height: 1.6;
 }
+dialog#zoomDlg .zcap figcaption::after { display: none; }
 dialog#zoomDlg button {
-  display: block; margin: 12px auto 0; border: 1px solid var(--line-2);
-  background: var(--bg); color: var(--ink); font: 500 12.5px var(--sans);
-  padding: 5px 14px; border-radius: 6px; cursor: pointer;
+  border: 1px solid var(--line-2);
+  background: var(--bg);
+  color: var(--ink);
+  font: 600 13px var(--sans);
+  padding: 6px 13px;
+  border-radius: 7px;
+  cursor: pointer;
+}
+dialog#zoomDlg button:hover { border-color: var(--ink-2); }
+dialog#zoomDlg button.z-close {
+  background: var(--ink);
+  border-color: var(--ink);
+  color: #fff;
 }
 
 /* 可选交互图示容器样式 */
@@ -1391,9 +1471,9 @@ dialog#zoomDlg button {
   }
   #spotCount { font-size: 13.5px; }
   dialog#zoomDlg button {
-    min-height: 42px;
-    padding: 8px 22px;
-    font-size: 14.5px;
+    min-height: 40px;
+    padding: 7px 14px;
+    font-size: 14px;
   }
 }
 /* 竖屏平板 (601px–900px) 顶栏紧凑单行恒高，杜绝滚动切章时顶栏换行引起整页上下跳动 */
@@ -20355,9 +20435,19 @@ III 类 Robin 边界条件里的常数取什么正负号，所有本征值必然
 </div>
 
 <dialog id="zoomDlg">
-  <img id="zImg" alt="" />
+  <div class="zoom-bar">
+    <div class="zoom-tools">
+      <button type="button" id="zOut" aria-label="缩小">−</button>
+      <span class="zoom-pct" id="zPct">适应</span>
+      <button type="button" id="zIn" aria-label="放大">＋</button>
+      <button type="button" id="zReset">还原</button>
+    </div>
+    <button type="button" class="z-close" onclick="document.getElementById('zoomDlg').close()">关闭</button>
+  </div>
+  <div class="zoom-stage" id="zStage">
+    <img id="zImg" alt="" />
+  </div>
   <div class="zcap" id="zCap"></div>
-  <button type="button" onclick="document.getElementById('zoomDlg').close()">关闭</button>
 </dialog>
 
 <div id="spotHud" role="region" aria-label="聚光导读控制">
@@ -20723,20 +20813,39 @@ window.addEventListener('scroll', () => {
   }
 }, { passive: true });
 
-// 3. 原图点击放大（适配 Safari 动态可视高度）
+// 3. 原图点击真正放大 + 无级缩放灯箱（SVG/位图均按视口拉满放大，支持 +/- 与轻触切换倍率）
 const dlg = document.getElementById('zoomDlg');
+const zStage = document.getElementById('zStage');
+const zImg = document.getElementById('zImg');
+const zPct = document.getElementById('zPct');
+let zScale = 1;
+function applyZoomScale(scale) {
+  zScale = Math.max(1, Math.min(3.5, Math.round(scale * 100) / 100));
+  if (zScale <= 1.01) {
+    zStage.classList.remove('zoomed');
+    zImg.style.width = '100%';
+    if (zPct) zPct.textContent = '适应';
+  } else {
+    zStage.classList.add('zoomed');
+    zImg.style.width = Math.round(zScale * 100) + '%';
+    if (zPct) zPct.textContent = Math.round(zScale * 100) + '%';
+  }
+}
+document.getElementById('zIn')?.addEventListener('click', () => applyZoomScale(zScale < 1.01 ? 1.6 : zScale + 0.4));
+document.getElementById('zOut')?.addEventListener('click', () => applyZoomScale(zScale <= 1.4 ? 1 : zScale - 0.4));
+document.getElementById('zReset')?.addEventListener('click', () => applyZoomScale(1));
+zImg?.addEventListener('click', () => applyZoomScale(zScale <= 1.01 ? 1.8 : 1));
 document.querySelectorAll('main figure img').forEach(img => {
   img.addEventListener('click', () => {
-    const zImg = document.getElementById('zImg');
     zImg.src = img.src;
     zImg.alt = img.alt;
-    const vh = window.visualViewport ? window.visualViewport.height : window.innerHeight;
-    zImg.style.maxHeight = Math.max(220, Math.round(vh * 0.72)) + 'px';
+    applyZoomScale(1);
     const cap = img.closest('figure') ? img.closest('figure').querySelector('figcaption') : null;
     const zCap = document.getElementById('zCap');
     zCap.innerHTML = '';
     if (cap) zCap.appendChild(cap.cloneNode(true));
     dlg.showModal();
+    if (zStage) { zStage.scrollTop = 0; zStage.scrollLeft = 0; }
   });
 });
 dlg.addEventListener('click', e => { if (e.target === dlg) dlg.close(); });
