@@ -206,40 +206,109 @@ html[data-anchor="tint"] h4 strong {
   padding: 0;
 }
 
-/* 章节与习题标题层次更醒目 */
+/* 书刊级三层排版标题体系（去 CSDN/公众号左竖条渐变底纹，靠留白、字重、无衬线编号与衬线标题反差建立层次） */
 .page h2 {
-  font-size: 1.36em;
-  line-height: 1.4;
-  margin: 46px 0 18px;
-  padding: 18px 0 10px;
-  border-top: 2px solid var(--line-2);
+  font-size: 1.46em;
+  line-height: 1.34;
+  margin: 0 0 20px;
+  padding: 0 0 14px;
+  border-top: 0;
   border-bottom: 1px solid var(--line);
-  color: #161c26;
+  color: #111827;
+  font-weight: 760;
+  letter-spacing: -0.015em;
+  position: relative;
+}
+.page article.chapter:first-of-type {
+  margin-top: 34px;
+}
+.page h2::after {
+  content: "";
+  position: absolute;
+  left: 0;
+  bottom: -1px;
+  width: 44px;
+  height: 2.5px;
+  background: #1e232b;
+  border-radius: 2px;
+}
+.page h2 .u-kicker {
+  display: block;
+  font-family: var(--sans);
+  font-size: 0.46em;
+  font-weight: 700;
+  letter-spacing: 0.14em;
+  text-transform: uppercase;
+  color: var(--purple);
+  margin-bottom: 6px;
 }
 .page article.chapter:first-of-type h2 {
-  margin-top: 26px;
+  margin-top: 28px;
 }
 .page h3 {
-  font-size: 1.12em;
-  line-height: 1.48;
-  margin: 34px 0 14px;
-  padding: 7px 14px;
-  border-left: 4.5px solid var(--purple);
-  background: linear-gradient(90deg, rgba(110, 74, 156, 0.075) 0%, rgba(110, 74, 156, 0.015) 68%, transparent 100%);
-  border-radius: 0 8px 8px 0;
-  color: #1a2130;
+  display: flex;
+  align-items: baseline;
+  gap: 10px;
+  font-size: 1.18em;
+  line-height: 1.44;
+  margin: 40px 0 16px;
+  padding: 0 0 9px;
+  border-bottom: 1px solid var(--line);
+  color: #141a24;
+  font-weight: 730;
+  letter-spacing: -0.01em;
+  position: relative;
+}
+.page h3::after {
+  content: "";
+  position: absolute;
+  left: 0;
+  bottom: -1px;
+  width: 28px;
+  height: 2px;
+  background: var(--purple);
+  border-radius: 2px;
+}
+.page h3 .sec-num {
+  font-family: var(--sans);
+  font-variant-numeric: tabular-nums;
+  font-size: 0.84em;
+  font-weight: 750;
+  color: var(--purple);
+  letter-spacing: 0.01em;
+  flex-shrink: 0;
+}
+.page h3 .sec-txt {
+  min-width: 0;
 }
 .page h4 {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: baseline;
+  gap: 8px;
   font-size: 0.98em;
   line-height: 1.5;
-  margin: 26px 0 8px;
-  padding: 4px 10px;
-  border-left: 3.5px solid var(--amber);
-  background: rgba(254, 249, 239, 0.85);
-  border-radius: 0 6px 6px 0;
+  margin: 30px 0 10px;
+  padding: 0;
   font-family: var(--sans);
   font-weight: 700;
-  color: #8a4b08;
+  color: #1e232b;
+}
+.page h4 .ex-num {
+  display: inline-block;
+  font-family: var(--sans);
+  font-variant-numeric: tabular-nums;
+  font-size: 0.82em;
+  font-weight: 700;
+  color: #9a5314;
+  background: #ffffff;
+  border: 1.5px solid #dfbe95;
+  padding: 1px 9px;
+  border-radius: 999px;
+  flex-shrink: 0;
+}
+.page h4 .ex-txt {
+  color: #1e232b;
 }
 .page hr {
   border: 0;
@@ -589,6 +658,50 @@ def enhance_body(draft_html: str) -> tuple[str, str, str]:
                 inner.append(sib.extract())
             det.append(inner)
 
+    # 6b. 书刊级标题结构美化：把 h2 单元号升格为顶部小眉标，h3 节号与 h4 习题号转为独立无衬线编号
+    for h2_el in main.find_all("h2"):
+        full_t = re.sub(r"\s+", " ", h2_el.get_text(" ")).strip()
+        m = re.match(r"^(\d+)\s+(.+)$", full_t)
+        if m and not h2_el.find("math"):
+            num, title_rest = m.group(1), m.group(2)
+            h2_el.clear()
+            kicker = soup.new_tag("span", attrs={"class": "u-kicker"})
+            kicker.string = f"UNIT {int(num):02d} · 第 {num} 单元"
+            h2_el.append(kicker)
+            h2_el.append(NavigableString(title_rest))
+
+    for h3_el in main.find_all("h3"):
+        first_node = h3_el.contents[0] if h3_el.contents else None
+        if isinstance(first_node, NavigableString):
+            m = re.match(r"^\s*(\d+\.\d+|P\d+|C)\s+(.+)$", str(first_node), re.S)
+            if m:
+                num, rest = m.group(1), m.group(2)
+                num_span = soup.new_tag("span", attrs={"class": "sec-num"})
+                num_span.string = num
+                txt_span = soup.new_tag("span", attrs={"class": "sec-txt"})
+                txt_span.append(NavigableString(rest))
+                for sib in list(h3_el.contents[1:]):
+                    txt_span.append(sib.extract())
+                h3_el.clear()
+                h3_el.append(num_span)
+                h3_el.append(txt_span)
+
+    for h4_el in main.find_all("h4"):
+        first_node = h4_el.contents[0] if h4_el.contents else None
+        if isinstance(first_node, NavigableString):
+            m = re.match(r"^\s*(习题\s*\d+)\s*·\s*(.+)$", str(first_node), re.S)
+            if m:
+                num, rest = m.group(1).strip(), m.group(2)
+                num_span = soup.new_tag("span", attrs={"class": "ex-num"})
+                num_span.string = num
+                txt_span = soup.new_tag("span", attrs={"class": "ex-txt"})
+                txt_span.append(NavigableString(rest))
+                for sib in list(h4_el.contents[1:]):
+                    txt_span.append(sib.extract())
+                h4_el.clear()
+                h4_el.append(num_span)
+                h4_el.append(txt_span)
+
     # 7. 构建左侧可折叠 16 单元分组目录，并将每个 h2 单元包裹进 <article class="chapter">
     toc_parts = []
     # 将 main 的顶层节点按 h2 切分
@@ -619,7 +732,17 @@ def enhance_body(draft_html: str) -> tuple[str, str, str]:
     for idx, (h2, body_nodes) in enumerate(chapters):
         h2_id = h2.get("id") or f"unit-{idx}"
         h2["id"] = h2_id
-        h2_title = re.sub(r"\s+", " ", h2.get_text(" ")).strip()
+        # 从 h2 提取干净目录文本（去掉 UNIT XX 眉标前缀，还原 "6 Duhamel..."）
+        kicker_el = h2.find(class_="u-kicker")
+        if kicker_el:
+            km = re.search(r"第\s*(\d+)\s*单元", kicker_el.get_text())
+            rest_txt = "".join(
+                str(c) if isinstance(c, NavigableString) else c.get_text(" ")
+                for c in h2.contents if c is not kicker_el
+            )
+            h2_title = re.sub(r"\s+", " ", (f"{km.group(1)} " if km else "") + rest_txt).strip()
+        else:
+            h2_title = re.sub(r"\s+", " ", h2.get_text(" ")).strip()
         if idx == 0:
             first_crumb = h2_title
 
