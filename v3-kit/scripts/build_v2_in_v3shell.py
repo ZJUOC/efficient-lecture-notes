@@ -106,6 +106,12 @@ HYBRID_EXTRA_CSS = r"""
   border-left: 5px solid var(--tone);
   border-radius: 0 10px 10px 0;
   box-shadow: 0 2px 8px rgba(24, 30, 42, 0.035);
+  min-width: 0;
+  max-width: 100%;
+}
+.block li, .block p, .det-inner, .det-inner li, .det-inner p {
+  min-width: 0;
+  max-width: 100%;
 }
 .block-title {
   display: flex;
@@ -381,8 +387,8 @@ table.clean {
 }
 table.clean th,
 table.clean td {
-  min-width: 5.5em;
-  padding: 10px 12px;
+  min-width: 3.4em;
+  padding: 9px 11px;
 }
 table.clean th {
   background: #eef2f7;
@@ -543,7 +549,7 @@ table.clean tr:last-child td { border-bottom: 0; }
   .block-title { font-size: 0.90em; }
   table.clean th, table.clean td {
     padding: 8px 9px;
-    min-width: 84px;
+    min-width: 68px;
   }
 }
 @media print {
@@ -633,6 +639,54 @@ def enhance_body(draft_html: str) -> tuple[str, str, str]:
         if base.name == "mo" and (base.has_attr("minsize") or base.has_attr("maxsize")):
             mrow = soup.new_tag("mrow")
             base.wrap(mrow)
+
+    # 4c. 补齐所有裸露的 <math display="block">（如 <li> 或 <p> 内的展示型公式）的 .display.math 容器，
+    # 确保全部 685 处展示型公式统一享有自适应字号缩放与触控横滑保护，绝不冲出卡片右边框。
+    for m_el in list(main.find_all("math", attrs={"display": "block"})):
+        if m_el.find_parent(class_="display"):
+            continue
+        wrap_span = soup.new_tag("span", attrs={"class": ["math", "display"]})
+        m_el.wrap(wrap_span)
+
+    # 4d. 修复 Pandoc 在 <mover> 中输出的组合变音符号（如 U+0303 导致 iPad/WebKit 下 \tilde f 的波浪线左偏飞出）：
+    # 转为标准间距数学重音符并显式声明 accent="true"。
+    COMBINING_ACCENT_MAP = {
+        "\u0303": "\u02dc",  # combining tilde -> small tilde ˜
+        "\u0302": "\u02c6",  # combining circumflex -> modifier circumflex ˆ
+        "\u0307": "\u02d9",  # combining dot above -> dot above ˙
+        "\u0308": "\u00a8",  # combining diaeresis -> diaeresis ¨
+        "\u0304": "\u00af",  # combining macron -> macron ¯
+    }
+    for mv in main.find_all("mover"):
+        el_children = [c for c in mv.children if getattr(c, "name", None)]
+        if len(el_children) != 2:
+            continue
+        acc_el = el_children[1]
+        if acc_el.name == "mo":
+            acc_txt = acc_el.get_text()
+            if acc_txt in COMBINING_ACCENT_MAP:
+                acc_el.string = COMBINING_ACCENT_MAP[acc_txt]
+                acc_el["stretchy"] = "false"
+                mv["accent"] = "true"
+
+    # 4e. 修复 Pandoc texmath 将下标导数撇号（如 P_n'、T_n''、J_\nu'）误解析为下标右上角
+    # <msub><base><msup><sub><mo>′/″</mo></msup></msub> 的经典缺陷，还原为 <msubsup><base><sub><mo>′/″</mo></msubsup>。
+    PRIME_CHARS = {"\u2032", "\u2033", "\u2034", "'"}
+    for msub in list(main.find_all("msub")):
+        ch = [c for c in msub.children if getattr(c, "name", None)]
+        if len(ch) == 2 and ch[1].name == "msup":
+            sup_ch = [c for c in ch[1].children if getattr(c, "name", None)]
+            if (
+                len(sup_ch) == 2
+                and sup_ch[1].name == "mo"
+                and sup_ch[1].get_text()
+                and set(sup_ch[1].get_text()) <= PRIME_CHARS
+            ):
+                msubsup = soup.new_tag("msubsup")
+                msubsup.append(ch[0].extract())
+                msubsup.append(sup_ch[0].extract())
+                msubsup.append(sup_ch[1].extract())
+                msub.replace_with(msubsup)
 
     # 5. 所有 table 包裹 .tbl-wrap 并赋 class="clean"
     for tbl in list(main.find_all("table")):
@@ -880,7 +934,9 @@ def build(draft_path: Path, out_path: Path):
     box.classList.toggle('scrolled-end', atEnd);
   }
   function fitScope(root) {
-    const boxes = (root || document).querySelectorAll('main .display.math');
+    const boxes = root
+      ? root.querySelectorAll('.display.math')
+      : document.querySelectorAll('main .display.math');
     for (const box of boxes) {
       if (box.offsetParent === null) continue;
       const m = box.querySelector('math[display="block"]');
@@ -889,12 +945,13 @@ def build(draft_path: Path, out_path: Path):
       box.classList.remove('is-scrollable', 'scrolled-end');
       const cw = box.clientWidth - 10;
       if (cw <= 40) continue;
-      const mw = m.getBoundingClientRect().width;
+      const mw = Math.max(m.getBoundingClientRect().width, m.scrollWidth || 0);
       if (mw > cw + 1) {
         const ratio = cw / mw;
-        const scale = Math.max(MIN_SCALE, ratio * 0.985);
+        const scale = Math.max(MIN_SCALE, ratio * 0.98);
         m.style.fontSize = (BASE_EM * scale).toFixed(3) + 'em';
-        if (m.getBoundingClientRect().width > cw + 2) {
+        const mw2 = Math.max(m.getBoundingClientRect().width, m.scrollWidth || 0);
+        if (mw2 > cw + 2) {
           box.classList.add('is-scrollable');
           syncScrollHint(box);
         }
