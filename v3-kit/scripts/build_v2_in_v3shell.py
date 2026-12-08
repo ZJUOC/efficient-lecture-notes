@@ -256,8 +256,9 @@ html[data-anchor="tint"] h4 strong {
   font-size: 0.94em;
 }
 
-/* 展示型公式与 MathML（平板横滑不撑破页面，块内背景干净） */
+/* 展示型公式与 MathML（自动矢量适配宽度防裁切，超长式保留触控横滑与右缘渐隐提示） */
 .display.math {
+  position: relative;
   display: block;
   max-width: 100%;
   overflow-x: auto;
@@ -265,18 +266,26 @@ html[data-anchor="tint"] h4 strong {
   -webkit-overflow-scrolling: touch;
   overscroll-behavior-x: contain;
   margin: 16px 0;
-  padding: 8px 4px;
+  padding: 8px 6px;
   scrollbar-width: thin;
 }
 .block .display.math {
   margin: 12px 0;
-  padding: 6px 2px;
+  padding: 6px 4px;
+}
+.display.math.is-scrollable {
+  -webkit-mask-image: linear-gradient(90deg, #000 0%, #000 calc(100% - 26px), transparent 100%);
+  mask-image: linear-gradient(90deg, #000 0%, #000 calc(100% - 26px), transparent 100%);
+}
+.display.math.is-scrollable.scrolled-end {
+  -webkit-mask-image: none;
+  mask-image: none;
 }
 math[display="block"] {
   font-size: 1.07em;
-  margin: auto;
+  margin: 0 auto;
   width: max-content;
-  min-width: 100%;
+  min-width: 0;
   max-width: none;
 }
 
@@ -737,7 +746,73 @@ def build(draft_path: Path, out_path: Path):
         1,
     )
 
-    page = page.replace("{{EXTRA_SCRIPT}}", "")
+    extra_js = r"""<script>
+// 10. 展示型公式自动矢量防裁切（超宽公式在 0.72x–1.0x 间柔和缩小字号保持完整可见；极宽公式在窄屏启用右缘渐隐提示与顺滑横滑）
+(function() {
+  const MIN_SCALE = 0.72;
+  const BASE_EM = 1.07;
+  function syncScrollHint(box) {
+    if (!box.classList.contains('is-scrollable')) return;
+    const atEnd = box.scrollLeft + box.clientWidth >= box.scrollWidth - 4;
+    box.classList.toggle('scrolled-end', atEnd);
+  }
+  function fitScope(root) {
+    const boxes = (root || document).querySelectorAll('main .display.math');
+    for (const box of boxes) {
+      if (box.offsetParent === null) continue;
+      const m = box.querySelector('math[display="block"]');
+      if (!m) continue;
+      m.style.fontSize = '';
+      box.classList.remove('is-scrollable', 'scrolled-end');
+      const cw = box.clientWidth - 10;
+      if (cw <= 40) continue;
+      const mw = m.getBoundingClientRect().width;
+      if (mw > cw + 1) {
+        const ratio = cw / mw;
+        const scale = Math.max(MIN_SCALE, ratio * 0.985);
+        m.style.fontSize = (BASE_EM * scale).toFixed(3) + 'em';
+        if (m.getBoundingClientRect().width > cw + 2) {
+          box.classList.add('is-scrollable');
+          syncScrollHint(box);
+        }
+      }
+    }
+  }
+  window.fitDisplayMath = fitScope;
+  document.querySelectorAll('main .display.math').forEach(box => {
+    box.addEventListener('scroll', () => syncScrollHint(box), { passive: true });
+  });
+  let fitTimer = 0;
+  function scheduleFit(root) {
+    if (fitTimer) cancelAnimationFrame(fitTimer);
+    fitTimer = requestAnimationFrame(() => {
+      fitTimer = 0;
+      fitScope(root);
+    });
+  }
+  if (document.fonts && document.fonts.ready) {
+    document.fonts.ready.then(() => scheduleFit());
+  }
+  scheduleFit();
+  window.addEventListener('resize', () => {
+    if (typeof isPinching !== 'undefined' && isPinching) return;
+    if (window.visualViewport && window.visualViewport.scale > 1.02) return;
+    scheduleFit();
+  }, { passive: true });
+  document.querySelectorAll('main details').forEach(d => {
+    d.addEventListener('toggle', () => { if (d.open) scheduleFit(d); });
+  });
+  if (window.v3Hooks && window.v3Hooks.onMode) {
+    window.v3Hooks.onMode.push(() => scheduleFit());
+  }
+  document.querySelectorAll('[data-fsize-opt], [data-crowd-opt], #tocPin').forEach(btn => {
+    btn.addEventListener('click', () => {
+      withScrollLock(() => fitScope());
+    });
+  });
+})();
+</script>"""
+    page = page.replace("{{EXTRA_SCRIPT}}", extra_js)
 
     out_path.write_text(page, encoding="utf-8")
     print(f"Built hybrid page: {out_path} ({len(page):,} bytes)")
