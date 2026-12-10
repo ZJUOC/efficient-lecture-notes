@@ -1,0 +1,217 @@
+{
+  "schema_version": 2,
+  "golden_thesis": "只要 Agent 动笔前完整精读并锚定同领域高分旧讲义，写出来的讲义在理解性、节奏与排版质量上就不会跑偏。",
+  "two_plane_principle": {
+    "tool_enforced_plane": {
+      "rule": "凡可编译或自动化测试把关的维度，一律交给工具托底，绝不浪费上下文让模型从旧讲义临摹。",
+      "dimensions": [
+        "响应式书刊壳子、五大色块视觉、三档折叠、柔光锚点与 3× 灯箱（build_hybrid.py + hybrid-shell.html）",
+        "MathML Core 6 项硬红线：裸块级公式补包、拉伸括号 <mrow>、重音与物理矢量归中、下标撇号还原、0 merror、0 裸 $（build_hybrid.py + audit_lecture.py）",
+        "四视口（756px md/lg、1158px、1440px）0 横向溢出与 0 公式裁切 + 行号反查（audit_lecture.py --browser）",
+        "结构完整性与量化基线：format_check、coverage_check 100%、example_first/step_tag_ratio、零剧透折叠头、隐私拦截、reference_anchor 有效性",
+        "数学/数值推导与答案正确性（checks/validators/validate_<简称>.py · SymPy 独立验算）"
+      ]
+    },
+    "semantic_reference_plane": {
+      "rule": "模型上下文 100% 留给工具测不出来的语义与理解性，按 S1–S4 四个提纯切片精读（总计 ~6,000 字甜点）。",
+      "budget_chars": "~6000 字（S1 ~1.5k + S2 ~3k + S3 ~1.5k；多单元大书追加 S4 Unit 1）",
+      "slices": {
+        "S1": "宏观主线与标题张力（篇首导言 + 学习路线 + 全书 h2/h3 目录树 + 6 组好坏标题对照）",
+        "S2": "同领域完整无删节黄金单节（动机先行 → 例题拉出理论 → 直觉翻译 → 拆步与折叠详略平衡）",
+        "S3": "讲法微操正反对照（6 组晦涩跳步 ❌ vs 一读就懂 ✅ + 读者三问自查）",
+        "S4": "本课过门禁的 Unit 1 活体锚点（写 Unit 2–N 及派发子代理时锁定全书记号水位与详略尺度）"
+      }
+    }
+  },
+  "domains": {
+    "math": {
+      "label": "数学推导 / 方程 / 复变 / 线代 / 数值",
+      "course_ref": "06-pde",
+      "recommended_mainline": "真题驱动",
+      "do_not_emulate": [
+        "不要从旧讲义临摹 HTML/CSS 样式或 MathML 底层标签（build_hybrid.py 自动生成）",
+        "不要背诵手工宽公式折行阈值（audit_lecture.py --browser 会精确定位溢出到行号）"
+      ],
+      "s1_architecture": {
+        "local": "content/lectures/06-pde/偏微正文1.md",
+        "lines": [1, 85],
+        "toc_sources": [
+          "content/lectures/06-pde/偏微正文1.md",
+          "content/lectures/06-pde/偏微正文2.md",
+          "content/lectures/06-pde/偏微正文3.md"
+        ],
+        "skill_fallback": "exemplars/L1-book-architecture.md",
+        "extra_skill": "gold-specimens/specimen-blueprint-and-titles.md",
+        "what_to_emulate": [
+          "全书如何收敛为一条清晰解题主线（如“如何把各类变式化回标准骨架”），而非松散章节罗列",
+          "标题严格落在“教材严谨骨架 × 主线推进”的平衡点，杜绝枯燥目录或网文花哨词",
+          "篇首导言 + 学习路线 + Unit 0 如何在 30 秒内让读者看懂考法分布与通关路线"
+        ]
+      },
+      "s2_section": {
+        "local": "content/lectures/06-pde/偏微正文2.md",
+        "lines": [817, 1086],
+        "section_name": "6.1 含外力项的波动方程：Duhamel 原理 & 6.2 半无界齐次边界：奇延拓与偶延拓",
+        "skill_fallback": "exemplars/L2-section-math-pde.md",
+        "what_to_emulate": [
+          "动机先行 + 物理/几何直觉翻译（把外力切成瞬时初速度脉冲；把奇延拓译成反相镜面反射波抵消）",
+          "例题/真题自然拉出定理，关键换元与积分限切换写明“这一步凭什么”，杜绝“易得/显然”跳步",
+          "高频变式与边界切换提炼为可复用判别表/易错警示，把纯机械积分折进零剧透 <details> 保持主线紧凑"
+        ]
+      },
+      "s3_pedagogy": {
+        "local": null,
+        "skill_fallback": "exemplars/L3-pedagogy-contrasts.md",
+        "what_to_emulate": [
+          "所有新符号先给直观含义再出场，杜绝未定义先用或后文引用前文折叠答案里的数字",
+          "易错提醒必写“错因机理 + 改哪一个条件结论反转”，不写空泛的“注意计算”",
+          "每写完一节做读者三问自查：动机问 / 凭什么问 / 极端情形检验问"
+        ]
+      },
+      "s4_engineering": {
+        "local": "pipeline/configs/偏微构建配置.json",
+        "validator_example": "checks/validators/validate_pde.py",
+        "skill_fallback": "exemplars/L4-engineering-templates.md",
+        "baseline_profile": "baseline-profiles.json"
+      }
+    },
+    "physics": {
+      "label": "物理 / 电磁学 / 电路 / 模电 / 工程建模",
+      "course_ref": "03-physics",
+      "recommended_mainline": "真题驱动",
+      "do_not_emulate": [
+        "不要手工拼写矢量箭头 Unicode 或 HTML 排版（build_hybrid.py 自动规范化 \\vec 箭头与 MathML）",
+        "不要花注意力模仿页面布局与灯箱交互（交由壳子与 Playwright 门禁）"
+      ],
+      "s1_architecture": {
+        "local": "content/lectures/06-pde/偏微正文1.md",
+        "lines": [1, 85],
+        "toc_sources": ["content/lectures/03-physics/大学物理正文5.md"],
+        "skill_fallback": "exemplars/L1-book-architecture.md",
+        "extra_skill": "gold-specimens/specimen-blueprint-and-titles.md",
+        "what_to_emulate": [
+          "用物理模型与解题方法串联全书主线，标题清晰体现建模对象与核心物理规律",
+          "篇首与学习路线快速建立“概念图像 → 方程建模 → 题型变式”的阅读预期"
+        ]
+      },
+      "s2_section": {
+        "local": "content/lectures/03-physics/大学物理正文5.md",
+        "lines": [740, 835],
+        "section_name": "10.1 电介质对电容器的影响",
+        "skill_fallback": "exemplars/L2-section-physics-em.md",
+        "what_to_emulate": [
+          "物理图像先行（先定性讲清极化与削弱机制，再上定量方程）",
+          "明确区分关键边界/守恒前提（如“接电源电压不变 vs 断电源电荷不变”），建立成对对比表",
+          "每个定量结论必做极限情形与量纲合理性检验（ε_r→1 退化回真空）"
+        ]
+      },
+      "s3_pedagogy": {
+        "local": null,
+        "skill_fallback": "exemplars/L3-pedagogy-contrasts.md",
+        "what_to_emulate": [
+          "杜绝空降物理定律，先说明“在什么对称性/近似条件下可用”",
+          "把容易混淆的符号（E/D/P 或电压/电动势）用一句人话对比定死"
+        ]
+      },
+      "s4_engineering": {
+        "local": "pipeline/configs/大学物理构建配置.json",
+        "skill_fallback": "exemplars/L4-engineering-templates.md",
+        "baseline_profile": "baseline-profiles.json"
+      }
+    },
+    "prob": {
+      "label": "概率论 / 数理统计 / 随机过程",
+      "course_ref": "02-probability",
+      "recommended_mainline": "真题驱动",
+      "do_not_emulate": [
+        "不要手工调整表格宽度或 HTML 排版（交由 build_hybrid.py 与 audit_lecture.py）"
+      ],
+      "s1_architecture": {
+        "local": "content/lectures/06-pde/偏微正文1.md",
+        "lines": [1, 85],
+        "toc_sources": ["content/lectures/02-probability/概统正文2.md"],
+        "skill_fallback": "exemplars/L1-book-architecture.md",
+        "extra_skill": "gold-specimens/specimen-blueprint-and-titles.md",
+        "what_to_emulate": [
+          "围绕“如何选模型/选分布/选不等式”的决策链搭全书标题与路线",
+          "篇首明确概念辨析与计算套路的对应关系"
+        ]
+      },
+      "s2_section": {
+        "local": "content/lectures/02-probability/概统正文2.md",
+        "lines": [1844, 1998],
+        "section_name": "6.3 系统的可靠性",
+        "skill_fallback": "exemplars/L2-section-prob-stats.md",
+        "what_to_emulate": [
+          "用具体生活/工程反例打破直觉误区（如串联/并联/表决系统失效率的非线性差异）",
+          "把易混概念（独立 vs 互斥、依概率收敛 vs 依分布收敛）做成决策对照表",
+          "每道例题显式标注“为什么能用该条件/独立性假设”"
+        ]
+      },
+      "s3_pedagogy": {
+        "local": null,
+        "skill_fallback": "exemplars/L3-pedagogy-contrasts.md",
+        "what_to_emulate": [
+          "杜绝未定义收敛记号或条件假设直接上公式",
+          "用极端参数（p=0/1、n→∞）检验概率公式直觉"
+        ]
+      },
+      "s4_engineering": {
+        "local": "pipeline/configs/概统构建配置.json",
+        "skill_fallback": "exemplars/L4-engineering-templates.md",
+        "baseline_profile": "baseline-profiles.json"
+      }
+    },
+    "research": {
+      "label": "科研领域 / 论文精读 / 专题综述",
+      "course_ref": "08-pcb-sim",
+      "recommended_mainline": "论文精读",
+      "do_not_emulate": [
+        "不要套用应试类 T1–T4 题库或考试地图（非应试领域走研究问题主线）",
+        "不要手工调版式 CSS（交给 build_hybrid.py）"
+      ],
+      "s1_architecture": {
+        "local": "content/lectures/08-pcb-sim/仿真正文1.md",
+        "lines": [1, 35],
+        "toc_sources": ["content/lectures/08-pcb-sim/仿真正文1.md"],
+        "skill_fallback": "exemplars/L1-book-architecture.md",
+        "extra_skill": "gold-specimens/specimen-blueprint-and-titles.md",
+        "what_to_emulate": [
+          "按“核心研究问题 → 代表方法演进 → 实验证据 → 局限与开放问题”组织全书骨架"
+        ]
+      },
+      "s2_section": {
+        "local": "content/lectures/08-pcb-sim/仿真正文1.md",
+        "lines": [26, 131],
+        "section_name": "Unit 1 运放宏模型与仿真包络",
+        "skill_fallback": "exemplars/L2-section-physics-em.md",
+        "what_to_emulate": [
+          "把论文里的抽象表述翻译成工程直觉与可复算数值例子",
+          "始终标出方法成立包络、实验反例与局限警示"
+        ]
+      },
+      "s3_pedagogy": {
+        "local": null,
+        "skill_fallback": "exemplars/L3-pedagogy-contrasts.md",
+        "what_to_emulate": [
+          "每个核心公式配物理/工程含义与数量级直觉，拒绝堆砌论文黑话"
+        ]
+      },
+      "s4_engineering": {
+        "local": "pipeline/configs/仿真构建配置.json",
+        "skill_fallback": "exemplars/L4-engineering-templates.md",
+        "baseline_profile": "baseline-profiles.json"
+      }
+    }
+  },
+  "deprecated_do_not_reference": [
+    {
+      "path": "content/lectures/06-pde-v3/",
+      "reason": "早期手写 HTML 实验稿，已由 v4 Hybrid（content/lectures/06-pde/ + build_hybrid.py）全面替代，禁止作为新课写法参考。"
+    },
+    {
+      "path": "pipeline/configs/偏微v3-*.json",
+      "reason": "早期 v3 实验配置，新课一律参照 pipeline/configs/偏微构建配置.json。"
+    }
+  ]
+}

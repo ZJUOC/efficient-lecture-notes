@@ -1,0 +1,50 @@
+{
+  "schema_version": 4,
+  "architecture": "v4-hybrid-reference-first",
+  "name": "高效讲义",
+  "golden_thesis": "先精读并锚定同领域高分旧讲义，再按写前双契约写作与一键编校，即可稳定复现一读就懂与零排版瑕疵。",
+  "paths": {
+    "references": "references",
+    "reference_catalog": "references/catalog.json",
+    "cli": "pipeline/scripts/lecture.py",
+    "docs": "docs",
+    "course_docs": "docs/courses",
+    "plans": "plans",
+    "lectures": "content/lectures",
+    "concept_maps": "content/reader-data/concept-maps",
+    "keywords": "content/reader-data/keywords",
+    "wisdom": "content/reader-data/wisdom",
+    "highlight_overrides": "content/reader-data/highlight-overrides.json",
+    "exam_banks": "content/exam-banks",
+    "configs": "pipeline/configs",
+    "templates": "pipeline/templates",
+    "build_dir": "pipeline/.build",
+    "drafts": "pipeline/.build/drafts",
+    "highlight_report": "pipeline/.build/highlight-report.json",
+    "scripts": "pipeline/scripts",
+    "state": "pipeline/state",
+    "fingerprints": "pipeline/state/material-fingerprints.json",
+    "checks": "checks",
+    "validators": "checks/validators",
+    "check_reports": "checks/reports",
+    "deploy": "deploy",
+    "backups": "archive/backups",
+    "archive": "archive",
+    "assets": "资源"
+  },
+  "golden_exemplars": {
+    "math": "content/lectures/06-pde",
+    "physics": "content/lectures/03-physics",
+    "prob": "content/lectures/02-probability",
+    "research": "content/lectures/08-pcb-sim"
+  },
+  "legacy_v3_archived": {
+    "note": "早期手写 HTML 实验资产，仅供开源同步历史兼容，禁止新课参考",
+    "template": "pipeline/templates/v3-shell.html",
+    "builder": "pipeline/scripts/build_v3.py",
+    "validator": "checks/validators/validate_v3_lecture.py",
+    "exemplar_config": "pipeline/configs/偏微v3-ch1.json",
+    "exemplar_source": "content/lectures/06-pde-v3/ch01.html",
+    "exemplar_html": "archive/experiments/pde-ch1-demo.html"
+  }
+}

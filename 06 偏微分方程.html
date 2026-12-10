@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8" />
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
-<title>偏微分方程 · 方程分类、行波法与分离变量法（真题驱动版）</title>
+<title>偏微分方程 · 方程分类、行波法与分离变量法</title>
 <link href="data:," rel="icon" />
 <style>
 @font-face {
@@ -1507,7 +1507,7 @@ dialog#zoomDlg button.z-close {
 }
 
 /* =====================================================================
-   v2 五大语义大色块框 + 醒目徽标 + 练习双栏卡片（融合新版响应式前端）
+   v4 Hybrid：五大语义大色块框 + 醒目徽标 + 书刊三层标题 + MathML 防裁切
    ===================================================================== */
 @font-face {
   font-family: "Lecture Song";
@@ -1573,7 +1573,7 @@ dialog#zoomDlg button.z-close {
   background: var(--tone);
 }
 
-/* 五大语义大色块框（继承老版本高辨识度整块铺色 + 粗左彩条 + 清晰外框） */
+/* 五大语义大色块框（绿/紫/蓝/暖棕/玫瑰红 + 琥珀练习卡） */
 .definition { --tone: var(--green);  --wash: #edf7f2; --edge: #bfe0cf; --tag-bg: #17815a; }
 .theorem    { --tone: var(--purple); --wash: #f2eef9; --edge: #d3c2e9; --tag-bg: #6e4a9c; }
 .result,
@@ -1648,7 +1648,7 @@ dialog#zoomDlg button.z-close {
   margin-bottom: 4px;
 }
 
-/* 例题与解析内部的醒目步骤胶囊（思路 / 解 / 证明 / 检验 / 得分步骤） */
+/* 例题与解析内部的醒目步骤胶囊（思路 / 解 / 证明 / 检验 / 得分步骤 / 评分要点 / 考点） */
 .step-tag {
   display: inline-block;
   font-family: var(--sans);
@@ -1666,7 +1666,7 @@ dialog#zoomDlg button.z-close {
 .step-tag.tag-chk   { background: #dcf3e7; color: #146c49; border: 1px solid #b0dec6; }
 .step-tag.tag-score { background: #fce6ec; color: #9f2640; border: 1px solid #eab8c5; }
 
-/* 锚点高亮与五大色块框和谐共存（柔光下突出关键概念，不盖掉步骤胶囊与易错红标） */
+/* 锚点高亮与五大色块框和谐共存 */
 html[data-anchor="tint"] .page p strong:not(.step-tag),
 html[data-anchor="tint"] .page li strong:not(.step-tag) {
   background: linear-gradient(transparent 56%, rgba(245, 193, 66, 0.36) 56%);
@@ -1701,7 +1701,7 @@ html[data-anchor="tint"] h4 strong {
   padding: 0;
 }
 
-/* 书刊级三层排版标题体系（去 CSDN/公众号左竖条渐变底纹，靠留白、字重、无衬线编号与衬线标题反差建立层次） */
+/* 书刊级三层排版标题体系 */
 .page h2 {
   font-size: 1.46em;
   line-height: 1.34;
@@ -1714,9 +1714,7 @@ html[data-anchor="tint"] h4 strong {
   letter-spacing: -0.015em;
   position: relative;
 }
-.page article.chapter:first-of-type {
-  margin-top: 34px;
-}
+.page article.chapter:first-of-type { margin-top: 34px; }
 .page h2::after {
   content: "";
   position: absolute;
@@ -1737,9 +1735,7 @@ html[data-anchor="tint"] h4 strong {
   color: var(--purple);
   margin-bottom: 6px;
 }
-.page article.chapter:first-of-type h2 {
-  margin-top: 28px;
-}
+.page article.chapter:first-of-type h2 { margin-top: 28px; }
 .page h3 {
   display: flex;
   align-items: baseline;
@@ -1773,9 +1769,7 @@ html[data-anchor="tint"] h4 strong {
   letter-spacing: 0.01em;
   flex-shrink: 0;
 }
-.page h3 .sec-txt {
-  min-width: 0;
-}
+.page h3 .sec-txt { min-width: 0; }
 .page h4 {
   display: flex;
   flex-wrap: wrap;
@@ -1802,9 +1796,7 @@ html[data-anchor="tint"] h4 strong {
   border-radius: 999px;
   flex-shrink: 0;
 }
-.page h4 .ex-txt {
-  color: #1e232b;
-}
+.page h4 .ex-txt { color: #1e232b; }
 .page hr {
   border: 0;
   border-top: 1.5px dashed var(--line-2);
@@ -1820,7 +1812,7 @@ html[data-anchor="tint"] h4 strong {
   font-size: 0.94em;
 }
 
-/* 展示型公式与 MathML（自动矢量适配宽度防裁切，超长式保留触控横滑与右缘渐隐提示） */
+/* 展示型公式与 MathML（自动矢量适配宽度防裁切，极宽式保留触控横滑与右缘渐隐） */
 .display.math {
   position: relative;
   display: block;
@@ -1864,9 +1856,7 @@ math[display="block"] {
   border-radius: 8px;
   background: #ffffff;
 }
-.block .tbl-wrap {
-  border-color: var(--edge);
-}
+.block .tbl-wrap { border-color: var(--edge); }
 table.clean {
   width: 100%;
   border-collapse: collapse;
@@ -1904,9 +1894,7 @@ table.clean tr:last-child td { border-bottom: 0; }
   align-items: center;
   gap: 20px;
 }
-.page .block figure {
-  border-color: var(--edge);
-}
+.page .block figure { border-color: var(--edge); }
 .figure-open {
   display: block;
   padding: 0;
@@ -1947,7 +1935,7 @@ table.clean tr:last-child td { border-bottom: 0; }
   }
 }
 
-/* 醒目折叠卡片（解析 / 解答 / 提示 / 核对 / 更多真题 / 更多课本习题） */
+/* 醒目折叠卡片 */
 .page details {
   margin: 14px 0 18px;
   border: 1.5px solid #cfdbe9;
@@ -1955,18 +1943,9 @@ table.clean tr:last-child td { border-bottom: 0; }
   background: #f8fbfe;
   overflow: hidden;
 }
-.page details[data-kind="brief"] {
-  border-color: #c5dff0;
-  background: #f4faff;
-}
-.page details[data-kind="full"] {
-  border-color: #d7cde9;
-  background: #faf8fe;
-}
-.page details[data-kind="extra"] {
-  border-color: #d6dcd3;
-  background: #f8faf8;
-}
+.page details[data-kind="brief"] { border-color: #c5dff0; background: #f4faff; }
+.page details[data-kind="full"]  { border-color: #d7cde9; background: #faf8fe; }
+.page details[data-kind="extra"] { border-color: #d6dcd3; background: #f8faf8; }
 .page details > summary {
   list-style: none;
   cursor: pointer;
@@ -1990,15 +1969,9 @@ table.clean tr:last-child td { border-bottom: 0; }
   font-size: 0.92em;
   transition: transform 0.15s ease;
 }
-.page details[open] > summary {
-  border-bottom: 1px solid rgba(180, 195, 215, 0.55);
-}
-.page details[open] > summary::before {
-  transform: rotate(90deg);
-}
-.page details > .det-inner {
-  padding: 14px 18px 16px;
-}
+.page details[open] > summary { border-bottom: 1px solid rgba(180, 195, 215, 0.55); }
+.page details[open] > summary::before { transform: rotate(90deg); }
+.page details > .det-inner { padding: 14px 18px 16px; }
 .page details > .det-inner > :first-child { margin-top: 0; }
 .page details > .det-inner > :last-child { margin-bottom: 0; }
 
@@ -2013,7 +1986,6 @@ table.clean tr:last-child td { border-bottom: 0; }
   line-height: 1.75;
 }
 
-/* iPad mini 8 竖屏/分屏下的色块与触控适配 */
 @media (any-pointer: coarse), (max-width: 1240px) {
   .page details > summary {
     min-height: 44px;
@@ -2022,24 +1994,13 @@ table.clean tr:last-child td { border-bottom: 0; }
   }
 }
 @media (max-width: 900px) {
-  .block {
-    padding: 15px 16px 17px;
-    margin: 18px 0;
-  }
-  .page details > .det-inner {
-    padding: 12px 14px 14px;
-  }
+  .block { padding: 15px 16px 17px; margin: 18px 0; }
+  .page details > .det-inner { padding: 12px 14px 14px; }
 }
 @media (max-width: 600px) {
-  .block {
-    padding: 13px 13px 15px;
-    border-left-width: 4px;
-  }
+  .block { padding: 13px 13px 15px; border-left-width: 4px; }
   .block-title { font-size: 0.90em; }
-  table.clean th, table.clean td {
-    padding: 8px 9px;
-    min-width: 68px;
-  }
+  table.clean th, table.clean td { padding: 8px 9px; min-width: 68px; }
 }
 @media print {
   .block, .legend span, .blk-tag, .step-tag, table.clean th {
@@ -21553,7 +21514,7 @@ document.addEventListener('dragstart', e => {
 });
 </script>
 <script>
-// 10. 展示型公式自动矢量防裁切（超宽公式在 0.72x–1.0x 间柔和缩小字号保持完整可见；极宽公式在窄屏启用右缘渐隐提示与顺滑横滑）
+// 10. 展示型公式自动矢量防裁切（超宽公式在 0.72x–1.0x 间柔和缩小字号；极窄屏保留触控横滑与右缘渐隐）
 (function() {
   const MIN_SCALE = 0.72;
   const BASE_EM = 1.07;
