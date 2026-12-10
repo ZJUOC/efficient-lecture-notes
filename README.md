@@ -36,7 +36,7 @@
 
 新一代讲义以**“面向期末考（默认真题驱动）+ 先精读锚定黄金旧讲义 + 两层职责切分（工具编测托底 vs S1–S4 语义理解参考）+ 统一 CLI 编校门禁”**为核心，原生适配桌面端与 iPad mini 8（横/竖屏），同时保留五大语义大色块框与三档折叠：
 
-- **v4 Hybrid 金标准成品**：[06 偏微分方程.html](06%20偏微分方程.html)（全册 16 单元 `0—15`、39 小节、8,827 处 MathML、51 例题 + 56 正式习题 + 24 概念检查、4 重 MathML Core 自动净化、四视口 0 溢出）
+- **v4 Hybrid 金标准成品**：[02 概率论与数理统计.html](02%20概率论与数理统计.html)（第 1–8 章全册 32 单元 `0—31`、88 小节、25,457 处 MathML、170 例题 + 235 小节习题 + 8 综合题 + 75 概念检查、44 张图、四视口 0 溢出） · [06 偏微分方程.html](06%20偏微分方程.html)（全册 16 单元 `0—15`、39 小节、8,827 处 MathML、51 例题 + 56 正式习题 + 24 概念检查、4 重 MathML Core 自动净化、四视口 0 溢出）
 - **仓库入口与黄金参照库**：[AGENTS.md](AGENTS.md) · [references/catalog.json](references/catalog.json) · [references/README.md](references/README.md) · [project.json](project.json)
 - **工作流与规范**：[制作记录/04 新版讲义参考规范与工作流.md](制作记录/04%20新版讲义参考规范与工作流.md)
 - **配套开源 Skill（含统一 CLI `lecture.py`、`build_hybrid.py`、`audit_lecture.py` 与跨机内置 S1–S3 范本）**：<https://github.com/ZJUOC/learn-everything-in-html>（镜像 <https://github.com/chinayuren2022-2025/learn-everything-in-html>）
