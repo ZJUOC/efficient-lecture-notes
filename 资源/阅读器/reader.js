@@ -16,16 +16,26 @@ const root=document.documentElement,main=document.querySelector('main');
 const CATS=[['thesis','结论','var(--hl-thesis-ink)','var(--hl-thesis)'],['claim','方法','var(--hl-claim-ink)','var(--hl-claim)'],
  ['evidence','例子','var(--hl-evidence-ink)','var(--hl-evidence)'],['counter','易错','var(--hl-counter-ink)','var(--hl-counter)'],['term','概念','var(--hl-term-ink)','var(--hl-term)']];
 const norm=s=>s.replace(/\s+/g,'');
-const txt=el=>{const c=el.cloneNode(true);c.querySelectorAll('math').forEach(m=>{const a=m.querySelector('annotation');m.replaceWith(a?a.textContent:'')});return c.textContent.replace(/\s+/g,' ').trim()};
-const vis=el=>{const c=el.cloneNode(true);c.querySelectorAll('annotation').forEach(a=>a.remove());return c.textContent.replace(/\s+/g,' ').trim()};
+const txt=el=>{if(!el.querySelector('math'))return el.textContent.replace(/\s+/g,' ').trim();const c=el.cloneNode(true);c.querySelectorAll('math').forEach(m=>{const a=m.querySelector('annotation');m.replaceWith(a?a.textContent:'')});return c.textContent.replace(/\s+/g,' ').trim()};
+const vis=el=>{if(!el.querySelector('annotation'))return el.textContent.replace(/\s+/g,' ').trim();const c=el.cloneNode(true);c.querySelectorAll('annotation').forEach(a=>a.remove());return c.textContent.replace(/\s+/g,' ').trim()};
 root.classList.add('cmap-on');
 
 /* 1. 标题与小节范围 */
-const heads=[...main.querySelectorAll('h2[id],h3[id]')];
+let heads=[...main.querySelectorAll('h2[id],h3[id]')];
 const secOf=new Map();   // 概念名 → 小节 id
 for(const [sid,s] of Object.entries(DATA))for(const n of s.nodes)secOf.set(n.n,sid);
 const chapters=[];
-for(const h of heads){if(h.tagName==='H2'||!chapters.length)chapters.push({h,subs:[]});else chapters[chapters.length-1].subs.push(h)}
+function rebuildChapters(){
+  heads=[...main.querySelectorAll('h2[id],h3[id]')];
+  chapters.length=0;
+  for(const h of heads){if(h.tagName==='H2'||!chapters.length)chapters.push({h,subs:[]});else chapters[chapters.length-1].subs.push(h)}
+}
+rebuildChapters();
+// 支持网页版按章按需水合：若章节在 stub 里保留了 h3 索引（data-subs），TOC 可先完整展示，点击时自动加载该章
+const tocById=new Map();
+const ensureId=async id=>{if(typeof window.__lectureEnsureId==='function')await window.__lectureEnsureId(id);return document.getElementById(id)};
+const ensureChap=async i=>{if(typeof window.__lectureHydrate==='function')await window.__lectureHydrate(i)};
+const ensureAll=async()=>{if(typeof window.__lectureHydrateAll==='function')await window.__lectureHydrateAll()};
 function range(sid){const h=document.getElementById(sid);const out=[];let n=h&&h.nextElementSibling;if(n&&n.matches('section.lz'))n=n.firstElementChild;
   while(n&&!/^H[23]$/.test(n.tagName)){out.push(n);n=n.nextElementSibling}return [h,out]}
 function locate(sid,word){
@@ -36,9 +46,6 @@ function locate(sid,word){
   return h;
 }
 const narrow=matchMedia('(max-width:640px)');
-/* 屏幕外章节的高度是估的（见 0）。跳到远处后，途经和落点附近的章节第一次排版会改变高度，把目标挤走；
-   所以跳完要反复对位：每 100ms 看一次目标有没有被挤动，挤动了就再对一次，连续 3 次不动才算停稳（最多 4 s，用户一滚动或点击就放手）。
-   只对一两次（例如 80/400ms）不够：带 #锚点 新打开页面时，排版要到字体、图片载完才定下来，实测会偏几千像素。 */
 function settle(el,block){let exp=null,ok=0,stop=false;const end=Date.now()+4000,off=()=>{stop=true},evs=['wheel','touchstart','keydown','mousedown'];
   evs.forEach(t=>addEventListener(t,off,{passive:true}));
   const tick=()=>{const t=el.getBoundingClientRect().top;
@@ -50,7 +57,9 @@ function jump(el){if(!el)return;const d=el.closest('details');if(d)d.open=true;r
   const block=/^H/.test(el.tagName)?'start':'center',far=Math.abs(el.getBoundingClientRect().top)>2*innerHeight;
   if(far)settle(el,block);else el.scrollIntoView({behavior:'smooth',block});   // 页面 CSS 是 scroll-behavior:smooth，'auto' 也会平滑
   el.classList.add('flash');setTimeout(()=>el.classList.remove('flash'),1600)}
-const goConcept=name=>{const hd=[...main.querySelectorAll('.cpt-head')].find(e=>e.dataset.c===name);if(hd&&!root.classList.contains('plain'))return jump(hd);const sid=secOf.get(name);if(!sid)return;const n=DATA[sid].nodes.find(x=>x.n===name);jump(locate(sid,n.at))};
+const goConcept=async name=>{const sid=secOf.get(name);if(sid)await ensureId(sid);
+  const hd=[...main.querySelectorAll('.cpt-head')].find(e=>e.dataset.c===name);if(hd&&!root.classList.contains('plain'))return jump(hd);
+  if(!sid)return;const n=DATA[sid].nodes.find(x=>x.n===name);jump(locate(sid,n.at))};
 
 /* 2. 面板骨架 */
 const box=document.createElement('div');box.id='cmap';
@@ -73,12 +82,27 @@ const back=document.querySelector('aside a[href]');if(back)box.querySelector('.b
 
 /* 3. 目录 */
 const tocItems=new Map();
+const asideToc=document.querySelector('aside nav');
 for(const c of chapters){
-  const a=document.createElement('a');a.href='#'+c.h.id;a.className='c';a.textContent=txt(c.h);tl.append(a);tocItems.set(c.h,a);
+  const a=document.createElement('a');a.href='#'+c.h.id;a.className='c';a.textContent=txt(c.h);tl.append(a);tocItems.set(c.h,a);tocById.set(c.h.id,a);
   const sub=document.createElement('div');sub.className='subs';a.after(sub);a.sub=sub;
-  for(const s of c.subs){const b=document.createElement('a');b.href='#'+s.id;b.className='s';b.textContent=txt(s);sub.append(b);tocItems.set(s,b)}
+  if(c.subs.length){
+    for(const s of c.subs){const b=document.createElement('a');b.href='#'+s.id;b.className='s';b.textContent=txt(s);sub.append(b);tocItems.set(s,b);tocById.set(s.id,b)}
+  }else if(c.h.dataset.subs){
+    try{for(const [sid,stxt] of JSON.parse(c.h.dataset.subs)){const b=document.createElement('a');b.href='#'+sid;b.className='s';b.textContent=stxt;sub.append(b);tocById.set(sid,b)}}catch(e){}
+  }
 }
-tl.addEventListener('click',e=>{const a=e.target.closest('a');if(!a)return;e.preventDefault();jump(document.getElementById(decodeURIComponent(a.hash.slice(1))))});
+tl.addEventListener('click',async e=>{const a=e.target.closest('a');if(!a)return;e.preventDefault();const id=decodeURIComponent(a.hash.slice(1));jump(await ensureId(id))});
+if(asideToc)asideToc.addEventListener('click',async e=>{const a=e.target.closest('a[href^="#"]');if(!a)return;e.preventDefault();const id=decodeURIComponent(a.hash.slice(1));jump(await ensureId(id))});
+window.addEventListener('lecture:hydrated',e=>{
+  const idx=e.detail&&typeof e.detail.idx==='number'?e.detail.idx:-1;
+  rebuildChapters();
+  if(idx>=0&&chapters[idx]){
+    for(const s of chapters[idx].subs){const b=tocById.get(s.id);if(b)tocItems.set(s,b)}
+    fxChapCache.delete(idx);olChapCache.delete(idx);
+    if(shownChap===idx){shownChap=-1;fxShown=null;spy()}
+  }
+});
 
 /* 4a. 概念视图 */
 const chip=(name,cls)=>{const b=document.createElement('button');b.className='nd '+(cls||'');b.textContent=name;b.onclick=e=>{e.stopPropagation();goConcept(name)};return b};
@@ -134,22 +158,27 @@ function markConcept(sid,force){
 new ResizeObserver(()=>curGraph&&curGraph.draw()).observe(body);
 const keepVisible=c=>{if(c){const r=c.getBoundingClientRect(),R=body.getBoundingClientRect();if(r.top<R.top||r.bottom>R.bottom)body.scrollTop+=r.top-R.top-6}};
 
-/* 4b. 大纲视图：按文档顺序把语义块、加粗术语、结论句、带框公式归到最近的标题下 */
+/* 4b. 大纲视图：按章懒扫描（避免首屏遍历全书 30 万节点） */
 const KIND={definition:['定义','term'],theorem:['定理','thesis'],result:['结论','thesis'],warning:['易错','counter'],example:['例题','evidence'],question:['思考','claim']};
-let OL=null;
-function outlineData(){
-  const secs=new Map();let cur=null;
-  for(const el of main.querySelectorAll('h2,h3,div.block,strong.kt,mark.hl-thesis,mark.hl-claim,mark.hl-counter,.math.display')){
-    if(el.tagName==='H2'||el.tagName==='H3'){if(!el.id)continue;cur={h:el,blocks:[],terms:[],pts:[],eqs:[]};secs.set(el,cur);continue}
-    if(!cur)continue;
+const olChapCache=new Map();
+function chapterSectionEl(c){const n=c.h.nextElementSibling;return n&&n.matches('section.lz')?n:null}
+function outlineDataChapter(i){
+  if(olChapCache.has(i))return olChapCache.get(i);
+  const c=chapters[i],sec=chapterSectionEl(c);
+  const secs=new Map();
+  let cur={h:c.h,blocks:[],terms:[],pts:[],eqs:[]};secs.set(c.h,cur);
+  const scanNodes=sec?sec.querySelectorAll('h3,div.block,strong.kt,mark.hl-thesis,mark.hl-claim,mark.hl-counter,.math.display'):[];
+  for(const el of scanNodes){
+    if(el.tagName==='H3'){if(!el.id)continue;cur={h:el,blocks:[],terms:[],pts:[],eqs:[]};secs.set(el,cur);continue}
     if(el.tagName==='MARK'){if(!el.closest('div.block')&&!el.closest('details'))cur.pts.push({t:txt(el),el,c:el.dataset.cat});continue}
     if(el.classList.contains('display')){const a=el.querySelector('annotation');if(a&&/\\boxed/.test(a.textContent)&&!el.closest('details'))cur.eqs.push(el);continue}
     if(el.tagName==='STRONG'){const t=txt(el);if(t&&!cur.terms.some(x=>x.t===t))cur.terms.push({t,el});continue}
-    const kind=[...el.classList].find(c=>KIND[c]);if(!kind)continue;
+    const kind=[...el.classList].find(k=>KIND[k]);if(!kind)continue;
     const tt=el.querySelector('.block-title');if(!tt)continue;
-    let name=txt(tt).replace(/^[^·]*·\s*/,'');if(!name)name=txt(tt);   // “定义 3 · n 次方根” → “n 次方根”
+    let name=txt(tt).replace(/^[^·]*·\s*/,'');if(!name)name=txt(tt);
     cur.blocks.push({kind,name,el});
   }
+  olChapCache.set(i,secs);
   return secs;
 }
 const node=(cls,label,text,el)=>{const b=document.createElement('button');b.className='n '+cls;
@@ -174,7 +203,9 @@ function kids(s){
   return wrap;
 }
 function renderOutline(i){
-  OL=OL||outlineData();const c=chapters[i],wrap=document.createElement('div');wrap.className='ol';
+  const sec=chapterSectionEl(chapters[i]);
+  if(sec&&sec.classList.contains('ch-lazy')){body.innerHTML='<p class="empty">正在载入本章大纲…</p>';ensureChap(i);return}
+  const OL=outlineDataChapter(i),c=chapters[i],wrap=document.createElement('div');wrap.className='ol';
   for(const h of [c.h,...c.subs]){const s=OL.get(h);if(!s)continue;
     if(h===c.h&&!s.blocks.length&&!s.terms.length&&!s.pts.length&&!s.eqs.length)continue;
     const li=document.createElement('div');li.className='sec';li.dataset.sid=h.id;
@@ -187,7 +218,8 @@ function renderOutline(i){
 const markOutline=sid=>{body.querySelectorAll('.ol .sec').forEach(li=>li.classList.toggle('cur',li.dataset.sid===sid));keepVisible(body.querySelector('.ol .sec.cur'))};
 
 /* 4c. 地图视图：全部句子荧光和加粗术语的卡片，点卡片跳到原文 */
-function renderMap(){
+async function renderMap(){
+  if(main.querySelector('section.ch-lazy')){body.innerHTML='<p class="empty">正在载入全书荧光地图…</p>';await ensureAll();if(st.view!=='map')return;body.textContent=''}
   const items=[...main.querySelectorAll('[data-cat]')];
   const wrap=document.createElement('div');wrap.className='rm';
   const sum=document.createElement('div');sum.className='sum';sum.textContent=items.length+' 处标注 · 底部按类开关，双击只看一类';wrap.append(sum);
@@ -205,20 +237,23 @@ function renderMap(){
 }
 const filterCards=()=>body.querySelectorAll('.rm .card').forEach(k=>k.hidden=st.off.includes(k.dataset.c));
 
-/* 4d. 公式区：定义、定理、结论块里的行间公式（块里没有行间公式时取含“=”的行内公式，最多两个），加上正文里的带框公式；
-   折叠栏、例题、习题里的不收。默认只显示当前单元，“全览”显示全书并定位到当前单元。 */
+/* 4d. 公式区：按章懒扫描（默认仅扫描当前章，避免首屏全书 DOM 遍历；切“全览”时再展开全书） */
 const fx=document.createElement('section');fx.id='formula';fx.setAttribute('aria-label','公式区');
 fx.innerHTML='<header><b>公式</b><span class="scope"></span><button class="all"></button></header><div class="body"></div>';
 document.body.append(fx);
 const fxBody=fx.querySelector('.body'),fxScope=fx.querySelector('.scope'),fxAll=fx.querySelector('.all');
-let FX=null,fxShown=null,fxSid=null;
-// 标题原样克隆（保留公式排版），去掉 id 和链接
+const fxChapCache=new Map();
+let fxShown=null,fxSid=null;
 const rich=el=>{const c=el.cloneNode(true);c.querySelectorAll('[id]').forEach(x=>x.removeAttribute('id'));c.querySelectorAll('a').forEach(a=>a.replaceWith(...a.childNodes));return [...c.childNodes]};
-function fxData(){
-  const secs=new Map();let cur=null;
-  for(const el of main.querySelectorAll('h2,h3,div.block,math[display=block]')){
-    if(/^H[23]$/.test(el.tagName)){if(!el.id)continue;cur={h:el,items:[]};secs.set(el,cur);continue}
-    if(!cur||el.closest('details'))continue;
+function fxDataChapter(i){
+  if(fxChapCache.has(i))return fxChapCache.get(i);
+  const c=chapters[i],sec=chapterSectionEl(c);
+  const secs=new Map();
+  let cur={h:c.h,items:[]};secs.set(c.h,cur);
+  const scanNodes=sec?sec.querySelectorAll('h3,div.block,math[display=block]'):[];
+  for(const el of scanNodes){
+    if(el.tagName==='H3'){if(!el.id)continue;cur={h:el,items:[]};secs.set(el,cur);continue}
+    if(el.closest('details'))continue;
     if(el.tagName==='DIV'){
       if(!/\b(definition|theorem|result)\b/.test(el.className))continue;
       const tt=el.querySelector('.block-title');if(!tt)continue;
@@ -228,9 +263,10 @@ function fxData(){
     if(el.closest('div.block'))continue;
     const a=el.querySelector('annotation');if(a&&/\\boxed/.test(a.textContent))cur.items.push({lab:'',el,ms:[el]});
   }
+  fxChapCache.set(i,secs);
   return secs;
 }
-function fxSec(h,isChap){
+function fxSec(FX,h,isChap){
   const s=FX.get(h);if(!s||!s.items.length)return null;
   const d=document.createElement('div');d.className='fsec';d.dataset.sid=h.id;
   const t=document.createElement('button');t.className='st';if(isChap)t.textContent='本章导入';else t.append(...rich(h));t.onclick=()=>jump(h);d.append(t);
@@ -241,14 +277,18 @@ function fxSec(h,isChap){
   return d;
 }
 function fxChap(i){
-  const c=chapters[i],w=document.createElement('div');w.className='fchap';w.dataset.ci=i;
-  for(const h of [c.h,...c.subs]){const d=fxSec(h,h===c.h);if(d)w.append(d)}
+  const FX=fxDataChapter(i),c=chapters[i],w=document.createElement('div');w.className='fchap';w.dataset.ci=i;
+  for(const h of [c.h,...c.subs]){const d=fxSec(FX,h,h===c.h);if(d)w.append(d)}
   return w;
 }
-function formulas(i,sid){
-  if(!st.fx)return;FX=FX||fxData();
+async function formulas(i,sid){
+  if(!st.fx)return;
   const key=st.fxall?'all':i;
-  if(fxShown!==key){fxShown=key;fxSid=null;fxBody.textContent='';
+  if(fxShown!==key){
+    if(st.fxall&&main.querySelector('section.ch-lazy')){fxBody.innerHTML='<p class="empty">正在载入全书公式…</p>';await ensureAll();if(!st.fx||!st.fxall)return}
+    const sec=!st.fxall&&chapterSectionEl(chapters[i]);
+    if(sec&&sec.classList.contains('ch-lazy')){fxBody.innerHTML='<p class="empty">正在载入本章公式…</p>';ensureChap(i);return}
+    fxShown=key;fxSid=null;fxBody.textContent='';
     if(st.fxall){chapters.forEach((c,j)=>{const w=fxChap(j);if(!w.children.length)return;
       const t=document.createElement('button');t.className='ch';t.append(...rich(c.h));t.onclick=()=>jump(c.h);w.prepend(t);fxBody.append(w)})}
     else{const w=fxChap(i);if(w.children.length)fxBody.append(w);else fxBody.innerHTML='<p class="empty">这一单元没有定义、定理或结论公式。</p>'}
@@ -267,18 +307,24 @@ function render(i){
   shownChap=i;body.textContent='';chapLab.textContent=st.view==='map'?'全部':txt(chapters[i].h);
   if(st.view==='concept')renderConcept(i);else if(st.view==='outline')renderOutline(i);else renderMap();
 }
+let prevTocCh=null,prevTocSub=null,prevOpenSubs=null;
 function spy(){
-  if(!heads.length)return;
+  if(!chapters.length)return;
   let i=0;for(let j=1;j<chapters.length;j++){if(chapters[j].h.getBoundingClientRect().top<160)i=j;else break}
   let h=chapters[i].h;for(const x of chapters[i].subs){if(x.getBoundingClientRect().top<160)h=x;else break}
   if(st.view==='map'){if(shownChap<0)render(i)}else if(i!==shownChap)render(i);
   wisdom(chapters[i].h.id);formulas(i,h.id);
-  // 当前小节：本身有数据就用它，否则退到本章导入
   if(st.view==='concept')markConcept(DATA[h.id]?h.id:chapters[i].h.id);
   else if(st.view==='outline')markOutline(h.id);
-  tocItems.forEach((a,k)=>a.classList.toggle('on',k===h||k===chapters[i].h));
-  tl.querySelectorAll('.subs').forEach(s=>s.classList.toggle('open',s===tocItems.get(chapters[i].h).sub));
-  const a=tocItems.get(h);if(a){const r=a.getBoundingClientRect(),R=tl.getBoundingClientRect();if(r.top<R.top||r.bottom>R.bottom)tl.scrollTop+=r.top-R.top-R.height/3}
+  const chA=tocItems.get(chapters[i].h),subA=h!==chapters[i].h?tocItems.get(h):null;
+  if(prevTocCh&&prevTocCh!==chA)prevTocCh.classList.remove('on');
+  if(chA)chA.classList.add('on');prevTocCh=chA;
+  if(prevTocSub&&prevTocSub!==subA)prevTocSub.classList.remove('on');
+  if(subA)subA.classList.add('on');prevTocSub=subA;
+  const openSubs=chA&&chA.sub;
+  if(prevOpenSubs&&prevOpenSubs!==openSubs)prevOpenSubs.classList.remove('open');
+  if(openSubs)openSubs.classList.add('open');prevOpenSubs=openSubs;
+  const a=subA||chA;if(a){const r=a.getBoundingClientRect(),R=tl.getBoundingClientRect();if(r.top<R.top||r.bottom>R.bottom)tl.scrollTop+=r.top-R.top-R.height/3}
 }
 let tick=false;addEventListener('scroll',()=>{if(!tick){tick=true;setTimeout(()=>{tick=false;spy()},60)}},{passive:true});
 // 平滑滚动结束、页面加载完（图片撑开高度）后再校正一次
@@ -292,7 +338,8 @@ for(const [c,n] of CATS){const b=document.createElement('button');b.className='d
   b.ondblclick=()=>{st.only=st.only===c?null:c;st.off=st.only?CATS.map(x=>x[0]).filter(x=>x!==c):[];apply()};dots.append(b)}
 /* 词语荧光（mark.kw 手工挑选的句子骨架词；mark.kw2 按分句自动补的浅一档荧光）：可选荧光颜色，或只加粗、加大，或关闭；“密”按钮开关 kw2 */
 const KW=[['amber','琥珀'],['coral','橙红'],['green','青绿'],['blue','天蓝'],['pink','粉紫'],['bold','加粗'],['big','加大'],['off','关闭']];
-const hasKw=!!document.querySelector('main mark.kw, main mark.kw2'),hasKw2=!!document.querySelector('main mark.kw2');
+const hasKw=!!(document.documentElement.dataset.hasKw==='1'||document.querySelector('main mark.kw, main mark.kw2'));
+const hasKw2=!!(document.documentElement.dataset.hasKw2==='1'||document.querySelector('main mark.kw2'));
 if(hasKw){
   const w=document.createElement('span');w.className='kwpick';
   w.innerHTML='<button class="kwbtn" title="词语荧光样式">词</button><span class="kwmenu" hidden></span>';
@@ -329,21 +376,25 @@ reopen.onclick=()=>{if(narrow.matches)root.classList.add('m-open');st.closed=fal
 /* 0. 省内存：每章正文在 section.lz 里（derive.py），content-visibility:auto 让屏幕外章节不算样式和排版。
    没排过的章节按字数、图、行间公式、段落数估高度（系数用四门课实测拟合，中位误差约 10%），排过一次浏览器就记住真实高度，滚动条不乱跳 */
 const LZ=[...main.querySelectorAll(':scope>section.lz')];
-function lzSize(){
-  const p=main.querySelector('section.lz p');const w=Math.max(120,p?p.getBoundingClientRect().width:700);
-  for(const sec of LZ){let t=sec.textContent.replace(/\s+/g,'').length;
+function lzSize(force){
+  const p=main.querySelector('section.lz:not(.ch-lazy) p');const w=Math.max(120,p?p.getBoundingClientRect().width:700);
+  for(const sec of LZ){
+    if(sec.classList.contains('ch-lazy'))continue;
+    if(!force&&sec.style.containIntrinsicSize)continue;
+    let t=sec.textContent.replace(/\s+/g,'').length;
     for(const a of sec.querySelectorAll('annotation'))t-=a.textContent.replace(/\s+/g,'').length;
     const est=.72*t*703/w+424*sec.querySelectorAll('img').length+12*sec.querySelectorAll('math[display=block]').length
       +23*sec.querySelectorAll('p,li,tr,h3,h4,summary,figcaption,.block-title').length;
     sec.style.containIntrinsicSize='auto '+Math.round(est)+'px'}
 }
-let lzW=innerWidth;if(LZ.length)addEventListener('resize',()=>{if(innerWidth!==lzW){lzW=innerWidth;lzSize()}});
-apply();lzSize();spy();
+let lzW=innerWidth;if(LZ.length)addEventListener('resize',()=>{if(innerWidth!==lzW){lzW=innerWidth;lzSize(true)}});
+apply();lzSize(false);spy();
 /* 带 #锚点 打开（跨讲义跳转）、前进后退、正文里的页内链接：都走 settle，不交给浏览器默认的一次性跳转 */
-const byHash=h=>{try{return h&&h.length>1?document.getElementById(decodeURIComponent(h.slice(1))):null}catch(e){return null}};
-const land=el=>{if(!el)return;const d=el.closest('details');if(d)d.open=true;settle(el,/^H/.test(el.tagName)?'start':'center')};
-if(location.hash)land(byHash(location.hash));
-addEventListener('hashchange',()=>land(byHash(location.hash)));
-main.addEventListener('click',e=>{const a=e.target.closest('a[href^="#"]');if(!a||e.button||e.metaKey||e.ctrlKey||e.shiftKey)return;
-  const el=byHash(a.getAttribute('href'));if(!el)return;e.preventDefault();history.pushState(null,'',a.getAttribute('href'));jump(el)});
+const byHash=async h=>{try{return h&&h.length>1?await ensureId(decodeURIComponent(h.slice(1))):null}catch(e){return null}};
+const land=async h=>{const el=await byHash(h);if(!el)return;const d=el.closest('details');if(d)d.open=true;settle(el,/^H/.test(el.tagName)?'start':'center')};
+if(location.hash)land(location.hash);
+addEventListener('hashchange',()=>land(location.hash));
+main.addEventListener('click',async e=>{const a=e.target.closest('a[href^="#"]');if(!a||e.button||e.metaKey||e.ctrlKey||e.shiftKey)return;
+  const href=a.getAttribute('href');if(!href||href==='#')return;e.preventDefault();
+  const el=await byHash(href);if(!el)return;history.pushState(null,'',href);jump(el)});
 })();
