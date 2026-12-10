@@ -32,15 +32,15 @@
 
 既有八册讲义由 Markdown 构建源经 Pandoc 转为 HTML，阅读器（荧光、概念图、大纲）由脚本从同一份底稿生成。制作标准见 [讲义制作要求与经验.md](讲义制作要求与经验.md) 和 [制作记录/](制作记录/)。
 
-### v3 渐进式披露范式与参考套件（`v3-kit/`）
+### v4 Reference-First 两层切分架构与面向期末考工作流
 
-面向考试的新一代讲义采用“仓内样板 + 构建器 + 脚本化验证器”工作流（默认**考场速通**视图，原理、推导、交互图示与拓展按**标准 / 深入理解**分级折叠，去除密集荧光与右侧常驻面板）：
+新一代讲义以**“面向期末考（默认真题驱动）+ 先精读锚定黄金旧讲义 + 两层职责切分（工具编测托底 vs S1–S4 语义理解参考）+ 统一 CLI 编校门禁”**为核心，原生适配桌面端与 iPad mini 8（横/竖屏），同时保留五大语义大色块框与三档折叠：
 
-- **首个全册 v3 成品**：[06 偏微分方程.html](06%20偏微分方程.html)（含第 0—6 单元、5,405 处 MathML、3 组交互几何图示、24 项交互概念检查，12 项自动化与浏览器验收全通过）
-- **参考规范**：[制作记录/04 新版讲义参考规范与工作流.md](制作记录/04%20新版讲义参考规范与工作流.md)
-- **第 1 章独立样板**：[v3-kit/exemplar/pde-ch1-demo.html](v3-kit/exemplar/pde-ch1-demo.html)（源稿 [ch01.html](v3-kit/exemplar/ch01.html)）
-- **通用模板与构建器**：`v3-kit/templates/v3-shell.html`、`v3-kit/scripts/build_v3.py`
-- **12 项脚本化验证器**：`v3-kit/validators/validate_v3_lecture.py`（含 MathML/标点防断行/零剧透/去噪/交互接线与可选 Playwright 浏览器三档实测）
+- **v4 Hybrid 金标准成品**：[06 偏微分方程.html](06%20偏微分方程.html)（全册 16 单元 `0—15`、39 小节、8,827 处 MathML、51 例题 + 56 正式习题 + 24 概念检查、4 重 MathML Core 自动净化、四视口 0 溢出）
+- **仓库入口与黄金参照库**：[AGENTS.md](AGENTS.md) · [references/catalog.json](references/catalog.json) · [references/README.md](references/README.md) · [project.json](project.json)
+- **工作流与规范**：[制作记录/04 新版讲义参考规范与工作流.md](制作记录/04%20新版讲义参考规范与工作流.md)
+- **配套开源 Skill（含统一 CLI `lecture.py`、`build_hybrid.py`、`audit_lecture.py` 与跨机内置 S1–S3 范本）**：<https://github.com/ZJUOC/learn-everything-in-html>（镜像 <https://github.com/chinayuren2022-2025/learn-everything-in-html>）
+- **历史 v3 实验归档**：`v3-kit/`（保留仅供早期参考，主力生产已全面升级为 v4 Hybrid）
 
 ## 版权
 
